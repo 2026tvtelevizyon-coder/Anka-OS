@@ -65,6 +65,9 @@ Yani hedefimiz şu şekilde gerçekçi ve **kullanıcı açısından "doğrudan"
 Kod dili kararı: **Python 3 + PyGObject (GTK4)** kabuk için (hızlı geliştirme, kullanıcı tarafından kolay düzenlenebilir),
 **C/Rust** yalnızca darboğaz olan yerlerde. APK parser saf Python (harici bağımlılık yok) → test edilmesi çok kolay.
 
+**Kilitlenen kararlar (2026-10-29):** Python + GTK4 kabuk · tam ISO + Calamares kurucu ·
+yalnızca x86_64 UEFI hedefi · APK = Waydroid, ilk açılışta **isteğe bağlı "Play ekle"** adımı (varsayılan kapalı).
+
 ## 4. Depo düzeni (hedef)
 
 ```
@@ -159,9 +162,21 @@ Buradan yapabileceğim: Python mantığı, AXML parser, web prototipi (canlı ö
 2. `design/` altında panel + launcher + APK kurulum sihirbazının tarayıcı prototipi (canlı önizleme ile).
 3. CI iskeleti: birim test + ISO build + QEMU boot iş akışları.
 
-## 10. Karar bekleyen noktalar
+## 10. Alınan kararlar (2026-10-29)
 
-- [ ] Kabuk dili: Python+GTK4 (hızlı) / Rust+GTK4 (tek binary, yavaş geliştirme)
-- [ ] v1 dağıtım biçimi: tam ISO+kurucu / canlı USB / sadece Debian üstüne paket
-- [ ] Hedef donanım: sadece x86_64 / x86_64 + ARM
-- [ ] APK yaklaşımı: Waydroid kabul mü, yoksa beklenti farklı mı
+- [x] Kabuk dili: **Python 3 + PyGObject / GTK4** (darboğazlar için ileride C uzantı)
+- [x] v1 dağıtım biçimi: **tam ISO + Calamares kurucu** (UEFI + BIOS, canlı oturum dahil)
+- [x] Hedef donanım: **yalnızca x86_64** (UEFI birincil, CSM/BIOS ikincil)
+- [x] APK yaklaşımı: **Waydroid konteyneri kabul**; ilk açılış sihirbazında isteğe bağlı "Play Hizmetleri ekle" adımı, **varsayılan kapalı**
+
+### Bu kararların pratik sonuçları
+
+1. **Python + GTK4** → kabuk `anka-shell` paketi olarak `python3-gi` üzerinde çalışır; dağıtımda `.pyc` derlenir,
+   açılışta tek bir `anka-session` süreci panel/launcher/dock/bildirimleri yönetir. Tema saf GTK4 CSS olduğu için
+   web prototipindeki tasarım neredeyse birebir taşınır.
+2. **Tam ISO** → `distro/live-build` ağacı, `linux-image-anka` (binder yerleşik), Calamares markalaması ve
+   Plymouth teması zorunlu bileşenler; ISO CI'da üretilip QEMU'da boot edilmeden "bitti" sayılmaz.
+3. **x86_64** → tek imaj, tek mimari test matrisi; ARM için ayrı faz yok.
+4. **Waydroid + opt-in Play** → Play adımı ayrı bir "uygulama imajı değiştirme" işlemi olarak modellenir
+   (`anka-android setup --gapps`), varsayılan akışta çağrılmaz; bu adımın hukuki/lisans metni sihirbaza konur.
+
