@@ -1,0 +1,153 @@
+#!/bin/sh
+# Anka OS ilk yapilandirma (chroot icinde calisir)
+set -e
+
+ANKADIR=/usr/lib/anka
+
+echo "[anka] kullanici olusturuluyor"
+if ! id anka >/dev/null 2>&1; then
+	useradd -m -s /bin/bash -G sudo,audio,video,input,render,netdev,bluetooth,plugdev anka
+	echo "anka:anka" | chpasswd
+fi
+echo "anka ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/anka
+chmod 0440 /etc/sudoers.d/anka
+
+echo "[anka] dil ve klavye"
+sed -i 's/^# *tr_TR.UTF-8 UTF-8/tr_TR.UTF-8 UTF-8/' /etc/locale.gen || true
+locale-gen || true
+cat > /etc/default/locale <<'EOF'
+LANG=tr_TR.UTF-8
+LC_ALL=tr_TR.UTF-8
+EOF
+cat > /etc/default/keyboard <<'EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="tr"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+
+echo "[anka] kimlik"
+echo "anka" > /etc/hostname
+cat > /etc/hosts <<'EOF'
+127.0.0.1	localhost
+127.0.1.1	anka
+::1		localhost ip6-localhost ip6-loopback
+EOF
+
+echo "[anka] servisler"
+for svc in NetworkManager bluetooth seatd; do
+	systemctl enable "$svc" 2>/dev/null || true
+done
+# timesyncd
+systemctl enable systemd-timesyncd 2>/dev/null || true
+
+echo "[anka] otomatik giris (tty1)"
+mkdir -p /etc/systemd/system/getty@tty1.service.d
+cat > /etc/systemd/system/getty@tty1.service.d/autologin.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin anka --noclear %I $TERM
+Type=simple
+EOF
+
+echo "[anka] oturum baslatici"
+cat > /etc/profile.d/anka-wayland.sh <<'EOF'
+# tty1'de otomatik masaustu oturumu
+if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ] && [ -z "$ANKA_SESSION_STARTED" ]; then
+	export ANKA_SESSION_STARTED=1
+	exec dbus-run-session -- labwc
+fi
+EOF
+chmod 0644 /etc/profile.d/anka-wayland.sh
+
+cat > /usr/share/wayland-sessions/anka.desktop <<'EOF'
+[Desktop Entry]
+Name=Anka OS
+Comment=Anka masaüstü oturumu
+Exec=dbus-run-session -- labwc
+Type=Application
+DesktopNames=anka
+EOF
+
+echo "[anka] labwc otomatik baslatma"
+mkdir -p /etc/xdg/labwc
+cat > /etc/xdg/labwc/autostart <<'EOF'
+/usr/bin/anka-shell &
+/usr/bin/swaybg -c '#11131a' &
+/usr/bin/pipewire &
+/usr/bin/pipewire-pulse &
+/usr/bin/wireplumber &
+EOF
+chmod 0755 /etc/xdg/labwc/autostart
+
+echo "[anka] kabuk dosyalari"
+ln -sf "${ANKADIR}/anka-shell" /usr/bin/anka-shell 2>/dev/null || true
+cat > /usr/bin/anka-shell <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+exec /usr/bin/python3 -m anka_shell "$@"
+EOF
+cat > /usr/bin/anka-apk <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+exec /usr/bin/python3 -m ankapk.cli "$@"
+EOF
+cat > /usr/bin/anka-android <<'EOF'
+#!/bin/sh
+case "$1" in
+  run)    exec /usr/bin/anka-apk launch "$2" ;;
+  remove) exec /usr/bin/anka-apk uninstall "$2" ;;
+  install) exec /usr/bin/anka-apk install "$2" ;;
+  doctor) exec /usr/bin/anka-apk doctor ;;
+  *) echo "kullanim: anka-android {run|remove|install|doctor} [arg]" >&2; exit 64 ;;
+esac
+EOF
+chmod 0755 /usr/bin/anka-shell /usr/bin/anka-apk /usr/bin/anka-android
+
+echo "[anka] varsayilan uygulamalar"
+mkdir -p /etc/xdg
+cat > /etc/xdg/anka.conf <<'EOF'
+[general]
+oturum = labwc
+kabuk = anka-shell
+android = waydroid
+dil = tr
+EOF
+
+echo "[anka] APK MIME kaydi"
+cat > /usr/share/mime/packages/anka-apk.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.android.package-archive">
+    <comment>Android uygulama paketi</comment>
+    <comment xml:lang="tr">Android uygulama paketi (APK)</comment>
+    <glob pattern="*.apk"/>
+    <magic priority="60">
+      <match value="PK\x03\x04" type="string" offset="0"/>
+    </magic>
+  </mime-type>
+</mime-info>
+EOF
+update-mime-database /usr/share/mime 2>/dev/null || true
+
+cat > /usr/share/applications/anka-apk-installer.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=APK Kur
+Name[tr]=APK Kur
+Comment=Android uygulama paketi kur
+Exec=anka-shell %f
+MimeType=application/vnd.android.package-archive;
+Icon=package-x-generic
+Terminal=false
+Categories=System;
+EOF
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
+echo "[anka] python onbellegi"
+python3 -m compileall -q /usr/lib/anka || true
+
+echo "[anka] temizlik"
+rm -rf "${ANKADIR}/__pycache__" 2>/dev/null || true
+echo "[anka] tamam"
