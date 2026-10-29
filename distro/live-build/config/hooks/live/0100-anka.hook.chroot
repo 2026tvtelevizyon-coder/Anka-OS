@@ -145,6 +145,19 @@ Categories=System;
 EOF
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
+echo "[anka] acilis isareti (otomatik QEMU testi icin)"
+cat > /etc/systemd/system/anka-boot-marker.service <<'EOF'
+[Unit]
+Description=Anka OS acilis isareti
+After=multi-user.target
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo ANKA_BOOT_OK > /dev/console'
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable anka-boot-marker.service 2>/dev/null || true
+
 echo "[anka] python onbellegi"
 python3 -m compileall -q /usr/lib/anka || true
 

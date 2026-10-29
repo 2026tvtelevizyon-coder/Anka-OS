@@ -10,16 +10,16 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write
+
 jobs:
   iso:
-    name: Anka ISO derle
+    name: Anka ISO derle ve test et
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-
-      - name: Disk alanı bilgisi
-        run: df -h /
 
       - name: ISO derle (Debian 13 konteynerinde)
         run: |
@@ -37,10 +37,38 @@ jobs:
             '
 
       - name: ISO bilgisi
-        if: always()
-        run: ls -lh distro/out/ && cat distro/out/*.sha256 || true
+        run: ls -lh distro/out/ && cat distro/out/*.sha256
 
-      - name: ISO'yu yükle
+      - name: Açılış testi (QEMU, yazılım emülasyonu)
+        timeout-minutes: 30
+        run: |
+          set -e
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
+            set -e
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86
+            ISO=$(ls /work/distro/out/*.iso | head -n1)
+            echo "test edilen: $ISO"
+            timeout 1200 qemu-system-x86_64 -m 2048 -smp 2 -nographic -no-reboot \
+              -cdrom "$ISO" -boot d > /work/boot.log 2>&1 || true
+            if grep -q ANKA_BOOT_OK /work/boot.log; then
+              echo "ACILIS TESTI BASARILI"
+            else
+              echo "ACILIS TESTI BASARISIZ - son 80 satir:"
+              tail -n 80 /work/boot.log
+              exit 1
+            fi
+          '
+
+      - name: Açılış günlüğünü yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-log
+          path: boot.log
+          if-no-files-found: ignore
+
+      - name: ISO artefaktı
         if: success()
         uses: actions/upload-artifact@v4
         with:
@@ -51,10 +79,19 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-      - name: Derleme günlüğü
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: /tmp/anka-build/build.log
-          if-no-files-found: ignore
+      - name: İndirilebilir sürüm oluştur
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v0.1.0-alpha.b${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" distro/out/*.iso distro/out/*.sha256 \
+            --title "Anka OS $TAG" \
+            --notes "Anka OS canlı ISO (x86_64, UEFI + BIOS).
+
+          - Debian 13 tabanı, labwc + kendi GTK4 kabuğumuz
+          - .apk dosyaları Anka Paketçisi ile açılır (Waydroid katmanı)
+          - Türkçe varsayılan dil, otomatik giriş (kullanıcı: anka, şifre: anka)
+          - Alfa sürüm: çekirdek binder desteği henüz yerleşik değil
+
+          USB'ye yazma: sudo dd if=anka-os-*.iso of=/dev/sdX bs=4M status=progress oflag=sync"
