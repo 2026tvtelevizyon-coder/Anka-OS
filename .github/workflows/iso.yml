@@ -80,33 +80,13 @@ jobs:
         id: boot
         if: always()
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 30
         run: |
           set -e
           docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
-            set -e
             apt-get update -qq
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86
-            ISO=$(ls /work/distro/out/*.iso | head -n1)
-            echo "test edilen: $ISO"
-            timeout 1200 qemu-system-x86_64 -m 3072 -smp 4 -accel tcg,thread=multi \
-              -display none -serial stdio -no-reboot -net none -boot order=d \
-              -cdrom "$ISO" > /work/boot.log 2>&1 || true
-            echo "--- gunluk ozeti ---"
-            wc -l /work/boot.log || true
-            grep -c "Linux version" /work/boot.log || true
-            grep -c ANKA_BOOT_OK /work/boot.log || true
-            tail -n 5 /work/boot.log || true
-            echo "::notice title=Acilis Verisi::satir=$(wc -l < /work/boot.log) kernel=$(grep -c 'Linux version' /work/boot.log || true) systemd=$(grep -c 'systemd\[1\]' /work/boot.log || true) son=$(tail -n 1 /work/boot.log | tr -s ' ' | cut -c1-300)"
-            echo "::notice title=Acilis Baslangici::$(head -n 12 /work/boot.log | tr '\n' ' ' | tr -s ' ' | cut -c1-800)"
-            if grep -q ANKA_BOOT_OK /work/boot.log; then
-              echo "::notice title=Acilis Testi::basarili - ANKA_BOOT_OK goruldu"
-              echo "ACILIS TESTI BASARILI"
-            else
-              echo "::error title=Acilis Testi::basarisiz; son satirlar: $(tail -n 4 /work/boot.log | tr '\n' ' ' | tr -s ' ' | cut -c1-600)"
-              echo "ACILIS TESTI BASARISIZ"
-              exit 1
-            fi
+            bash /work/distro/boot-test.sh
           '
 
       - name: Açılış günlüğünü yükle
