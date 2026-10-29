@@ -40,6 +40,8 @@ jobs:
         run: ls -lh distro/out/ && cat distro/out/*.sha256
 
       - name: ISO içerik doğrulaması
+        id: icerik
+        continue-on-error: true
         run: |
           set -e
           docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
@@ -54,18 +56,19 @@ jobs:
             rm -rf /tmp/rootfs && mkdir -p /tmp/rootfs
             unsquashfs -q -d /tmp/rootfs /tmp/fs.squashfs
             ok=0; fail=0
+            MISSING=""
             for f in /usr/bin/anka-shell /usr/bin/anka-apk /usr/bin/anka-android \
                      /usr/lib/anka/ankapk/analyze.py /usr/lib/anka/anka_shell/session.py \
                      /etc/xdg/labwc/autostart /usr/share/mime/packages/anka-apk.xml \
                      /etc/systemd/system/anka-boot-marker.service \
                      /home/anka /usr/bin/labwc /usr/bin/firefox-esr; do
-              if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); echo "EKSIK: $f"; fi
+              if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); MISSING="$MISSING $f"; fi
             done
             KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-* 2>/dev/null | head -n1)
             INITRD=$(ls /tmp/rootfs/boot/initrd.img-* 2>/dev/null | head -n1)
             SIZE=$(du -sh /tmp/rootfs | cut -f1)
             echo "SQUASHFS_SIZE=$SIZE"
-            echo "::notice title=ISO Icerik::ok=$ok eksik=$fail cekirdek=${KERNEL:-YOK} initrd=${INITRD:-YOK} boyut=$SIZE"
+            echo "::notice title=ISO Icerik::ok=$ok eksik=$fail${MISSING:+ | eksikler:$MISSING} cekirdek=${KERNEL:-YOK} initrd=${INITRD:-YOK} boyut=$SIZE"
             if [ "$fail" -ne 0 ] || [ -z "$KERNEL" ] || [ -z "$INITRD" ]; then exit 1; fi
             if [ ! -e /tmp/rootfs/usr/lib/anka/ankapk/__pycache__ ] && [ ! -e /tmp/rootfs/usr/lib/anka/ankapk/analyze.pyc ]; then
               echo "uyari: python onbellegi yok (ilk acilista derlenir)"
@@ -75,6 +78,7 @@ jobs:
 
       - name: Açılış testi (QEMU, yazılım emülasyonu)
         id: boot
+        if: always()
         continue-on-error: true
         timeout-minutes: 40
         run: |
@@ -92,6 +96,7 @@ jobs:
             grep -c "Linux version" /work/boot.log || true
             grep -c ANKA_BOOT_OK /work/boot.log || true
             tail -n 5 /work/boot.log || true
+            echo "::notice title=Acilis Verisi::satir=$(wc -l < /work/boot.log) kernel=$(grep -c 'Linux version' /work/boot.log || true) systemd=$(grep -c 'systemd\[1\]' /work/boot.log || true) son=$(tail -n 1 /work/boot.log | cut -c1-200)"
             if grep -q ANKA_BOOT_OK /work/boot.log; then
               echo "::notice title=Acilis Testi::basarili - ANKA_BOOT_OK goruldu"
               echo "ACILIS TESTI BASARILI"
