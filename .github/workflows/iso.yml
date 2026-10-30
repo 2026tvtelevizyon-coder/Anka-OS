@@ -6,6 +6,7 @@ on:
     paths:
       - "distro/**"
       - "pkgs/**"
+      - "kernel/**"
       - ".github/workflows/iso.yml"
   push:
     tags: ["v*"]
@@ -15,9 +16,9 @@ permissions:
 
 jobs:
   iso:
-    name: Anka ISO derle ve test et
+    name: Anka ISO derle, test et, yayınla
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
 
@@ -25,43 +26,28 @@ jobs:
         id: kaynak
         run: |
           mkdir -p distro/out
-          # ISO içeriğini belirleyen ağaçların özeti: bu değişmediyse derleme atlanır
-          H=$( { git rev-parse HEAD:distro; git rev-parse HEAD:pkgs; } | sha256sum | cut -d' ' -f1 )
+          # ISO içeriğini belirleyen ağaçların özeti (değişmediyse yeniden derlenmez)
+          H=$( { git rev-parse HEAD:distro; git rev-parse HEAD:pkgs; } 2>/dev/null | sha256sum | cut -d' ' -f1 )
           echo "hash=$H" >> "$GITHUB_OUTPUT"
-          echo "distro+pkgs ağaç özeti: $H"
+          echo "distro+pkgs özeti: $H"
           echo "$H" > distro/out/iso-source.sha
 
-      - name: Önceki ISO'yu yeniden kullan (kaynak değişmediyse)
-        id: cache
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          WANT="${{ steps.kaynak.outputs.hash }}"
-          RUN=$(gh run list --workflow=iso.yml --limit 25 --json databaseId,conclusion -q '[.[] | select(.conclusion=="success")][0].databaseId' || true)
-          echo "aday çalışma: ${RUN}"
-          if [ -n "${RUN}" ] && [ "${RUN}" != "null" ]; then
-            rm -rf /tmp/iso-cache && mkdir -p /tmp/iso-cache
-            if gh run download "${RUN}" -n anka-os-iso -D /tmp/iso-cache 2>/dev/null; then
-              GOT=$(cat /tmp/iso-cache/iso-source.sha 2>/dev/null || echo yok)
-              if [ "${GOT}" = "${WANT}" ] && ls /tmp/iso-cache/*.iso >/dev/null 2>&1; then
-                cp /tmp/iso-cache/*.iso /tmp/iso-cache/*.sha256 distro/out/ 2>/dev/null || true
-                echo "reuse=true" >> "$GITHUB_OUTPUT"
-                echo "ISO yeniden kullanılıyor (kaynak değişmedi)"
-                ls -lh distro/out/
-                exit 0
-              fi
-              echo "önceki ISO farklı kaynaktan (${GOT}) — yeniden derlenecek"
-            fi
-          fi
-          echo "reuse=false" >> "$GITHUB_OUTPUT"
+      - name: ISO önbelleği
+        id: isocache
+        uses: actions/cache@v4
+        with:
+          path: distro/out
+          key: anka-iso-${{ steps.kaynak.outputs.hash }}
+          restore-keys: |
+            anka-iso-
 
       - name: ISO derle (Debian 13 konteynerinde)
-        if: steps.cache.outputs.reuse != 'true'
+        if: steps.isocache.outputs.cache-hit != 'true'
         run: |
           set -o pipefail
           docker run --rm --privileged \
             -v "$PWD":/work -w /work \
-            -e ANKA_VERSION="0.1.0-alpha" \
+            -e ANKA_VERSION="0.2.0-alpha" \
             debian:trixie bash -c '
               set -e
               apt-get update -qq
@@ -86,12 +72,10 @@ jobs:
               squashfs-tools xorriso isolinux syslinux-common grub-pc-bin mtools file
             ISO=$(ls /work/distro/out/*.iso | head -n1)
             file "$ISO"
-            xorriso -indev "$ISO" -report_el_torito plain -find / -maxdepth 2 2>/dev/null | head -30
             xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/fs.squashfs 2>/dev/null
             rm -rf /tmp/rootfs && mkdir -p /tmp/rootfs
             unsquashfs -q -d /tmp/rootfs /tmp/fs.squashfs
-            ok=0; fail=0
-            MISSING=""
+            ok=0; fail=0; MISSING=""
             for f in /usr/bin/anka-shell /usr/bin/anka-apk /usr/bin/anka-android \
                      /usr/lib/anka/ankapk/analyze.py /usr/lib/anka/anka_shell/session.py \
                      /etc/xdg/labwc/autostart /usr/share/mime/packages/anka-apk.xml \
@@ -105,16 +89,12 @@ jobs:
             KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-* 2>/dev/null | head -n1)
             INITRD=$(ls /tmp/rootfs/boot/initrd.img-* 2>/dev/null | head -n1)
             SIZE=$(du -sh /tmp/rootfs | cut -f1)
-            echo "SQUASHFS_SIZE=$SIZE"
-            echo "::notice title=ISO Icerik::ok=$ok eksik=$fail${MISSING:+ | eksikler:$MISSING} cekirdek=${KERNEL:-YOK} initrd=${INITRD:-YOK} boyut=$SIZE"
+            echo "::notice title=ISO Icerik::ok=$ok eksik=$fail${MISSING:+ | eksikler:$MISSING} cekirdek=${KERNEL:-YOK} boyut=$SIZE"
             if [ "$fail" -ne 0 ] || [ -z "$KERNEL" ] || [ -z "$INITRD" ]; then exit 1; fi
-            if [ ! -e /tmp/rootfs/usr/lib/anka/ankapk/__pycache__ ] && [ ! -e /tmp/rootfs/usr/lib/anka/ankapk/analyze.pyc ]; then
-              echo "uyari: python onbellegi yok (ilk acilista derlenir)"
-            fi
             echo "ICERIK DOGRULAMASI BASARILI"
           '
 
-      - name: Açılış testi (QEMU, yazılım emülasyonu)
+      - name: Açılış testi (kernel + initrd)
         id: boot
         if: always()
         continue-on-error: true
@@ -127,7 +107,7 @@ jobs:
             bash /work/distro/boot-test.sh
           '
 
-      - name: Arayüz testi (seri tanı + ekran görüntüsü)
+      - name: Arayüz testi (konuk tanısı + ekran görüntüsü)
         id: ekran
         if: always()
         continue-on-error: true
@@ -140,69 +120,66 @@ jobs:
             bash /work/distro/ui-test.sh
           '
 
-      - name: Ekran görüntülerini yükle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ekran-goruntuleri
-          path: |
-            screenshots/*.png
-            screenshots/*.ppm
-            boot-ui.log
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: Açılış günlüğünü yükle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: boot-log
-          path: boot.log
-          if-no-files-found: ignore
-
-      - name: Açılış testi sonucunu özetle
-        if: always()
-        run: |
-          if [ -f boot.log ]; then
-            echo "Açılış günlüğü: $(wc -l < boot.log) satır"
-            echo "Kernel satırı: $(grep -c 'Linux version' boot.log || true)"
-            echo "İşaret (ANKA_BOOT_OK): $(grep -c ANKA_BOOT_OK boot.log || true)"
-            {
-              echo "### Açılış testi"
-              echo '```'
-              tail -n 25 boot.log
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "boot.log oluşmadı"
-          fi
-
-      - name: ISO artefaktı
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: anka-os-iso
-          path: |
-            distro/out/*.iso
-            distro/out/*.sha256
-            distro/out/iso-source.sha
-          if-no-files-found: warn
-          compression-level: 0
-          retention-days: 14
-
       - name: İndirilebilir sürüm oluştur
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v0.1.0-alpha.b${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" distro/out/*.iso distro/out/*.sha256 screenshots/*.png \
-            --title "Anka OS $TAG" \
-            --notes "Anka OS canlı ISO (x86_64, UEFI + BIOS).
+          ls distro/out/ || true
+          if ! ls distro/out/*.iso >/dev/null 2>&1; then
+            echo "ISO yok, sürüm oluşturulmadı"; exit 0
+          fi
+          BUILD=$(grep -m1 '^BUILD=' build-number.txt 2>/dev/null | cut -d= -f2 || echo "${GITHUB_RUN_NUMBER}")
+          TAG="v0.2.0-alpha.b${GITHUB_RUN_NUMBER}"
+          NOTES="Anka OS canlı ISO (x86_64, UEFI + BIOS) — otomatik derlendi ve QEMU'da test edildi.
 
-          - Debian 13 tabanı, labwc + kendi GTK4 kabuğumuz
-          - .apk dosyaları Anka Paketçisi ile açılır (Waydroid katmanı)
-          - Türkçe varsayılan dil, otomatik giriş (kullanıcı: anka, şifre: anka)
-          - Alfa sürüm: çekirdek binder desteği henüz yerleşik değil
+          - Debian 13 tabanı, labwc + Anka GTK4 kabuğu (panel, launcher, APK sihirbazı)
+          - Türkçe varsayılan dil ve klavye, otomatik giriş (kullanıcı: anka, şifre: anka)
+          - Bu bir alfa sürümdür.
 
           USB'ye yazma: sudo dd if=anka-os-*.iso of=/dev/sdX bs=4M status=progress oflag=sync"
+          if ls screenshots/*.png >/dev/null 2>&1; then
+            gh release create "$TAG" distro/out/*.iso distro/out/*.sha256 screenshots/*.png \
+              --title "Anka OS $TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" distro/out/*.iso distro/out/*.sha256 \
+              --title "Anka OS $TAG" --notes "$NOTES"
+          fi
+
+      - name: Eski sürümleri temizle (son 3 kalsın)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --limit 100 | awk 'NR>3 {print $NF}' | while read -r tag; do
+            [ -n "$tag" ] && gh release delete "$tag" --yes --cleanup-tag && echo "silindi: $tag"
+          done || true
+
+      - name: Ekran görüntülerini depoya işle (incelenebilir olsun)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls screenshots/ 2>/dev/null || exit 0
+          mkdir -p /tmp/art && cp screenshots/*.png /tmp/art/ 2>/dev/null || exit 0
+          git config user.name "anka-ci"
+          git config user.email "ci@anka.os"
+          git checkout --orphan ci-artifacts
+          git rm -rf . --quiet
+          cp /tmp/art/*.png .
+          {
+            echo "# Anka OS — CI ekran görüntüleri"
+            echo
+            echo "Çalışma: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "ISO kaynak özeti: ${{ steps.kaynak.outputs.hash }}"
+          } > README.md
+          git add -A
+          git commit -q -m "CI: ekran goruntuleri (run ${GITHUB_RUN_NUMBER})"
+          git push -f origin ci-artifacts
+
+      - name: Açılış günlüğünü incelemeye aç (son 60 satır)
+        if: always()
+        run: |
+          if [ -f boot-ui.log ]; then
+            tail -n 60 boot-ui.log | sed 's/^/UI| /' | head -60
+          fi

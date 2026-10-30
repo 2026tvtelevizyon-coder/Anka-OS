@@ -141,6 +141,20 @@ except OSError as exc:
 
 for entry in diag:
     print(f"::notice title=Konuk Tani {entry.split('=')[0]}::{entry[:900]}")
+
+if not diag:
+    print("::warning title=Konuk Tani::ANKA_DIAG satiri bulunamadi - gunluk kuyrugu asagida")
+    try:
+        with open(log, encoding="utf-8", errors="replace") as fh:
+            tail = [l.rstrip() for l in fh.readlines()[-60:]]
+        chunk = " | ".join(tail)[-1400:]
+        print(f"::error title=Acilis Gunlugu::{chunk}")
+    except OSError as exc:
+        print(f"::error title=Acilis Gunlugu::okunamadi: {exc}")
+else:
+    session = next((d for d in diag if d.startswith("session_log=")), "")
+    if session:
+        print(f"::notice title=Oturum Gunlugu::{session[:1400]}")
 PY
 
 echo "--- gunluk: ${LOG}"

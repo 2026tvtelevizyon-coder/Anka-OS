@@ -35,6 +35,9 @@ cat > /etc/hosts <<'EOF'
 ::1		localhost ip6-localhost ip6-loopback
 EOF
 
+echo "[anka] plymouth (masaustu oturumunu engellemesin)"
+systemctl mask plymouth-start.service plymouth-quit-wait.service plymouth-quit.service 2>/dev/null || true
+
 echo "[anka] servisler"
 for svc in NetworkManager bluetooth seatd; do
 	systemctl enable "$svc" 2>/dev/null || true
