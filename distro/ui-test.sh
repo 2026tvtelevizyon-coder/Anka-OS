@@ -89,6 +89,23 @@ while [ "${waited}" -lt "${WAIT}" ]; do
 	waited=$((waited + 10))
 done
 
+# --- kabugun cizilmesini bekle (GTK ilk kare TCG'de gecikebilir) -------------
+waited2=0
+while [ "${waited2}" -lt 300 ]; do
+	kill -0 "${QEMU_PID}" 2>/dev/null || break
+	if grep -q "ANKA_SHELL_UI: ready" "${LOG}" 2>/dev/null; then
+		echo "kabuk hazir (${waited2}s ek bekleme)"
+		break
+	fi
+	if grep -q "ANKA_DIAG2: done" "${LOG}" 2>/dev/null && [ "${waited2}" -ge 60 ]; then
+		echo "diag2 tamamlandi, kabuk isareti yok (${waited2}s)"
+		break
+	fi
+	sleep 10
+	waited2=$((waited2 + 10))
+done
+sleep 10
+
 # --- ekran goruntuleri -------------------------------------------------------
 echo "--- ekran goruntuleri"
 shot "01-masaustu"
@@ -101,22 +118,13 @@ for ppm in "${SHOTS}"/*.ppm; do
 	pnmtopng "${ppm}" > "${ppm%.ppm}.png" 2>/dev/null || true
 done
 
-# kucuk PNG + base64 (sandbox'tan goruntuyu gorebilmek icin) ve ASCII onizleme
+# kucuk PNG surumleri (base64 parcalari en sonda gonderilir)
 for ppm in "${SHOTS}"/*.ppm; do
 	[ -f "${ppm}" ] || continue
 	base="${ppm%.ppm}"
 	if command -v pamscale >/dev/null 2>&1; then
 		pamscale -width 640 "${ppm}" 2>/dev/null | pnmtopng > "${base}-kucuk.png" 2>/dev/null || true
 	fi
-	[ -s "${base}-kucuk.png" ] || continue
-	b64=$(base64 -w0 "${base}-kucuk.png")
-	total=$(( (${#b64} + 3399) / 3400 ))
-	i=0
-	while [ "${i}" -lt "${total}" ]; do
-		chunk=$(printf '%s' "${b64}" | cut -c $((i*3400+1))-$((i*3400+3400)))
-		echo "::notice title=Ekran Base64 $(basename "${base}") $((i+1))/${total}::${chunk}"
-		i=$((i+1))
-	done
 done
 
 python3 - "${SHOTS}" "${LOG}" <<'PY'
@@ -198,7 +206,39 @@ else:
     session = next((d for d in diag if d.startswith("session_log=")), "")
     if session:
         print(f"::notice title=Oturum Gunlugu::{session[:1400]}")
+
+# kabuk gercekten cizildi mi? (ANKA_SHELL_UI / ANKA_DIAG2 satirlari)
+shell_lines = []
+try:
+    with open(log, encoding="utf-8", errors="replace") as fh:
+        for raw in fh:
+            if ("ANKA_SHELL_UI:" in raw or "ANKA_DIAG2:" in raw
+                    or "ANKA_SHELL_CRASH:" in raw):
+                shell_lines.append(raw.strip())
+except OSError as exc:
+    print(f"  kabuk gunlugu okunamadi: {exc}")
+if shell_lines:
+    text = " | ".join(shell_lines)
+    for idx in range(0, len(text), 3400):
+        print(f"::notice title=Kabuk Durumu {idx // 3400 + 1}::{text[idx:idx + 3400]}")
+    for line in shell_lines[:40]:
+        print(f"  {line}")
+else:
+    print("::warning title=Kabuk Durumu::ANKA_SHELL_UI/ANKA_DIAG2 satiri yok - kabuk hic cizilmemis olabilir")
 PY
+
+# --- base64 parcalari (en sonda: tanilar adim olse bile zaten gitmis olur) ---
+for kucuk in "${SHOTS}"/*-kucuk.png; do
+	[ -f "${kucuk}" ] || continue
+	b64=$(base64 -w0 "${kucuk}" 2>/dev/null) || continue
+	total=$(( (${#b64} + 2999) / 3000 ))
+	i=0
+	while [ "${i}" -lt "${total}" ]; do
+		chunk=$(printf '%s' "${b64}" | cut -c $((i*3000+1))-$((i*3000+3000)))
+		echo "::notice title=Ekran Base64 $(basename "${kucuk}" .png) $((i+1))/${total}::${chunk}" || true
+		i=$((i+1))
+	done
+done
 
 echo "--- gunluk: ${LOG}"
 grep -c "ANKA_DIAG" "${LOG}" 2>/dev/null || true

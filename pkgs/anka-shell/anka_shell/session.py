@@ -36,14 +36,44 @@ except (ValueError, ImportError):  # pragma: no cover - ortama bagli
     LayerShell = None  # type: ignore
 
 
+def _log(message: str) -> None:
+    """Hata/olay mesajlarini stderr'e ve kalici gunluge yazar."""
+    line = f"anka-shell: {message}"
+    try:
+        print(line, file=sys.stderr, flush=True)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        with open("/var/log/anka-shell.log", "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+    except OSError:
+        pass
+
+
+def _console(message: str) -> None:
+    """Seri konsola isaret yazar (CI ekran testi bunu okur)."""
+    try:
+        with open("/dev/console", "w", encoding="utf-8") as fh:
+            fh.write(message + "\n")
+    except OSError:
+        _log(message)
+
+
 def load_css() -> None:
-    provider = Gtk.CssProvider()
-    provider.load_from_data(theme.css().encode("utf-8"))
-    display = Gdk.Display.get_default()
-    if display is not None:
-        Gtk.StyleContext.add_provider_for_display(
-            display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-        )
+    try:
+        provider = Gtk.CssProvider()
+        css = theme.css()
+        try:  # GTK4 imzasi: (data, length)
+            provider.load_from_data(css.encode("utf-8"), -1)
+        except TypeError:  # eski baglayicilar: tek arguman
+            provider.load_from_data(css.encode("utf-8"))
+        display = Gdk.Display.get_default()
+        if display is not None:
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
+    except Exception as exc:  # noqa: BLE001 - tema hatasi oturumu dusurmesin
+        _log(f"CSS yuklenemedi: {exc!r}")
 
 
 def _image_for(entry: apps.AppEntry, size: int = 48) -> Gtk.Widget:
@@ -415,25 +445,59 @@ class AnkaApplication(Gtk.Application):
         load_css()
 
     def do_activate(self) -> None:
-        self.entries = apps.scan()
+        try:
+            self.entries = apps.scan()
+        except Exception as exc:  # noqa: BLE001 - menus bos kalabilir
+            _log(f"uygulama taramasi hatasi: {exc!r}")
+            self.entries = []
+
+        opener = self.launcher.open if self.launcher is not None else (lambda *_: None)
         if self.launcher is None:
-            self.launcher = Launcher(self)
-            self.launcher.connect("close-request", self._hide_instead)
-        self.launcher.set_entries(self.entries)
+            try:
+                self.launcher = Launcher(self)
+                self.launcher.connect("close-request", self._hide_instead)
+                self.launcher.set_entries(self.entries)
+                opener = self.launcher.open
+            except Exception as exc:  # noqa: BLE001
+                _log(f"baslatici hatasi: {exc!r}")
+                self.launcher = None
 
         if self.desktop is None:
-            self.desktop = DesktopWindow(self, self.launcher.open)
-            self.desktop.connect("close-request", self._hide_desktop)
-            self.desktop.present()
+            try:
+                self.desktop = DesktopWindow(self, opener)
+                self.desktop.connect("close-request", self._hide_desktop)
+                self.desktop.connect("map", lambda *_: _console("ANKA_SHELL_UI: desktop mapped"))
+                self.desktop.present()
+            except Exception as exc:  # noqa: BLE001
+                _log(f"masaustu penceresi hatasi: {exc!r}")
+                self.desktop = None
 
         if self.taskbar is None:
-            self.taskbar = Taskbar(self, self.launcher.open)
-            self.taskbar.present()
+            try:
+                self.taskbar = Taskbar(self, opener)
+                self.taskbar.connect("map", lambda *_: _console("ANKA_SHELL_UI: taskbar mapped"))
+                self.taskbar.present()
+            except Exception as exc:  # noqa: BLE001
+                _log(f"gorev cubugu hatasi: {exc!r}")
+                self.taskbar = None
 
         if self.panel is None:
-            self.panel = Panel(self, self.launcher.open)
-            # gorev cubugu varken ust panel varsayilan olarak gizli
-            self.panel.set_visible(False)
+            try:
+                self.panel = Panel(self, opener)
+                # gorev cubugu varken ust panel varsayilan olarak gizli
+                self.panel.set_visible(False)
+            except Exception as exc:  # noqa: BLE001
+                _log(f"ust panel hatasi: {exc!r}")
+                self.panel = None
+
+        GLib.timeout_add_seconds(6, self._announce_alive)
+
+    def _announce_alive(self) -> bool:
+        state = (f"ANKA_SHELL_UI: ready desktop={int(self.desktop is not None)} "
+                 f"taskbar={int(self.taskbar is not None)} "
+                 f"launcher={int(self.launcher is not None)}")
+        _console(state)
+        return False
 
     def _hide_desktop(self, *_args) -> bool:
         return True  # masaustu penceresi kapanmaz
@@ -457,6 +521,12 @@ class AnkaApplication(Gtk.Application):
 
 def main(argv: Optional[List[str]] = None) -> int:
     """Oturumu baslatir. Arguman olarak .apk verilirse kurulum penceresi acilir."""
+
+    def _crash(kind, exc, tb) -> None:  # noqa: ANN001
+        import traceback
+        _console("ANKA_SHELL_CRASH: " + "".join(traceback.format_exception(kind, exc, tb))[-800:])
+
+    sys.excepthook = _crash
     app = AnkaApplication()
     args = list(argv if argv is not None else sys.argv)
     return app.run(args)
