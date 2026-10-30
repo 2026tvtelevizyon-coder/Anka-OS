@@ -1,0 +1,61 @@
+# --- cekirdek ve acilis ----------------------------------------------------
+linux-image-amd64
+initramfs-tools
+plymouth
+plymouth-themes
+firmware-linux
+firmware-iwlwifi
+firmware-realtek
+
+# --- oturum ve kompozitor --------------------------------------------------
+labwc
+swaybg
+xwayland
+seatd
+dbus
+dbus-bin
+dbus-user-session
+systemd-timesyncd
+polkitd
+
+# --- Anka kabugu -----------------------------------------------------------
+python3
+python3-gi
+python3-gi-cairo
+gir1.2-gtk-4.0
+gir1.2-gdkpixbuf-2.0
+libgtk-4-1
+fonts-inter
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-dejavu-core
+
+# --- ses, ag, cihaz --------------------------------------------------------
+pipewire
+pipewire-pulse
+pipewire-audio
+wireplumber
+network-manager
+bluez
+nftables
+brightnessctl
+playerctl
+
+# --- gunluk uygulamalar ----------------------------------------------------
+firefox-esr
+mousepad
+mpv
+evince
+grim
+slurp
+wl-clipboard
+curl
+ca-certificates
+nano
+less
+htop
+sudo
+
+# --- Android katmani (Waydroid depoda varsa kurulur) -----------------------
+lxc
+python3-requests

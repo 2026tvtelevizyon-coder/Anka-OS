@@ -1,0 +1,24 @@
+#!/bin/sh
+# Anka OS canli ISO yapilandirmasi (live-build)
+#
+# Onceki calistirmalardan kalan yapilandirmayi temizleyip yeniden uretir;
+# boylece tekrar uretilebilir (reproducible) bir yapi korunur.
+set -e
+
+lb config noauto \
+	--mode debian \
+	--distribution trixie \
+	--architectures amd64 \
+	--archive-areas "main contrib non-free non-free-firmware" \
+	--binary-images iso-hybrid \
+	--bootloaders "syslinux,grub-efi" \
+	--debian-installer none \
+	--memtest none \
+	--apt-recommends true \
+	--apt-indices false \
+	--iso-application "Anka OS" \
+	--iso-volume "ANKA_OS" \
+	--iso-publisher "Anka OS - anka.os" \
+	--bootappend-live "boot=live components quiet plymouth.enable=0 locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul username=anka console=ttyS0,115200" \
+	--linux-flavours amd64 \
+	"${@}"

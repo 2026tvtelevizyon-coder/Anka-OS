@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anka-apk"
+version = "0.1.0"
+description = "Anka OS APK motoru: APK analizi, Waydroid kurulum akisi ve tanı araçları"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Anka OS" }]
+dependencies = []
+
+[project.scripts]
+anka-apk = "ankapk.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ankapk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

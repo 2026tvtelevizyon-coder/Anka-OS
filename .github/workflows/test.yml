@@ -1,0 +1,26 @@
+name: Testler
+
+on:
+  push:
+    branches: ["arena/**", main]
+  pull_request:
+
+jobs:
+  apk-motoru:
+    name: APK motoru + kabuk mantığı
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Bağımlılıklar
+        run: python -m pip install pytest
+      - name: Gerçek APK fixture'ları
+        run: python pkgs/anka-apk/scripts/fetch_fixtures.py
+      - name: APK testleri
+        run: cd pkgs/anka-apk && python -m pytest -v
+      - name: Kabuk mantık testleri
+        run: cd pkgs/anka-shell && python -m pytest -v tests
+      - name: Çalıştırılabilir dosya izinleri
+        run: test -x pkgs/anka-apk/bin/anka-android && test -x distro/build-iso.sh

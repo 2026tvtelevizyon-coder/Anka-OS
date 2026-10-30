@@ -1,0 +1,205 @@
+#!/bin/bash
+# Anka ISO arayuz testi: acilis + konuk tanisi + ekran goruntusu
+#
+# Konuk sisteme hicbir arac kurulmadan:
+#   1) ISO'daki cekirdek/initrd ile QEMU baslatilir (grafik + seri konsol)
+#   2) Konuktaki anka-boot-diag.service durumu "ANKA_DIAG:" satirlari olarak yazar
+#   3) QEMU monitorunden screendump ile framebuffer goruntusu alinir
+#   4) Tum bulgular GitHub Actions bildirimleri olarak ozetlenir
+#
+# Kullanim: bash distro/ui-test.sh [iso]
+set -uo pipefail
+
+ISO="${1:-$(ls /work/distro/out/*.iso 2>/dev/null | head -n1)}"
+WORK="${UI_WORK:-/tmp/anka-ui}"
+LOG="${BOOT_LOG:-/work/boot-ui.log}"
+SHOTS="${SHOTS:-/work/screenshots}"
+WAIT="${BOOT_TIMEOUT:-1500}"
+MON="${WORK}/monitor.sock"
+
+[ -n "${ISO}" ] && [ -f "${ISO}" ] || { echo "ISO bulunamadi" >&2; exit 1; }
+
+rm -rf "${WORK}" "${SHOTS}"
+mkdir -p "${WORK}" "${SHOTS}"
+
+echo "ISO: ${ISO} ($(du -h "${ISO}" | cut -f1))"
+xorriso -osirrox on -indev "${ISO}" -extract /live/vmlinuz "${WORK}/vmlinuz" 2>/dev/null
+xorriso -osirrox on -indev "${ISO}" -extract /live/initrd.img "${WORK}/initrd.img" 2>/dev/null
+[ -s "${WORK}/vmlinuz" ] || { echo "::error title=UI Testi::cekirdek cikarilamadi"; exit 1; }
+
+QEMU_PID=""
+cleanup() {
+	if [ -n "${QEMU_PID}" ] && kill -0 "${QEMU_PID}" 2>/dev/null; then
+		kill "${QEMU_PID}" 2>/dev/null || true
+		sleep 2
+		kill -9 "${QEMU_PID}" 2>/dev/null || true
+	fi
+}
+trap cleanup EXIT
+
+qemu-system-x86_64 \
+	-m 3072 -smp 4 -accel tcg,thread=multi \
+	-vga std -display none \
+	-monitor "unix:${MON},server=on,wait=off" \
+	-serial "file:${LOG}" -no-reboot -net none \
+	-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
+	-append "boot=live components quiet console=ttyS0,115200 systemd.show_status=1" \
+	-cdrom "${ISO}" &
+
+QEMU_PID=$!
+echo "qemu pid=${QEMU_PID}"
+
+shot() {
+	local name="$1"
+	python3 - "$MON" "${SHOTS}/${name}.ppm" <<'PY'
+import socket, sys, time
+sock_path, out = sys.argv[1], sys.argv[2]
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.settimeout(20)
+s.connect(sock_path)
+time.sleep(0.3)
+s.recv(65536)
+s.sendall(f"screendump {out}\n".encode())
+time.sleep(1.5)
+try:
+    s.recv(65536)
+except Exception:
+    pass
+s.close()
+PY
+	if [ -s "${SHOTS}/${name}.ppm" ]; then
+		echo "  ${name}.ppm alindi"
+	else
+		echo "  ${name}.ppm ALINAMADI"
+	fi
+}
+
+# --- taninin tamamlanmasini bekle -------------------------------------------
+waited=0
+while [ "${waited}" -lt "${WAIT}" ]; do
+	kill -0 "${QEMU_PID}" 2>/dev/null || { echo "qemu kapandi"; break; }
+	if grep -q "ANKA_DIAG: diag_done" "${LOG}" 2>/dev/null; then
+		echo "tanı tamamlandi (${waited}s)"
+		break
+	fi
+	if grep -q "ANKA_BOOT_OK" "${LOG}" 2>/dev/null && [ "${waited}" -gt 600 ]; then
+		break
+	fi
+	sleep 10
+	waited=$((waited + 10))
+done
+
+# --- ekran goruntuleri -------------------------------------------------------
+echo "--- ekran goruntuleri"
+shot "01-masaustu"
+sleep 20
+shot "02-bekleme"
+
+# --- PPM -> PNG + analiz -----------------------------------------------------
+for ppm in "${SHOTS}"/*.ppm; do
+	[ -f "${ppm}" ] || continue
+	pnmtopng "${ppm}" > "${ppm%.ppm}.png" 2>/dev/null || true
+done
+
+# kucuk PNG + base64 (sandbox'tan goruntuyu gorebilmek icin) ve ASCII onizleme
+for ppm in "${SHOTS}"/*.ppm; do
+	[ -f "${ppm}" ] || continue
+	base="${ppm%.ppm}"
+	if command -v pamscale >/dev/null 2>&1; then
+		pamscale -width 640 "${ppm}" 2>/dev/null | pnmtopng > "${base}-kucuk.png" 2>/dev/null || true
+	fi
+	[ -s "${base}-kucuk.png" ] || continue
+	b64=$(base64 -w0 "${base}-kucuk.png")
+	total=$(( (${#b64} + 3399) / 3400 ))
+	i=0
+	while [ "${i}" -lt "${total}" ]; do
+		chunk=$(printf '%s' "${b64}" | cut -c $((i*3400+1))-$((i*3400+3400)))
+		echo "::notice title=Ekran Base64 $(basename "${base}") $((i+1))/${total}::${chunk}"
+		i=$((i+1))
+	done
+done
+
+python3 - "${SHOTS}" "${LOG}" <<'PY'
+import glob, os, sys, re
+shots, log = sys.argv[1], sys.argv[2]
+
+print("\n--- ekran analizi ---")
+summary = []
+for ppm in sorted(glob.glob(os.path.join(shots, "*.ppm"))):
+    try:
+        data = open(ppm, "rb").read()
+        header, dims, _maxv, pixels = data.split(b"\n", 3)
+        w, h = (int(x) for x in dims.split())
+        unique = set()
+        step = max(1, len(pixels) // 60000)
+        for i in range(0, len(pixels) - 3, 3 * step):
+            unique.add(pixels[i:i + 3])
+        left_half = pixels[: len(pixels) // 2]
+        top_colors = len(set(left_half[:: max(1, len(left_half) // 2000)]))
+        state = "DOLU" if len(unique) > 200 else ("AZ RENKLI" if len(unique) > 3 else "BOS")
+        line = f"{os.path.basename(ppm)}: {w}x{h} {len(unique)} renk (sol yarı {top_colors}) -> {state}"
+    except Exception as exc:  # noqa: BLE001
+        line = f"{os.path.basename(ppm)}: okunamadi ({exc})"
+    print(line)
+    summary.append(line)
+print(f"::notice title=Ekran Analizi::{'; '.join(summary)}")
+
+# ASCII onizleme: duzen hakkinda hizli fikir verir
+RAMP = " .:-=+*#%@"
+for ppm in sorted(glob.glob(os.path.join(shots, "*.ppm"))):
+    try:
+        data = open(ppm, "rb").read()
+        _h, dims, _m, pixels = data.split(b"\n", 3)
+        w, h = (int(x) for x in dims.split())
+        cols, rows = 78, 26
+        lines = []
+        for ry in range(rows):
+            y = int(ry * h / rows)
+            row = []
+            for rx in range(cols):
+                x = int(rx * w / cols)
+                off = (y * w + x) * 3
+                r, g, b = pixels[off], pixels[off + 1], pixels[off + 2]
+                lum = (r * 299 + g * 587 + b * 114) // 1000
+                row.append(RAMP[min(len(RAMP) - 1, lum * len(RAMP) // 256)])
+            lines.append("".join(row))
+        print(f"\n[{os.path.basename(ppm)}] onizleme:")
+        print("\n".join(lines))
+    except Exception as exc:  # noqa: BLE001
+        print(f"onizleme alinamadi: {exc}")
+
+print("\n--- konuk tanisi ---")
+diag = []
+try:
+    with open(log, encoding="utf-8", errors="replace") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if "ANKA_DIAG:" in line:
+                value = line.split("ANKA_DIAG:", 1)[1].strip()
+                diag.append(value)
+                print(f"  {value}")
+except OSError as exc:
+    print(f"  gunluk okunamadi: {exc}")
+
+diag_text = " | ".join(diag)
+for idx in range(0, len(diag_text), 3400):
+    print(f"::notice title=Konuk Tani {idx // 3400 + 1}::{diag_text[idx:idx + 3400]}")
+
+if not diag:
+    print("::warning title=Konuk Tani::ANKA_DIAG satiri bulunamadi - gunluk kuyrugu asagida")
+    try:
+        with open(log, encoding="utf-8", errors="replace") as fh:
+            tail = [l.rstrip() for l in fh.readlines()[-60:]]
+        chunk = " | ".join(tail)[-1400:]
+        print(f"::error title=Acilis Gunlugu::{chunk}")
+    except OSError as exc:
+        print(f"::error title=Acilis Gunlugu::okunamadi: {exc}")
+else:
+    session = next((d for d in diag if d.startswith("session_log=")), "")
+    if session:
+        print(f"::notice title=Oturum Gunlugu::{session[:1400]}")
+PY
+
+echo "--- gunluk: ${LOG}"
+grep -c "ANKA_DIAG" "${LOG}" 2>/dev/null || true
+exit 0
