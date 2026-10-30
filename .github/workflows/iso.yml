@@ -96,6 +96,9 @@ jobs:
                      /usr/lib/anka/ankapk/analyze.py /usr/lib/anka/anka_shell/session.py \
                      /etc/xdg/labwc/autostart /usr/share/mime/packages/anka-apk.xml \
                      /etc/systemd/system/anka-boot-marker.service \
+                     /etc/systemd/system/anka-session.service \
+                     /usr/local/bin/anka-session-start \
+                     /usr/local/bin/anka-boot-diag.sh \
                      /home/anka /usr/bin/labwc /usr/bin/firefox-esr; do
               if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); MISSING="$MISSING $f"; fi
             done

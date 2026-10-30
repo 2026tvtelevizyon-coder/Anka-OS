@@ -53,11 +53,8 @@ EOF
 
 echo "[anka] oturum baslatici"
 cat > /etc/profile.d/anka-wayland.sh <<'EOF'
-# tty1'de otomatik masaustu oturumu
-if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ] && [ -z "$ANKA_SESSION_STARTED" ]; then
-	export ANKA_SESSION_STARTED=1
-	exec dbus-run-session -- labwc
-fi
+# Masaustu oturumu systemd servisi (anka-session) tarafindan baslatilir.
+# Konsolda el ile baslatmak icin: sudo systemctl restart anka-session
 EOF
 chmod 0644 /etc/profile.d/anka-wayland.sh
 
@@ -70,11 +67,58 @@ Type=Application
 DesktopNames=anka
 EOF
 
+echo "[anka] oturum baslatici (yazilim render)"
+cat > /usr/local/bin/anka-session-start <<'EOB'
+#!/bin/sh
+# Anka masaustu oturumu: labwc (Wayland) + Anka kabugu
+LOG=/var/log/anka-session.log
+RUNDIR=/run/anka
+mkdir -p "$RUNDIR"
+chmod 0700 "$RUNDIR"
+export XDG_RUNTIME_DIR="$RUNDIR"
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=anka
+export WLR_BACKENDS=drm
+export WLR_RENDERER=pixman
+export WLR_NO_HARDWARE_CURSORS=1
+export LIBSEAT_BACKEND=builtin
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+{
+	echo "== anka-session basliyor: $(date -Is) uid=$(id -u) =="
+	ls -l /dev/dri/ 2>&1 | head -3
+} >> "$LOG" 2>&1
+exec dbus-run-session -- /usr/bin/labwc >> "$LOG" 2>&1
+EOB
+chmod 0755 /usr/local/bin/anka-session-start
+
+cat > /etc/systemd/system/anka-session.service <<'EOB'
+[Unit]
+Description=Anka masaüstü oturumu (labwc + Anka kabuğu)
+After=systemd-user-sessions.service seatd.service systemd-logind.service
+Wants=seatd.service
+Conflicts=display-manager.service
+
+[Service]
+Type=simple
+# kullanici oturumu (getty autologin) 25 saniye icinde kurulursa ona birak
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 25); do [ -S /run/user/1000/wayland-0 ] && exit 1; sleep 1; done; exit 0'
+ExecStart=/usr/local/bin/anka-session-start
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+EOB
+systemctl enable anka-session.service 2>/dev/null || true
+
 echo "[anka] labwc otomatik baslatma"
 mkdir -p /etc/xdg/labwc
 cat > /etc/xdg/labwc/autostart <<'EOF'
-/usr/bin/anka-shell &
 /usr/bin/swaybg -c '#11131a' &
+/usr/bin/sh -c 'sleep 1; exec /usr/bin/anka-shell' &
 /usr/bin/pipewire &
 /usr/bin/pipewire-pulse &
 /usr/bin/wireplumber &
@@ -85,6 +129,9 @@ echo "[anka] kabuk dosyalari"
 cat > /usr/bin/anka-shell <<'EOF'
 #!/bin/sh
 export PYTHONPATH=/usr/lib/anka
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+[ -z "$XDG_RUNTIME_DIR" ] && export XDG_RUNTIME_DIR=/run/anka
 exec /usr/bin/python3 -m anka_shell "$@"
 EOF
 cat > /usr/bin/anka-apk <<'EOF'
@@ -172,6 +219,9 @@ emit "session_type=${XDG_SESSION_TYPE:-yok} wayland_display=${WAYLAND_DISPLAY:-y
 emit "sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)"
 emit "labwc=$(pgrep -c labwc 2>/dev/null || echo 0) anka_shell=$(pgrep -fc anka_shell 2>/dev/null || echo 0) swaybg=$(pgrep -c swaybg 2>/dev/null || echo 0) plymouth=$(pgrep -c plymouthd 2>/dev/null || echo 0)"
 emit "wayland_sockets=$(ls /run/user/*/wayland-* 2>/dev/null | tr '\n' ',' )"
+emit "session_unit=$(systemctl is-active anka-session 2>/dev/null)"
+emit "autologin_dropin=$(test -f /etc/systemd/system/getty@tty1.service.d/autologin.conf && echo var || echo yok)"
+emit "getty_cat=$(systemctl cat getty@tty1 2>/dev/null | grep -c autologin)"
 emit "units_failed=$(systemctl --failed --no-legend --no-pager 2>/dev/null | wc -l)"
 emit "getty1=$(systemctl is-active getty@tty1 2>/dev/null) seatd=$(systemctl is-active seatd 2>/dev/null) dbus=$(systemctl is-active dbus 2>/dev/null)"
 for u in $(systemctl --failed --no-legend --no-pager 2>/dev/null | awk '{print $1}' | head -6); do
@@ -185,6 +235,10 @@ if command -v python3 >/dev/null 2>&1; then
 	gtk=$(python3 -c 'import gi; gi.require_version("Gtk","4.0"); from gi.repository import Gtk; print("gtk4-ok")' 2>&1 | tail -1)
 	emit "gtk_test=${gtk:0:300}"
 fi
+sessionlog=$(tail -12 /var/log/anka-session.log 2>/dev/null | tr '\n' '|')
+emit "session_log=${sessionlog:0:1200}"
+gettylog=$(journalctl -b -u getty@tty1 --no-pager -o short 2>/dev/null | tail -5 | tr '\n' '|')
+emit "getty_log=${gettylog:0:600}"
 emit "diag_done"
 EOB
 chmod 0755 /usr/local/bin/anka-boot-diag.sh
