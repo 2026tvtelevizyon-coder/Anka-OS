@@ -3,7 +3,8 @@
 Debian tabanlı, arayüzü tamamen kendimize ait, **APK dosyalarını çift tıklamayla kurup çalıştıran**
 bir masaüstü işletim sistemi projesi.
 
-**Durum:** `v0.1.0-alpha` — APK motoru, GTK4 kabuk iskeleti ve canlı ISO hattı çalışıyor.
+**Durum:** `v0.1.0-alpha` — canlı ISO yayında ve QEMU'da açılış testinden geçti.
+Güncel durum ve indirme: [docs/STATUS.md](docs/STATUS.md)
 
 | Bileşen | Klasör | Durum |
 |---|---|---|
@@ -11,6 +12,7 @@ bir masaüstü işletim sistemi projesi.
 | Masaüstü kabuğu (panel, launcher, APK sihirbazı) | [`pkgs/anka-shell`](pkgs/anka-shell) | ✅ 13 test, alpha |
 | ISO hattı (live-build, Türkçe, otomatik giriş) | [`distro`](distro) | ✅ CI'da derleniyor |
 | Plan ve yol haritası | [`docs/PLAN.md`](docs/PLAN.md) | — |
+| Durum raporu + ISO indirme | [`docs/STATUS.md`](docs/STATUS.md) | ✅ |
 | Kurulum / derleme / test | [`docs/BUILD.md`](docs/BUILD.md) | — |
 
 ## Hızlı başlangıç

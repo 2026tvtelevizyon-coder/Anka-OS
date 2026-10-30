@@ -88,7 +88,8 @@ labwc oturumunda otomatik başlar.
 
 | Konu | Durum |
 |---|---|
-| Waydroid / APK çalıştırma | ISO'da Waydroid paketi depoda varsa kurulur; **çekirdek binder desteği yerleşik değil** → `anka doctor` uyarır. Sonraki adım: `linux-image-anka`. |
+| Waydroid / APK çalıştırma | **ISO'ya dahil değil.** Çekirdek binder desteği yerleşik değil → `anka doctor` uyarır. Sonraki adım: `linux-image-anka`. |
+| ISO açılışı | QEMU'da (TCG) doğrulandı: çekirdek + live-boot + systemd, `ANKA_BOOT_OK`, `anka login:` |
 | Grafik hızlandırma | Labwc + Mesa yazılım çizimi güvenli varsayılan. |
 | Kurulum (Calamares) | Henüz yok; ISO canlı oturum olarak çalışır. |
 | Panel sabitleme | `gtk4-layer-shell` varsa; yoksa normal pencere. |
