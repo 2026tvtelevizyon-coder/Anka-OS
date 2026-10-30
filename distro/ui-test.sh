@@ -110,10 +110,10 @@ for ppm in "${SHOTS}"/*.ppm; do
 	fi
 	[ -s "${base}-kucuk.png" ] || continue
 	b64=$(base64 -w0 "${base}-kucuk.png")
-	total=$(( (${#b64} + 19999) / 20000 ))
+	total=$(( (${#b64} + 3399) / 3400 ))
 	i=0
 	while [ "${i}" -lt "${total}" ]; do
-		chunk=$(printf '%s' "${b64}" | cut -c $((i*20000+1))-$((i*20000+20000)))
+		chunk=$(printf '%s' "${b64}" | cut -c $((i*3400+1))-$((i*3400+3400)))
 		echo "::notice title=Ekran Base64 $(basename "${base}") $((i+1))/${total}::${chunk}"
 		i=$((i+1))
 	done
@@ -181,8 +181,9 @@ try:
 except OSError as exc:
     print(f"  gunluk okunamadi: {exc}")
 
-for entry in diag:
-    print(f"::notice title=Konuk Tani {entry.split('=')[0]}::{entry[:900]}")
+diag_text = " | ".join(diag)
+for idx in range(0, len(diag_text), 3400):
+    print(f"::notice title=Konuk Tani {idx // 3400 + 1}::{diag_text[idx:idx + 3400]}")
 
 if not diag:
     print("::warning title=Konuk Tani::ANKA_DIAG satiri bulunamadi - gunluk kuyrugu asagida")

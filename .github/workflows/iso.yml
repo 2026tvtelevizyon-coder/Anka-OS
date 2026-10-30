@@ -155,33 +155,37 @@ jobs:
             [ -n "$tag" ] && gh release delete "$tag" --yes --cleanup-tag && echo "silindi: $tag"
           done || true
 
-      - name: Ekran görüntülerini depoya işle (incelenebilir olsun)
+      - name: Ekran görüntülerini depoya işle (API ile)
         id: artefakt
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -x
-          ls screenshots/ 2>/dev/null || exit 0
-          mkdir -p /tmp/art && cp screenshots/*.png /tmp/art/ 2>/dev/null || exit 0
-          git config user.name "anka-ci"
-          git config user.email "ci@anka.os"
-          git checkout --orphan ci-artifacts
-          git rm -rf . --quiet
-          cp /tmp/art/*.png .
+          ls screenshots/*.png 2>/dev/null || exit 0
+          BR=ci-artifacts
+          SHA=$(git rev-parse HEAD)
+          # dal yoksa olustur (varsa hata yok say)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/heads/$BR" -f sha="$SHA" >/dev/null 2>&1 || true
+          for f in screenshots/*.png; do
+            NAME=$(basename "$f")
+            B64=$(base64 -w0 "$f")
+            if gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$NAME" \
+                 -f message="CI: $NAME (run $GITHUB_RUN_NUMBER)" \
+                 -f content="$B64" -f branch="$BR" >/dev/null 2>&1; then
+              echo "yuklendi: $NAME"
+            else
+              echo "::error title=Artefakt::yuklenemedi: $NAME"
+            fi
+          done
           {
-            echo "# Anka OS — CI ekran görüntüleri"
-            echo
-            echo "Çalışma: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo "ISO kaynak özeti: ${{ steps.kaynak.outputs.hash }}"
-          } > README.md
-          git add -A
-          git commit -q -m "CI: ekran goruntuleri (run ${GITHUB_RUN_NUMBER})"
-          git push -f origin HEAD:refs/heads/ci-artifacts 2>push-err.txt || {
-            echo "::error title=Artefakt Push::$(tr '\n' ' ' < push-err.txt | cut -c1-800)"
-            exit 1
-          }
+            echo "Calisma: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "ISO kaynak ozeti: ${{ steps.kaynak.outputs.hash }}"
+          } > /tmp/readme.md
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+            -f message="CI: okuma notu" -f content="$(base64 -w0 /tmp/readme.md)" \
+            -f branch="$BR" >/dev/null 2>&1 || true
 
       - name: Açılış günlüğünü incelemeye aç (son 60 satır)
         if: always()
