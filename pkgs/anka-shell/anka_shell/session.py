@@ -22,6 +22,8 @@ gi.require_version("Pango", "1.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango  # noqa: E402  # noqa: E402
 
 from anka_shell import apps, theme  # noqa: E402
+from anka_shell.desktop import DesktopWindow  # noqa: E402
+from anka_shell.taskbar import Taskbar  # noqa: E402
 
 APP_ID = "org.anka.Shell"
 LAYER_SHELL = False
@@ -403,6 +405,8 @@ class AnkaApplication(Gtk.Application):
                          flags=Gio.ApplicationFlags.HANDLES_OPEN)
         self.launcher: Optional[Launcher] = None
         self.panel: Optional[Panel] = None
+        self.desktop: Optional[DesktopWindow] = None
+        self.taskbar: Optional[Taskbar] = None
         self.entries: List[apps.AppEntry] = []
         self._installer_windows: List[ApkInstallerWindow] = []
 
@@ -416,10 +420,23 @@ class AnkaApplication(Gtk.Application):
             self.launcher = Launcher(self)
             self.launcher.connect("close-request", self._hide_instead)
         self.launcher.set_entries(self.entries)
+
+        if self.desktop is None:
+            self.desktop = DesktopWindow(self, self.launcher.open)
+            self.desktop.connect("close-request", self._hide_desktop)
+            self.desktop.present()
+
+        if self.taskbar is None:
+            self.taskbar = Taskbar(self, self.launcher.open)
+            self.taskbar.present()
+
         if self.panel is None:
             self.panel = Panel(self, self.launcher.open)
-            self.panel.present()
-        self.launcher.open()
+            # gorev cubugu varken ust panel varsayilan olarak gizli
+            self.panel.set_visible(False)
+
+    def _hide_desktop(self, *_args) -> bool:
+        return True  # masaustu penceresi kapanmaz
 
     def _hide_instead(self, *_args) -> bool:
         if self.launcher is not None:
@@ -434,7 +451,7 @@ class AnkaApplication(Gtk.Application):
                 window = ApkInstallerWindow(self, Path(path))
                 window.present()
                 self._installer_windows.append(window)
-        if self.panel is None:
+        if self.desktop is None:
             self.activate()
 
 

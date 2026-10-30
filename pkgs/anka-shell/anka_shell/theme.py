@@ -95,6 +95,79 @@ window {{
 .title-1 {{ font-size: 22px; font-weight: 700; }}
 .subtitle {{ color: {text_dim}; font-size: 13px; }}
 .progress-label {{ color: {text_dim}; font-size: 12px; }}
+
+.desktop {{
+  background-image: linear-gradient(160deg, #0b0d14 0%, #141a26 45%, #221018 100%);
+}}
+.desktop-icon {{
+  border-radius: {radius_sm};
+  padding: 6px;
+}}
+.desktop-icon:hover {{
+  background-color: alpha({surface}, 0.55);
+}}
+.desktop-icon-label {{
+  color: {text}; font-size: 12px; font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+}}
+.context-menu {{
+  background-color: alpha({bg_alt}, 0.98);
+  border: 1px solid {border};
+  border-radius: {radius_sm};
+  padding: 6px;
+}}
+.context-item {{
+  background: transparent; border: none; box-shadow: none;
+  color: {text}; padding: 7px 14px; border-radius: 6px;
+}}
+.context-item:hover {{ background-color: {surface}; }}
+.taskbar {{
+  background-color: alpha({bg_alt}, 0.97);
+  border-top: 1px solid {border};
+  padding: 4px 8px;
+  min-height: 38px;
+}}
+.taskbar-start {{
+  background-color: {accent}; color: #ffffff; border: none;
+  border-radius: {radius_sm}; padding: 6px 16px; font-weight: 700;
+}}
+.taskbar-start:hover {{ background-color: {accent_soft}; }}
+.taskbar-sep {{ background-color: {border}; margin: 6px 4px; }}
+.taskbar-app {{
+  background: transparent; border: none; box-shadow: none;
+  color: {text_dim}; padding: 6px 10px; border-radius: {radius_sm};
+}}
+.taskbar-app:hover {{ background-color: {surface}; color: {text}; }}
+.taskbar-window {{
+  background-color: {surface}; border: 1px solid {border};
+  color: {text}; padding: 5px 10px; border-radius: 6px;
+}}
+.taskbar-window:hover {{ background-color: {surface_hi}; }}
+.taskbar-status {{ color: {text_dim}; font-size: 12px; padding: 0 6px; }}
+.taskbar-clock {{ color: {text}; font-weight: 600; padding: 0 8px; }}
+
+.sidebar {{
+  background-color: {bg_alt};
+  border-right: 1px solid {border};
+  padding: 10px 8px;
+}}
+.sidebar-item {{
+  background: transparent; border: none; box-shadow: none;
+  color: {text_dim}; padding: 9px 12px; border-radius: {radius_sm};
+}}
+.sidebar-item:hover {{ background-color: {surface}; color: {text}; }}
+.toolbar {{
+  background-color: {bg_alt}; border-bottom: 1px solid {border};
+  padding: 8px 12px; color: {text};
+}}
+.toolbar button {{
+  background-color: {surface}; border: 1px solid {border};
+  color: {text}; border-radius: 6px; padding: 4px 10px;
+}}
+.file-list {{ background-color: {bg}; }}
+.file-list row {{ padding: 8px 10px; border-radius: 6px; }}
+.file-list row:hover {{ background-color: {surface}; }}
+.file-list row:selected {{ background-color: {surface_hi}; }}
 """
 
 

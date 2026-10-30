@@ -12,6 +12,10 @@ fi
 echo "anka ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/anka
 chmod 0440 /etc/sudoers.d/anka
 
+echo "[anka] kullanici klasorleri"
+sudo -u anka mkdir -p /home/anka/Desktop /home/anka/Downloads /home/anka/Documents \
+	/home/anka/Pictures /home/anka/Android/apk 2>/dev/null || true
+
 echo "[anka] dil ve klavye"
 sed -i 's/^# *tr_TR.UTF-8 UTF-8/tr_TR.UTF-8 UTF-8/' /etc/locale.gen || true
 locale-gen || true
@@ -120,13 +124,23 @@ systemctl enable anka-session.service 2>/dev/null || true
 echo "[anka] labwc otomatik baslatma"
 mkdir -p /etc/xdg/labwc
 cat > /etc/xdg/labwc/autostart <<'EOF'
-/usr/bin/swaybg -c '#11131a' &
+if [ -f /usr/share/anka/branding/anka-wallpaper.png ]; then
+	/usr/bin/swaybg -i /usr/share/anka/branding/anka-wallpaper.png -m fill &
+else
+	/usr/bin/swaybg -c '#11131a' &
+fi
 /usr/bin/sh -c 'sleep 1; exec /usr/bin/anka-shell' &
 /usr/bin/pipewire &
 /usr/bin/pipewire-pulse &
 /usr/bin/wireplumber &
 EOF
 chmod 0755 /etc/xdg/labwc/autostart
+
+echo "[anka] duvar kagidi"
+mkdir -p /usr/share/anka/branding
+if [ -f /usr/share/anka/branding/anka-wallpaper.png ]; then
+	chmod 0644 /usr/share/anka/branding/anka-wallpaper.png
+fi
 
 echo "[anka] labwc pencere kurallari (panel ustte, baslatici tam ekran)"
 cat > /etc/xdg/labwc/rc.xml <<'EOF'
@@ -136,11 +150,18 @@ cat > /etc/xdg/labwc/rc.xml <<'EOF'
     <gap>0</gap>
   </core>
   <windowRules>
-    <windowRule identifier="anka-panel" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes">
-      <action name="MoveTo" x="0" y="0"/>
+    <windowRule identifier="anka-desktop" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes" ignoreFocusRequest="yes">
+      <action name="Maximize"/>
+      <action name="Lower"/>
+    </windowRule>
+    <windowRule identifier="anka-taskbar" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes">
+      <action name="MoveTo" x="0" y="754"/>
     </windowRule>
     <windowRule identifier="anka-launcher" serverDecoration="no">
       <action name="Maximize"/>
+    </windowRule>
+    <windowRule identifier="anka-panel" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes">
+      <action name="MoveTo" x="0" y="0"/>
     </windowRule>
   </windowRules>
 </labwc_config>
@@ -160,6 +181,24 @@ cat > /usr/bin/anka-apk <<'EOF'
 export PYTHONPATH=/usr/lib/anka
 exec /usr/bin/python3 -m ankapk.cli "$@"
 EOF
+cat > /usr/bin/anka-files <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+[ -z "$XDG_RUNTIME_DIR" ] && export XDG_RUNTIME_DIR=/run/anka
+exec /usr/bin/python3 -m anka_shell.files "$@"
+EOF
+cat > /usr/bin/anka-settings <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+[ -z "$XDG_RUNTIME_DIR" ] && export XDG_RUNTIME_DIR=/run/anka
+exec /usr/bin/python3 -m anka_shell.settings "$@"
+EOF
+chmod 0755 /usr/bin/anka-files /usr/bin/anka-settings
+
 cat > /usr/bin/anka-android <<'EOF'
 #!/bin/sh
 case "$1" in
@@ -170,7 +209,7 @@ case "$1" in
   *) echo "kullanim: anka-android {run|remove|install|doctor} [arg]" >&2; exit 64 ;;
 esac
 EOF
-chmod 0755 /usr/bin/anka-shell /usr/bin/anka-apk /usr/bin/anka-android
+chmod 0755 /usr/bin/anka-shell /usr/bin/anka-apk /usr/bin/anka-android /usr/bin/anka-files /usr/bin/anka-settings
 
 echo "[anka] varsayilan uygulamalar"
 mkdir -p /etc/xdg
@@ -239,6 +278,9 @@ emit "drm=$(ls /dev/dri 2>/dev/null | tr '\n' ',' )"
 emit "session_type=${XDG_SESSION_TYPE:-yok} wayland_display=${WAYLAND_DISPLAY:-yok}"
 emit "sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)"
 emit "labwc=$(pgrep -c labwc 2>/dev/null || echo 0) anka_shell=$(pgrep -fc anka_shell 2>/dev/null || echo 0) swaybg=$(pgrep -c swaybg 2>/dev/null || echo 0) plymouth=$(pgrep -c plymouthd 2>/dev/null || echo 0)"
+emit "desktop_proc=$(pgrep -fc 'anka_shell.desktop|anka_shell' 2>/dev/null || echo 0)"
+emit "taskbar_window=$(pgrep -fc anka_shell 2>/dev/null || echo 0)"
+emit "wallpaper=$(ls /usr/share/anka/branding/*.png 2>/dev/null | tr '\n' ',')"
 emit "wayland_sockets=$(ls /run/user/*/wayland-* 2>/dev/null | tr '\n' ',' )"
 emit "session_unit=$(systemctl is-active anka-session 2>/dev/null)"
 emit "autologin_dropin=$(test -f /etc/systemd/system/getty@tty1.service.d/autologin.conf && echo var || echo yok)"

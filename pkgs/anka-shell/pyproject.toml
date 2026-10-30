@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anka-shell"
+version = "0.2.0"
+description = "Anka OS masaüstü kabuğu: masaüstü, görev çubuğu, başlatıcı, dosyalar, ayarlar"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+anka-shell = "anka_shell.session:main"
+anka-files = "anka_shell.files:main"
+anka-settings = "anka_shell.settings:main"
+
+[tool.setuptools.packages.find]
+include = ["anka_shell*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

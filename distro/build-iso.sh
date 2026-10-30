@@ -42,10 +42,19 @@ cp -a "$ROOT/pkgs/anka-shell/anka_shell" "$ANKA_INCLUDE/"
 find "$ANKA_INCLUDE" -name '__pycache__' -type d -prune -exec rm -rf {} +
 find "$ANKA_INCLUDE" -name '*.pyc' -delete
 
-# marka dosyalari (varsa)
+# marka dosyalari (duvar kagidi, ikonlar)
 if [ -d "$ROOT/design/branding" ]; then
 	mkdir -p "$WORK/config/includes.chroot/usr/share/anka/branding"
 	cp -a "$ROOT/design/branding/." "$WORK/config/includes.chroot/usr/share/anka/branding/"
+fi
+
+# varsayilan duvar kagidi yoksa uret
+if [ ! -f "$WORK/config/includes.chroot/usr/share/anka/branding/anka-wallpaper.png" ]; then
+	python3 "$ROOT/design/make-wallpaper.py" 2>/dev/null || echo "[anka] uyari: duvar kagidi uretilemedi"
+	mkdir -p "$WORK/config/includes.chroot/usr/share/anka/branding"
+	[ -f "$ROOT/design/branding/anka-wallpaper.png" ] && \
+		cp "$ROOT/design/branding/anka-wallpaper.png" \
+		"$WORK/config/includes.chroot/usr/share/anka/branding/"
 fi
 
 cd "$WORK"
