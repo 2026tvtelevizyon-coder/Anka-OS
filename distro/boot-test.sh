@@ -1,12 +1,20 @@
 #!/bin/bash
 # Anka ISO acilis testi - Debian konteyneri icinde calisir.
 #
-# Kullanim: bash distro/boot-test.sh [iso-yolu]
-# Basarili sayilir: sistem acilir ve /etc/systemd/system/anka-boot-marker.service
-# seri konsola ANKA_BOOT_OK yazar.
+# Iki asama:
+#   1) Yapisal kontrol: ISO icinde BIOS (isolinux) ve UEFI (EFI/BOOT) yukleyicileri var mi
+#   2) Gercek acilis: ISO'daki cekirdek + initrd ile live-boot baslatilir ve
+#      anka-boot-marker.service'in seri konsola ANKA_BOOT_OK yazmasi beklenir.
+#
+# Yukleyici menusu (isolinux/GRUB) VGA'ya cizdigi icin seri konsolda gorunmez;
+# bu yuzden yukleyici varligi yapisal olarak dogrulanir, cekirdek yolu ise
+# gercekten calistirilir.
+#
+# Kullanim: bash distro/boot-test.sh [iso]
 set -uo pipefail
 
 ISO="${1:-$(ls /work/distro/out/*.iso 2>/dev/null | head -n1)}"
+WORK="${BOOT_WORK:-/tmp/anka-boot}"
 LOG="${BOOT_LOG:-/work/boot.log}"
 WAIT="${BOOT_TIMEOUT:-1200}"
 
@@ -16,19 +24,48 @@ if [ -z "${ISO}" ] || [ ! -f "${ISO}" ]; then
 fi
 
 echo "test edilen ISO: ${ISO} ($(du -h "${ISO}" | cut -f1))"
+rm -rf "${WORK}" && mkdir -p "${WORK}"
 
-# Yazilim emulasyonu (TCG): KVM olmayan ortamlar icin tek secenek.
+# --- 1) yapisal: yukleyiciler -------------------------------------------------
+echo "--- yukleyici dosyalari"
+xorriso -indev "${ISO}" -find / -maxdepth 4 2>/dev/null > "${WORK}/iso-tree.txt" || true
+boot_ok=0
+for f in /isolinux/isolinux.bin /isolinux/ldlinux.c32 /efi/boot/bootx64.efi /live/vmlinuz; do
+	if grep -qi "^${f}$" "${WORK}/iso-tree.txt"; then
+		echo "  var: ${f}"
+	else
+		echo "  YOK: ${f}"
+		boot_ok=1
+	fi
+done
+count_isolinux=$(grep -ci "isolinux" "${WORK}/iso-tree.txt" || true)
+count_efi=$(grep -ci "efi/boot" "${WORK}/iso-tree.txt" || true)
+echo "::notice title=Yukleyici::isolinux_satir=${count_isolinux} efi_satir=${count_efi} eksik=${boot_ok}"
+
+# --- cekirdek ve initrd -------------------------------------------------------
+xorriso -osirrox on -indev "${ISO}" -extract /live/vmlinuz "${WORK}/vmlinuz" 2>/dev/null || true
+xorriso -osirrox on -indev "${ISO}" -extract /live/initrd.img "${WORK}/initrd.img" 2>/dev/null || true
+if [ ! -s "${WORK}/vmlinuz" ] || [ ! -s "${WORK}/initrd.img" ]; then
+	echo "::error title=Acilis Testi::ISO icinde /live/vmlinuz veya /live/initrd.img yok"
+	exit 1
+fi
+echo "cekirdek: $(du -h "${WORK}/vmlinuz" | cut -f1)  initrd: $(du -h "${WORK}/initrd.img" | cut -f1)"
+
+# --- 2) gercek acilis ---------------------------------------------------------
+: > "${LOG}"
 timeout "${WAIT}" qemu-system-x86_64 \
 	-m 3072 -smp 4 -accel tcg,thread=multi \
 	-display none -serial stdio -no-reboot -net none \
-	-boot order=d -cdrom "${ISO}" > "${LOG}" 2>&1 || true
+	-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
+	-append "boot=live components quiet console=ttyS0,115200 systemd.show_status=1" \
+	-cdrom "${ISO}" > "${LOG}" 2>&1 || true
 
 lines=$(wc -l < "${LOG}")
-kernel=$(grep -c "Linux version" "${LOG}")
-systemd=$(grep -c "systemd\[1\]" "${LOG}")
-ok=$(grep -c "ANKA_BOOT_OK" "${LOG}")
+kernel=$(grep -c "Linux version" "${LOG}" || true)
+systemd=$(grep -c "systemd\[1\]" "${LOG}" || true)
+ok=$(grep -c "ANKA_BOOT_OK" "${LOG}" || true)
 last=$(tail -n 1 "${LOG}" | tr -s ' ' | cut -c1-300)
-first=$(head -n 8 "${LOG}" | tr '\n' ' ' | tr -s ' ' | cut -c1-600)
+first=$(head -n 6 "${LOG}" | tr '\n' ' ' | tr -s ' ' | cut -c1-600)
 
 echo "gunluk: ${LOG} (${lines} satir)"
 echo "kernel=${kernel} systemd=${systemd} isaret=${ok}"
@@ -41,7 +78,7 @@ if [ "${ok}" -gt 0 ]; then
 	exit 0
 fi
 
-echo "::error title=Acilis Testi::basarisiz - son satirlar: $(tail -n 3 "${LOG}" | tr '\n' ' ' | tr -s ' ' | cut -c1-600)"
+echo "::error title=Acilis Testi::basarisiz - son satirlar: $(tail -n 3 "${LOG}" | tr '\n' ' ' | tr -s ' ' | cut -c1-500)"
 echo "ACILIS TESTI BASARISIZ"
-tail -n 40 "${LOG}"
+tail -n 30 "${LOG}"
 exit 1

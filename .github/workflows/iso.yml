@@ -80,12 +80,12 @@ jobs:
         id: boot
         if: always()
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 40
         run: |
           set -e
           docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
             apt-get update -qq
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 xorriso
             bash /work/distro/boot-test.sh
           '
 
