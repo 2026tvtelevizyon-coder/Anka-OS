@@ -83,9 +83,10 @@ class Launcher(Gtk.ApplicationWindow):
     """Tam ekran uygulama izgarasi + arama."""
 
     def __init__(self, app: Gtk.Application) -> None:
-        super().__init__(application=app, title="Anka Başlatıcı")
+        super().__init__(application=app, title="anka-launcher")
         self.set_decorated(False)
         self.set_default_size(1100, 720)
+        self.set_maximized(True)
         self.entries: List[apps.AppEntry] = []
         self._on_launch = None
 
@@ -157,9 +158,17 @@ class Panel(Gtk.Window):
     """Ust panel: menü, saat, durum gostergeleri."""
 
     def __init__(self, app: Gtk.Application, on_launcher) -> None:
-        super().__init__(application=app, title="Anka Paneli")
+        super().__init__(application=app, title="anka-panel")
         self.set_decorated(False)
         self.set_resizable(False)
+        # ekran genisligi kadar ince bir serit (layer-shell yoksa labwc kurali konumlandirir)
+        try:
+            display = Gdk.Display.get_default()
+            monitor = display.get_monitors().get_item(0) if display else None
+            width = monitor.get_geometry().width if monitor else 1280
+        except Exception:  # noqa: BLE001
+            width = 1280
+        self.set_default_size(width, 44)
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         box.add_css_class("panel")
         self.set_child(box)

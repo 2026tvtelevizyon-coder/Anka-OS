@@ -128,6 +128,24 @@ cat > /etc/xdg/labwc/autostart <<'EOF'
 EOF
 chmod 0755 /etc/xdg/labwc/autostart
 
+echo "[anka] labwc pencere kurallari (panel ustte, baslatici tam ekran)"
+cat > /etc/xdg/labwc/rc.xml <<'EOF'
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <gap>0</gap>
+  </core>
+  <windowRules>
+    <windowRule identifier="anka-panel" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes">
+      <action name="MoveTo" x="0" y="0"/>
+    </windowRule>
+    <windowRule identifier="anka-launcher" serverDecoration="no">
+      <action name="Maximize"/>
+    </windowRule>
+  </windowRules>
+</labwc_config>
+EOF
+
 echo "[anka] kabuk dosyalari"
 cat > /usr/bin/anka-shell <<'EOF'
 #!/bin/sh
