@@ -157,6 +157,51 @@ WantedBy=multi-user.target
 EOF
 systemctl enable anka-boot-marker.service 2>/dev/null || true
 
+echo "[anka] kendini raporlayan tani servisi"
+cat > /usr/local/bin/anka-boot-diag.sh <<'EOB'
+#!/bin/bash
+# Anka OS acilis tanisi: durumu seri konsola ANKA_DIAG satirlari olarak yazar.
+# Otomatik testler bu satirlari ayristirir; kullanici da gorebilir.
+OUT=/dev/console
+emit() { echo "ANKA_DIAG: $*" > "$OUT" 2>/dev/null; }
+
+emit "kernel=$(uname -r)"
+emit "cmdline=$(tr ' ' ';' < /proc/cmdline)"
+emit "drm=$(ls /dev/dri 2>/dev/null | tr '\n' ',' )"
+emit "session_type=${XDG_SESSION_TYPE:-yok} wayland_display=${WAYLAND_DISPLAY:-yok}"
+emit "sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)"
+emit "labwc=$(pgrep -c labwc 2>/dev/null || echo 0) anka_shell=$(pgrep -fc anka_shell 2>/dev/null || echo 0) swaybg=$(pgrep -c swaybg 2>/dev/null || echo 0) plymouth=$(pgrep -c plymouthd 2>/dev/null || echo 0)"
+emit "wayland_sockets=$(ls /run/user/*/wayland-* 2>/dev/null | tr '\n' ',' )"
+emit "units_failed=$(systemctl --failed --no-legend --no-pager 2>/dev/null | wc -l)"
+emit "getty1=$(systemctl is-active getty@tty1 2>/dev/null) seatd=$(systemctl is-active seatd 2>/dev/null) dbus=$(systemctl is-active dbus 2>/dev/null)"
+for u in $(systemctl --failed --no-legend --no-pager 2>/dev/null | awk '{print $1}' | head -6); do
+	emit "failed_unit=$u"
+done
+errs=$(journalctl -b -p err --no-pager -o short 2>/dev/null | tail -6 | tr '\n' '|')
+emit "journal_errors=${errs:0:900}"
+lablogs=$(journalctl -b --no-pager 2>/dev/null | grep -Ei "labwc|anka_shell|gtk|wayland" | tail -8 | tr '\n' '|')
+emit "relevant_logs=${lablogs:0:900}"
+if command -v python3 >/dev/null 2>&1; then
+	gtk=$(python3 -c 'import gi; gi.require_version("Gtk","4.0"); from gi.repository import Gtk; print("gtk4-ok")' 2>&1 | tail -1)
+	emit "gtk_test=${gtk:0:300}"
+fi
+emit "diag_done"
+EOB
+chmod 0755 /usr/local/bin/anka-boot-diag.sh
+
+cat > /etc/systemd/system/anka-boot-diag.service <<'EOB'
+[Unit]
+Description=Anka OS acilis tanisi
+After=multi-user.target
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 40
+ExecStart=/usr/local/bin/anka-boot-diag.sh
+[Install]
+WantedBy=multi-user.target
+EOB
+systemctl enable anka-boot-diag.service 2>/dev/null || true
+
 echo "[anka] python onbellegi"
 python3 -m compileall -q /usr/lib/anka || true
 

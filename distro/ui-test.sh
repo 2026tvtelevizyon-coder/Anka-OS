@@ -1,21 +1,20 @@
 #!/bin/bash
-# Anka ISO arayuz testi: QEMU icinde acilis + seri konsoldan tani + ekran goruntusu
+# Anka ISO arayuz testi: acilis + konuk tanisi + ekran goruntusu
 #
+# Konuk sisteme hicbir arac kurulmadan:
 #   1) ISO'daki cekirdek/initrd ile QEMU baslatilir (grafik + seri konsol)
-#   2) Seri konsoldan oturum acilip tanı komutlari calistirilir (distro/probe.cmds)
+#   2) Konuktaki anka-boot-diag.service durumu "ANKA_DIAG:" satirlari olarak yazar
 #   3) QEMU monitorunden screendump ile framebuffer goruntusu alinir
-#   4) Ozet GitHub Actions bildirimi olarak yazilir
+#   4) Tum bulgular GitHub Actions bildirimleri olarak ozetlenir
 #
 # Kullanim: bash distro/ui-test.sh [iso]
 set -uo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ISO="${1:-$(ls /work/distro/out/*.iso 2>/dev/null | head -n1)}"
 WORK="${UI_WORK:-/tmp/anka-ui}"
 LOG="${BOOT_LOG:-/work/boot-ui.log}"
 SHOTS="${SHOTS:-/work/screenshots}"
-WAIT="${BOOT_TIMEOUT:-1200}"
-SER="${WORK}/serial.sock"
+WAIT="${BOOT_TIMEOUT:-1500}"
 MON="${WORK}/monitor.sock"
 
 [ -n "${ISO}" ] && [ -f "${ISO}" ] || { echo "ISO bulunamadi" >&2; exit 1; }
@@ -42,21 +41,13 @@ qemu-system-x86_64 \
 	-m 3072 -smp 4 -accel tcg,thread=multi \
 	-vga std -display none \
 	-monitor "unix:${MON},server=on,wait=off" \
-	-serial "unix:${SER},server=on,wait=off" \
-	-no-reboot -net none \
+	-serial "file:${LOG}" -no-reboot -net none \
 	-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
 	-append "boot=live components quiet console=ttyS0,115200 systemd.show_status=1" \
 	-cdrom "${ISO}" &
-QEMU_PID=$!
 
-echo "--- konukta oturum acilip tanı calistiriliyor (uzun surebilir)"
-# seri konsolu okuyup komutlari calistiran istemci; ciktiyi da dosyaya yazar
-python3 "${HERE}/guest-serial.py" \
-	--socket "${SER}" \
-	--commands-file "${HERE}/probe.cmds" \
-	--boot-timeout "${WAIT}" \
-	--transcript "${WORK}/serial-transcript.txt" 2>&1 | tee "${WORK}/probe-out.txt"
-probe_status=${PIPESTATUS[0]}
+QEMU_PID=$!
+echo "qemu pid=${QEMU_PID}"
 
 shot() {
 	local name="$1"
@@ -76,24 +67,44 @@ except Exception:
     pass
 s.close()
 PY
+	if [ -s "${SHOTS}/${name}.ppm" ]; then
+		echo "  ${name}.ppm alindi"
+	else
+		echo "  ${name}.ppm ALINAMADI"
+	fi
 }
 
+# --- taninin tamamlanmasini bekle -------------------------------------------
+waited=0
+while [ "${waited}" -lt "${WAIT}" ]; do
+	kill -0 "${QEMU_PID}" 2>/dev/null || { echo "qemu kapandi"; break; }
+	if grep -q "ANKA_DIAG: diag_done" "${LOG}" 2>/dev/null; then
+		echo "tanı tamamlandi (${waited}s)"
+		break
+	fi
+	if grep -q "ANKA_BOOT_OK" "${LOG}" 2>/dev/null && [ "${waited}" -gt 600 ]; then
+		break
+	fi
+	sleep 10
+	waited=$((waited + 10))
+done
+
+# --- ekran goruntuleri -------------------------------------------------------
 echo "--- ekran goruntuleri"
-shot "01-tani-sonrasi"
+shot "01-masaustu"
 sleep 20
 shot "02-bekleme"
 
-# PPM -> PNG (netpbm varsa)
+# --- PPM -> PNG + analiz -----------------------------------------------------
 for ppm in "${SHOTS}"/*.ppm; do
 	[ -f "${ppm}" ] || continue
-	if command -v pnmtopng >/dev/null 2>&1; then
-		pnmtopng "${ppm}" > "${ppm%.ppm}.png" 2>/dev/null || true
-	fi
+	pnmtopng "${ppm}" > "${ppm%.ppm}.png" 2>/dev/null || true
 done
 
-python3 - "${SHOTS}" <<'PY'
-import glob, os, sys
-shots = sys.argv[1]
+python3 - "${SHOTS}" "${LOG}" <<'PY'
+import glob, os, sys, re
+shots, log = sys.argv[1], sys.argv[2]
+
 print("\n--- ekran analizi ---")
 summary = []
 for ppm in sorted(glob.glob(os.path.join(shots, "*.ppm"))):
@@ -105,18 +116,33 @@ for ppm in sorted(glob.glob(os.path.join(shots, "*.ppm"))):
         step = max(1, len(pixels) // 60000)
         for i in range(0, len(pixels) - 3, 3 * step):
             unique.add(pixels[i:i + 3])
-        state = "DOLU" if len(unique) > 30 else ("BOS" if len(unique) <= 3 else "AZ RENKLI")
-        line = f"{os.path.basename(ppm)}: {w}x{h} {len(unique)} renk -> {state}"
+        left_half = pixels[: len(pixels) // 2]
+        top_colors = len(set(left_half[:: max(1, len(left_half) // 2000)]))
+        state = "DOLU" if len(unique) > 200 else ("AZ RENKLI" if len(unique) > 3 else "BOS")
+        line = f"{os.path.basename(ppm)}: {w}x{h} {len(unique)} renk (sol yarı {top_colors}) -> {state}"
     except Exception as exc:  # noqa: BLE001
         line = f"{os.path.basename(ppm)}: okunamadi ({exc})"
     print(line)
     summary.append(line)
 print(f"::notice title=Ekran Analizi::{'; '.join(summary)}")
+
+print("\n--- konuk tanisi ---")
+diag = []
+try:
+    with open(log, encoding="utf-8", errors="replace") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if "ANKA_DIAG:" in line:
+                value = line.split("ANKA_DIAG:", 1)[1].strip()
+                diag.append(value)
+                print(f"  {value}")
+except OSError as exc:
+    print(f"  gunluk okunamadi: {exc}")
+
+for entry in diag:
+    print(f"::notice title=Konuk Tani {entry.split('=')[0]}::{entry[:900]}")
 PY
 
-if [ -f "${WORK}/probe-out.txt" ]; then
-	head -c 1200 "${WORK}/probe-out.txt" | tr '\n' ' ' > "${WORK}/probe-head.txt" || true
-	echo "::notice title=Konuk Tani (ilk)::$(cat "${WORK}/probe-head.txt")"
-fi
-echo "tani durumu: ${probe_status}"
+echo "--- gunluk: ${LOG}"
+grep -c "ANKA_DIAG" "${LOG}" 2>/dev/null || true
 exit 0
