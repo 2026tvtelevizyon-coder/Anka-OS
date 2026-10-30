@@ -180,3 +180,74 @@ Buradan yapabileceğim: Python mantığı, AXML parser, web prototipi (canlı ö
 4. **Waydroid + opt-in Play** → Play adımı ayrı bir "uygulama imajı değiştirme" işlemi olarak modellenir
    (`anka-android setup --gapps`), varsayılan akışta çağrılmaz; bu adımın hukuki/lisans metni sihirbaza konur.
 
+
+---
+
+## 11. Çekirdek binder yaması ile Waydroid arasındaki fark (2026-10-30)
+
+Bunlar birbirinin alternatifi değil, **iki ayrı katman**:
+
+| Katman | Ne yapar | Örnek |
+|---|---|---|
+| Çekirdek `binder` (`android_binder` + `binderfs`) | Süreçler arası çağrı (IPC) taşıyıcısı. Android'in *tüm* sistem servisleri buna dayanır. | `/dev/binder`, `hwbinder`, `vndbinder` |
+| Android kullanıcı alanı | Uygulamaları gerçekten çalıştıran ART/Dalvik sanal makinesi, framework, servisler, SurfaceFlinger | Waydroid konteyneri |
+
+Yani: **binder'lı çekirdek = gerekli altyapı**, **Waydroid = o altyapıyı kullanan Android çalışma zamanı**.
+Kendi çekirdeğimiz binder'ı getirir; APK'yı çalıştıran şey hâlâ Waydroid'dir. (Sıfırdan kendi Android
+çalışma zamanımızı yazmak, projenin kendisinden kat kat büyük bir iş olurdu.)
+
+### Neden kendi çekirdeğimiz? (binder'ı "yoldan" temin etmenin diğer yollarıyla kıyas)
+
+| Yol | Artısı | Eksisi |
+|---|---|---|
+| **Kendi çekirdeğimiz (seçilen)** | binder yerleşik (`=y`), DKMS yok, sürüm sabit, çekirdek güncellemesinde kırılmaz, `binderfs` + çoklu aygıt garantili | CI'da ~40 dk derleme, ISO ~100–150 MB büyür, çekirdek güvenlik güncellemelerini biz takip ederiz |
+| `anbox-modules-dkms` / `binder_linux-dkms` | Hızlı | Debian depolarından kaldırıldı; her çekirdek güncellemesinde yeniden derleme; sık kırılır |
+| Dağıtımın hazır çekirdeği | Bedava | Debian'ın `amd64` çekirdeğinde binder yok → Waydroid açılmaz (bugünkü durum) |
+| Android'i tam VM'de çalıştırmak (Android-x86) | Host çekirdeğinde binder gerekmez | GPU hızlandırma yok, ~1.5 GB RAM fazladan, dosya/pano paylaşımı yok, pencere entegrasyonu yok → "çift tıkla aç" deneyimi kaybolur |
+
+### Waydroid'in alternatifleri (aynı işi yapan çalışma zamanları)
+
+| Çözüm | Durum | Not |
+|---|---|---|
+| **Waydroid** (LXC + host çekirdek) | Aktif, Android 13/16 | En hafif, çoklu pencere var, Wayland ile pencere entegrasyonu; **seçimimiz** |
+| Anbox | Bakımsız | Aynı fikir, Android 9'da dondu |
+| ARCVM / ChromeOS yaklaşımı | Google'a özel | KVM tabanlı VM + virtio; çok ağır |
+| Waydroid + libndk/libhoudini | Eklenti | ARM-only APK'lar için çeviri; lisansı gri, varsayılan kapalı |
+
+### Kullanıcı açısından ne değişir (ISO'ya Waydroid dahil olduğunda)
+
+Öncesi: `anka doctor` → "binder aygıtı yok", APK kurulamaz.
+Sonrası: çift tık → Anka Paketçisi → kur → launcher'da ikon → normal masaüstü penceresi.
+Değişmeyen sınırlar: Play Hizmetleri yok, DRM'li uygulamalar ve NVIDIA'da performans sorunlu.
+
+---
+
+## 12. Kendi kendini doğrulama planı (kullanıcı testi olmadan)
+
+Kullanıcı testi beklenmeden ilerlemek için üç otomatik kanıt katmanı kuruyoruz:
+
+1. **Görsel kanıt (ekran görüntüsü):** QEMU, konuk sisteme hiçbir araç kurmadan kendi
+   monitöründen `screendump` ile framebuffer'ı PPM olarak alır. CI bunu açılıştan 20/45/90 saniye
+   sonra üç kez alır, PNG'ye çevirir ve artefakt olarak yükler; ben de görüntüyü inceleyip
+   "panel çizildi mi, launcher açıldı mı" sorusunu kendim cevaplarım.
+   Ek olarak kabuğa `ANKA_SELFTEST=1` modu eklenir: açılışta launcher'ı açar ve 3 saniye sonra kapanır →
+   iki farklı ekran görüntüsü kanıtı.
+2. **Davranış kanıtı:** seri konsolda `ANKA_BOOT_OK`, `/proc/devices` içinde `binder`, `ls /dev/binder*`,
+   `systemctl is-active waydroid-container`, `waydroid status`, kurulum sonrası
+   `waydroid app list | grep <paket>` — hepsi QEMU içinde betikle denetlenir.
+3. **Uçtan uca APK kanıtı:** QEMU'ya kullanıcı modu ağ (`-net user`) verilir, Waydroid imajı indirilir,
+   test APK'sı (fixture) kurulur, başlatılır ve **ekran görüntüsü alınır**. Bu, "APK çift tıkla açılıyor"
+   iddiasının makine tarafından kanıtlanmış hâlidir.
+
+Bu üç katman, "ben göremiyorum, sen test et" bağımlılığını ortadan kaldırır; yalnızca **donanıma özgü**
+konular (WiFi çipi, GPU, uyku, yazıcı) kullanıcı testine kalır.
+
+## 13. Sıradaki fazlar (kilitlenen sıra)
+
+| Faz | İş | Kanıt (kabul) |
+|---|---|---|
+| **A. Arayüz doğrulama** | QEMU `screendump` + `ANKA_SELFTEST` | Panel + launcher ekran görüntüsü artefaktta görünüyor |
+| **B. `linux-image-anka`** | Debian `linux-source` + resmî Debian config + config parçası (`ANDROID_BINDER_IPC=y`, `BINDERFS=y`, `PSI=y`, `ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"`) → `.deb` | Konukta `/dev/binder` var, `anka doctor` binder satırı ✓ |
+| **C. Waydroid dahil** | `waydroid`, `lxc`, `nftables`, imaj indirme sihirbazı, çoklu pencere | `waydroid status` çalışıyor, test APK'sı kuruluyor |
+| **D. Uçtan uca** | APK kur → pencere → ekran görüntüsü | Ekran görüntüsünde uygulama penceresi |
+| **E. Kalıcılık + kurulum** | canlı oturumda persistence bölümü, sonra Calamares | Yeniden başlatmada ayarlar korunuyor |
