@@ -156,10 +156,13 @@ jobs:
           done || true
 
       - name: Ekran görüntülerini depoya işle (incelenebilir olsun)
+        id: artefakt
         if: always()
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -x
           ls screenshots/ 2>/dev/null || exit 0
           mkdir -p /tmp/art && cp screenshots/*.png /tmp/art/ 2>/dev/null || exit 0
           git config user.name "anka-ci"
@@ -175,7 +178,10 @@ jobs:
           } > README.md
           git add -A
           git commit -q -m "CI: ekran goruntuleri (run ${GITHUB_RUN_NUMBER})"
-          git push -f origin ci-artifacts
+          git push -f origin HEAD:refs/heads/ci-artifacts 2>push-err.txt || {
+            echo "::error title=Artefakt Push::$(tr '\n' ' ' < push-err.txt | cut -c1-800)"
+            exit 1
+          }
 
       - name: Açılış günlüğünü incelemeye aç (son 60 satır)
         if: always()

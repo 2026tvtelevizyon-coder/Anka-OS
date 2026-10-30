@@ -101,6 +101,24 @@ for ppm in "${SHOTS}"/*.ppm; do
 	pnmtopng "${ppm}" > "${ppm%.ppm}.png" 2>/dev/null || true
 done
 
+# kucuk PNG + base64 (sandbox'tan goruntuyu gorebilmek icin) ve ASCII onizleme
+for ppm in "${SHOTS}"/*.ppm; do
+	[ -f "${ppm}" ] || continue
+	base="${ppm%.ppm}"
+	if command -v pamscale >/dev/null 2>&1; then
+		pamscale -width 640 "${ppm}" 2>/dev/null | pnmtopng > "${base}-kucuk.png" 2>/dev/null || true
+	fi
+	[ -s "${base}-kucuk.png" ] || continue
+	b64=$(base64 -w0 "${base}-kucuk.png")
+	total=$(( (${#b64} + 19999) / 20000 ))
+	i=0
+	while [ "${i}" -lt "${total}" ]; do
+		chunk=$(printf '%s' "${b64}" | cut -c $((i*20000+1))-$((i*20000+20000)))
+		echo "::notice title=Ekran Base64 $(basename "${base}") $((i+1))/${total}::${chunk}"
+		i=$((i+1))
+	done
+done
+
 python3 - "${SHOTS}" "${LOG}" <<'PY'
 import glob, os, sys, re
 shots, log = sys.argv[1], sys.argv[2]
@@ -125,6 +143,30 @@ for ppm in sorted(glob.glob(os.path.join(shots, "*.ppm"))):
     print(line)
     summary.append(line)
 print(f"::notice title=Ekran Analizi::{'; '.join(summary)}")
+
+# ASCII onizleme: duzen hakkinda hizli fikir verir
+RAMP = " .:-=+*#%@"
+for ppm in sorted(glob.glob(os.path.join(shots, "*.ppm"))):
+    try:
+        data = open(ppm, "rb").read()
+        _h, dims, _m, pixels = data.split(b"\n", 3)
+        w, h = (int(x) for x in dims.split())
+        cols, rows = 78, 26
+        lines = []
+        for ry in range(rows):
+            y = int(ry * h / rows)
+            row = []
+            for rx in range(cols):
+                x = int(rx * w / cols)
+                off = (y * w + x) * 3
+                r, g, b = pixels[off], pixels[off + 1], pixels[off + 2]
+                lum = (r * 299 + g * 587 + b * 114) // 1000
+                row.append(RAMP[min(len(RAMP) - 1, lum * len(RAMP) // 256)])
+            lines.append("".join(row))
+        print(f"\n[{os.path.basename(ppm)}] onizleme:")
+        print("\n".join(lines))
+    except Exception as exc:  # noqa: BLE001
+        print(f"onizleme alinamadi: {exc}")
 
 print("\n--- konuk tanisi ---")
 diag = []
