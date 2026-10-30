@@ -21,7 +21,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: ISO kaynağı özeti
+        id: kaynak
+        run: |
+          mkdir -p distro/out
+          # ISO içeriğini belirleyen ağaçların özeti: bu değişmediyse derleme atlanır
+          H=$( { git rev-parse HEAD:distro; git rev-parse HEAD:pkgs; } | sha256sum | cut -d' ' -f1 )
+          echo "hash=$H" >> "$GITHUB_OUTPUT"
+          echo "distro+pkgs ağaç özeti: $H"
+          echo "$H" > distro/out/iso-source.sha
+
+      - name: Önceki ISO'yu yeniden kullan (kaynak değişmediyse)
+        id: cache
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          WANT="${{ steps.kaynak.outputs.hash }}"
+          RUN=$(gh run list --workflow=iso.yml --limit 25 --json databaseId,conclusion -q '[.[] | select(.conclusion=="success")][0].databaseId' || true)
+          echo "aday çalışma: ${RUN}"
+          if [ -n "${RUN}" ] && [ "${RUN}" != "null" ]; then
+            rm -rf /tmp/iso-cache && mkdir -p /tmp/iso-cache
+            if gh run download "${RUN}" -n anka-os-iso -D /tmp/iso-cache 2>/dev/null; then
+              GOT=$(cat /tmp/iso-cache/iso-source.sha 2>/dev/null || echo yok)
+              if [ "${GOT}" = "${WANT}" ] && ls /tmp/iso-cache/*.iso >/dev/null 2>&1; then
+                cp /tmp/iso-cache/*.iso /tmp/iso-cache/*.sha256 distro/out/ 2>/dev/null || true
+                echo "reuse=true" >> "$GITHUB_OUTPUT"
+                echo "ISO yeniden kullanılıyor (kaynak değişmedi)"
+                ls -lh distro/out/
+                exit 0
+              fi
+              echo "önceki ISO farklı kaynaktan (${GOT}) — yeniden derlenecek"
+            fi
+          fi
+          echo "reuse=false" >> "$GITHUB_OUTPUT"
+
       - name: ISO derle (Debian 13 konteynerinde)
+        if: steps.cache.outputs.reuse != 'true'
         run: |
           set -o pipefail
           docker run --rm --privileged \
@@ -37,7 +72,7 @@ jobs:
             '
 
       - name: ISO bilgisi
-        run: ls -lh distro/out/ && cat distro/out/*.sha256
+        run: ls -lh distro/out/ && cat distro/out/*.sha256 || true
 
       - name: ISO içerik doğrulaması
         id: icerik
@@ -89,17 +124,17 @@ jobs:
             bash /work/distro/boot-test.sh
           '
 
-      - name: Ekran görüntüsü testi (QEMU screendump)
+      - name: Arayüz testi (seri tanı + ekran görüntüsü)
         id: ekran
         if: always()
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 45
         run: |
           set -e
           docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
             apt-get update -qq
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 xorriso netpbm python3
-            bash /work/distro/screenshot-test.sh
+            bash /work/distro/ui-test.sh
           '
 
       - name: Ekran görüntülerini yükle
@@ -110,6 +145,7 @@ jobs:
           path: |
             screenshots/*.png
             screenshots/*.ppm
+            boot-ui.log
           if-no-files-found: warn
           retention-days: 30
 
@@ -146,6 +182,7 @@ jobs:
           path: |
             distro/out/*.iso
             distro/out/*.sha256
+            distro/out/iso-source.sha
           if-no-files-found: warn
           compression-level: 0
           retention-days: 14
