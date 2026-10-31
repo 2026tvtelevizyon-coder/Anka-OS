@@ -105,8 +105,8 @@ jobs:
               if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); MISSING="$MISSING $f"; fi
             done
             KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-* 2>/dev/null | head -n1)
-            BINDER_MOD=$(find /tmp/rootfs/lib/modules -name 'binder_linux.ko*' 2>/dev/null | head -n1)
-            BINDER_CFG=$(grep -h -E '^CONFIG_ANDROID_BINDER(IPC|FS)=' /tmp/rootfs/boot/config-* 2>/dev/null | tr '\n' ' ')
+            BINDER_MOD=$(find /tmp/rootfs/lib/modules -name 'binder_linux.ko*' 2>/dev/null | head -n1 || true)
+            BINDER_CFG=$(find /tmp/rootfs/boot -name 'config-*' -exec grep -h -E '^CONFIG_ANDROID_BINDER' {} + 2>/dev/null | tr '\n' ' ' || true)
             echo "::notice title=BINDER::modul=${BINDER_MOD:-YOK} | config=${BINDER_CFG:-YOK}"
             if ls /work/kernel-deb/linux-image-*-anka_*.deb >/dev/null 2>&1; then
               if ls /tmp/rootfs/boot/vmlinuz-*anka* >/dev/null 2>&1; then
@@ -200,9 +200,19 @@ jobs:
           for f in screenshots/*.png; do
             NAME=$(basename "$f")
             B64=$(base64 -w0 "$f")
-            if gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$NAME" \
+            # dosya dalda zaten varsa PUT icin mevcut blob sha sart (yoksa 409)
+            EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/$NAME?ref=$BR" \
+              --jq '.sha' 2>/dev/null || true)
+            if [ -n "$EXISTING" ]; then
+              OK=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$NAME" \
                  -f message="CI: $NAME (run $GITHUB_RUN_NUMBER)" \
-                 -f content="$B64" -f branch="$BR" >/dev/null 2>&1; then
+                 -f content="$B64" -f branch="$BR" -f sha="$EXISTING" >/dev/null 2>&1 && echo 1 || echo 0)
+            else
+              OK=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$NAME" \
+                 -f message="CI: $NAME (run $GITHUB_RUN_NUMBER)" \
+                 -f content="$B64" -f branch="$BR" >/dev/null 2>&1 && echo 1 || echo 0)
+            fi
+            if [ "$OK" = "1" ]; then
               echo "yuklendi: $NAME"
             else
               echo "::error title=Artefakt::yuklenemedi: $NAME"
@@ -212,9 +222,17 @@ jobs:
             echo "Calisma: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "ISO kaynak ozeti: ${{ steps.kaynak.outputs.hash }}"
           } > /tmp/readme.md
-          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
-            -f message="CI: okuma notu" -f content="$(base64 -w0 /tmp/readme.md)" \
-            -f branch="$BR" >/dev/null 2>&1 || true
+          RD_EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/README.md?ref=$BR" \
+            --jq '.sha' 2>/dev/null || true)
+          if [ -n "$RD_EXISTING" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+              -f message="CI: okuma notu" -f content="$(base64 -w0 /tmp/readme.md)" \
+              -f branch="$BR" -f sha="$RD_EXISTING" >/dev/null 2>&1 || true
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+              -f message="CI: okuma notu" -f content="$(base64 -w0 /tmp/readme.md)" \
+              -f branch="$BR" >/dev/null 2>&1 || true
+          fi
 
       - name: Açılış günlüğünü incelemeye aç (son 60 satır)
         if: always()
