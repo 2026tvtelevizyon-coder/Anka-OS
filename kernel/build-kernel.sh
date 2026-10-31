@@ -30,7 +30,8 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
 	build-essential flex bison bc rsync kmod cpio wget ca-certificates \
-	libssl-dev libelf-dev libncurses-dev dwarves dpkg-dev python3 file
+	libssl-dev libelf-dev libncurses-dev dwarves dpkg-dev python3 file \
+	xz-utils zstd
 
 mkdir -p "$WORK" "$OUT"
 cd "$WORK"
@@ -72,6 +73,10 @@ rm -rf debroot && mkdir debroot
 dpkg-deb -x "$DEB_FILE" debroot
 BASE_CONFIG="$(find debroot/boot -name 'config-*' | head -n1)"
 [ -n "$BASE_CONFIG" ] || { echo "deb icinde config bulunamadi" >&2; exit 1; }
+# find goreli yol verir; kaynak agacina cd ettikten sonra da kullanilacak,
+# o yuzden mutlak yola cevir (onceki kosular burada oluyordu: cp cannot stat)
+BASE_CONFIG="$WORK/$BASE_CONFIG"
+[ -f "$BASE_CONFIG" ] || { echo "config dosyasi okunamiyor: $BASE_CONFIG" >&2; exit 1; }
 DEB_VER="$(basename "$BASE_CONFIG" | sed 's/^config-//')"
 UPSTREAM="$(echo "$DEB_VER" | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+')"
 log "Debian surumu: $DEB_VER  ->  upstream kaynak: $UPSTREAM"

@@ -31,8 +31,10 @@ jobs:
               bash kernel/build-kernel.sh /work/kernel/out
             ' 2>&1 | tee kernel/build.log
 
-      - name: Derleme günlüğünü incelemeye aç (annotation)
+      - name: Derleme günlüğünü incelemeye aç (annotation + ci-artifacts)
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -f kernel/out/kernel-version.txt ]; then
             echo "::notice title=CEKIRDEK::$(cat kernel/out/kernel-version.txt) | $(ls kernel/out/ | tr '\n' ' ')"
@@ -41,14 +43,35 @@ jobs:
             echo "::error title=CEKIRDEK::build.log yok - derleme adimi hic calismadi"
             exit 0
           fi
-          echo "BUILDLOG satır sayısı: $(wc -l < kernel/build.log)"
-          grep -nE "Error [0-9]+|error:|No rule to make|pahole|not available|indirilemedi|cozulemedi|bulunamadi|girmedi|E: " kernel/build.log \
-            | tail -n 20 | cut -c1-400 | while IFS= read -r line; do
-              echo "::error title=CEKIRDEK-HATA::$line"
-            done
-          tail -n 40 kernel/build.log | cut -c1-400 | while IFS= read -r line; do
-            echo "::error title=CEKIRDEK-GUNLUGU::$line"
-          done
+          # ANSI renk kodlarini temizle (annotation'larin sessizce dusmesini onler)
+          sed 's/\x1b\[[0-9;]*m//g' kernel/build.log > build-clean.log
+          SATIR=$(wc -l < build-clean.log)
+          # son 1000 satiri ci-artifacts dalina yukle (API ile okunabilir tam kanit)
+          B64=$(tail -n 1000 build-clean.log | base64 -w0)
+          BR=ci-artifacts
+          SHA=$(git rev-parse HEAD)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/heads/$BR" -f sha="$SHA" >/dev/null 2>&1 || true
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/kernel-build-log.txt?ref=$BR" \
+            --jq '.sha' 2>/dev/null || true)
+          if [ -n "$EXISTING" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/kernel-build-log.txt" \
+              -f message="CI: cekirdek gunlugu (run $GITHUB_RUN_NUMBER)" \
+              -f content="$B64" -f branch="$BR" -f sha="$EXISTING" >/dev/null 2>&1 || true
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/kernel-build-log.txt" \
+              -f message="CI: cekirdek gunlugu (run $GITHUB_RUN_NUMBER)" \
+              -f content="$B64" -f branch="$BR" >/dev/null 2>&1 || true
+          fi
+          # yogun annotation'lar: kac satir + ADIM isaretleri, hata satirlari, son satirlar
+          ADIMLAR=$(grep -aE 'ADIM [0-9]/5|TAMAM' build-clean.log | tail -n 6 | tr '\n' '~' | cut -c1-800)
+          echo "::notice title=CEKIRDEK-ADIMLAR::satir=$SATIR $ADIMLAR"
+          HATALAR=$(grep -anE "Error [0-9]+|error:|No rule to make|cannot stat|not available|E: |indirilemedi|cozulemedi|bulunamadi|okunamiyor|girmedi" build-clean.log | tail -n 5 | tr '\n' '~' | cut -c1-1200)
+          if [ -n "$HATALAR" ]; then
+            echo "::error title=CEKIRDEK-HATA::$HATALAR"
+          fi
+          SON=$(tail -n 6 build-clean.log | tr '\n' '~' | cut -c1-1200)
+          echo "::error title=CEKIRDEK-SON::$SON"
 
       - name: Paket bilgisi
         run: ls -lh kernel/out/ && cat kernel/out/kernel-version.txt
