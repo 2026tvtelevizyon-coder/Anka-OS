@@ -23,12 +23,32 @@ jobs:
       - name: Çekirdeği derle (Debian 13 konteynerinde)
         run: |
           set -o pipefail
+          mkdir -p kernel
           docker run --rm --privileged \
             -v "$PWD":/work -w /work \
             debian:trixie bash -c '
               set -e
               bash kernel/build-kernel.sh /work/kernel/out
-            '
+            ' 2>&1 | tee kernel/build.log
+
+      - name: Derleme günlüğünü incelemeye aç (annotation)
+        if: always()
+        run: |
+          if [ -f kernel/out/kernel-version.txt ]; then
+            echo "::notice title=CEKIRDEK::$(cat kernel/out/kernel-version.txt) | $(ls kernel/out/ | tr '\n' ' ')"
+          fi
+          if [ ! -f kernel/build.log ]; then
+            echo "::error title=CEKIRDEK::build.log yok - derleme adimi hic calismadi"
+            exit 0
+          fi
+          echo "BUILDLOG satır sayısı: $(wc -l < kernel/build.log)"
+          grep -nE "Error [0-9]+|error:|No rule to make|pahole|not available|indirilemedi|cozulemedi|bulunamadi|girmedi|E: " kernel/build.log \
+            | tail -n 20 | cut -c1-400 | while IFS= read -r line; do
+              echo "::error title=CEKIRDEK-HATA::$line"
+            done
+          tail -n 40 kernel/build.log | cut -c1-400 | while IFS= read -r line; do
+            echo "::error title=CEKIRDEK-GUNLUGU::$line"
+          done
 
       - name: Paket bilgisi
         run: ls -lh kernel/out/ && cat kernel/out/kernel-version.txt
