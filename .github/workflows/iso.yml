@@ -85,6 +85,8 @@ jobs:
                      /usr/local/bin/anka-boot-diag.sh \
                      /usr/bin/anka-files /usr/bin/anka-settings \
                      /usr/share/anka/branding/anka-wallpaper.png \
+                     /usr/share/anka/icons/anka-start.svg \
+                     /usr/share/anka/icons/files.svg \
                      /etc/xdg/labwc/rc.xml /home/anka/Desktop \
                      /home/anka /usr/bin/labwc /usr/bin/firefox-esr; do
               if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); MISSING="$MISSING $f"; fi

@@ -22,10 +22,14 @@ PINNED: List[dict] = [
 
 # Gorev cubuguna sabitlenen uygulamalar
 TASKBAR_PINNED: List[dict] = [
-    {"name": "Dosyalar", "command": ["anka-files"], "icon": "system-file-manager"},
-    {"name": "Firefox", "command": ["firefox-esr"], "icon": "firefox-esr"},
-    {"name": "Terminal", "command": ["foot"], "icon": "utilities-terminal"},
-    {"name": "APK Kur", "command": ["anka-shell"], "icon": "package-x-generic"},
+    {"name": "Dosyalar", "command": ["anka-files"], "icon": "system-file-manager",
+     "svg": "files.svg"},
+    {"name": "Firefox", "command": ["firefox-esr"], "icon": "firefox-esr",
+     "svg": "browser.svg"},
+    {"name": "Terminal", "command": ["foot"], "icon": "utilities-terminal",
+     "svg": "terminal.svg"},
+    {"name": "APK Kur", "command": ["anka-shell"], "icon": "package-x-generic",
+     "svg": "apk.svg"},
 ]
 
 CONTEXT_MENU = [

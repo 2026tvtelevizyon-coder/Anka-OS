@@ -48,6 +48,12 @@ if [ -d "$ROOT/design/branding" ]; then
 	cp -a "$ROOT/design/branding/." "$WORK/config/includes.chroot/usr/share/anka/branding/"
 fi
 
+# kabuk simgeleri (SVG)
+if [ -d "$ROOT/design/icons" ]; then
+	mkdir -p "$WORK/config/includes.chroot/usr/share/anka/icons"
+	cp -a "$ROOT/design/icons/." "$WORK/config/includes.chroot/usr/share/anka/icons/"
+fi
+
 # varsayilan duvar kagidi yoksa uret
 if [ ! -f "$WORK/config/includes.chroot/usr/share/anka/branding/anka-wallpaper.png" ]; then
 	python3 "$ROOT/design/make-wallpaper.py" 2>/dev/null || echo "[anka] uyari: duvar kagidi uretilemedi"

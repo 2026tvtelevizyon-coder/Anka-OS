@@ -122,29 +122,38 @@ window {{
 }}
 .context-item:hover {{ background-color: {surface}; }}
 .taskbar {{
-  background-color: alpha({bg_alt}, 0.97);
-  border-top: 1px solid {border};
-  padding: 4px 8px;
-  min-height: 38px;
+  background: linear-gradient(180deg, rgba(35, 40, 51, 0.97) 0%, rgba(20, 23, 29, 0.97) 60%, rgba(13, 15, 19, 0.98) 100%);
+  border-top: 1px solid rgba(224, 85, 55, 0.55);
+  padding: 0 10px;
+  min-height: 46px;
+  color: {text};
 }}
 .taskbar-start {{
-  background-color: {accent}; color: #ffffff; border: none;
-  border-radius: {radius_sm}; padding: 6px 16px; font-weight: 700;
+  background: linear-gradient(180deg, #e05537 0%, #a8321f 100%);
+  color: #ffffff; border: none;
+  border-radius: 8px; padding: 5px 14px; font-weight: 700;
 }}
-.taskbar-start:hover {{ background-color: {accent_soft}; }}
-.taskbar-sep {{ background-color: {border}; margin: 6px 4px; }}
+.taskbar-start:hover {{ background: linear-gradient(180deg, #f0674a 0%, #c03c27 100%); }}
+.taskbar-sep {{ background-color: {border}; margin: 10px 6px; }}
 .taskbar-app {{
-  background: transparent; border: none; box-shadow: none;
-  color: {text_dim}; padding: 6px 10px; border-radius: {radius_sm};
+  background: rgba(255, 255, 255, 0.05); border: none; box-shadow: none;
+  color: {text}; padding: 4px 10px; border-radius: 8px;
 }}
-.taskbar-app:hover {{ background-color: {surface}; color: {text}; }}
+.taskbar-app:hover {{ background-color: rgba(255, 255, 255, 0.14); }}
 .taskbar-window {{
   background-color: {surface}; border: 1px solid {border};
-  color: {text}; padding: 5px 10px; border-radius: 6px;
+  border-bottom: 2px solid {accent};
+  color: {text}; padding: 4px 10px; border-radius: 8px;
 }}
 .taskbar-window:hover {{ background-color: {surface_hi}; }}
+.taskbar-tray {{ padding: 0 4px; }}
+.taskbar-tray-btn {{
+  background: transparent; border: none; box-shadow: none;
+  padding: 4px 5px; border-radius: 6px;
+}}
+.taskbar-tray-btn:hover {{ background-color: rgba(255, 255, 255, 0.12); }}
 .taskbar-status {{ color: {text_dim}; font-size: 12px; padding: 0 6px; }}
-.taskbar-clock {{ color: {text}; font-weight: 600; padding: 0 8px; }}
+.taskbar-clock {{ color: {text}; font-weight: 700; font-size: 13px; padding: 0 10px; }}
 
 .sidebar {{
   background-color: {bg_alt};
