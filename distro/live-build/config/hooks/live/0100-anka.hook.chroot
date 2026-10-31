@@ -273,6 +273,20 @@ WantedBy=multi-user.target
 EOF
 systemctl enable anka-boot-marker.service 2>/dev/null || true
 
+echo "[anka] binderfs baglama birimi (Android katmani icin)"
+mkdir -p /dev/binderfs
+cat > /etc/systemd/system/dev-binderfs.mount <<'EOF'
+[Unit]
+Description=Android binderfs (Waydroid/APK katmani)
+[Mount]
+What=binder
+Where=/dev/binderfs
+Type=binder
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable dev-binderfs.mount 2>/dev/null || true
+
 echo "[anka] kendini raporlayan tani servisi"
 cat > /usr/local/bin/anka-boot-diag.sh <<'EOB'
 #!/bin/bash
@@ -292,6 +306,8 @@ emit "taskbar_window=$(pgrep -fc anka_shell 2>/dev/null || echo 0)"
 emit "wallpaper=$(ls /usr/share/anka/branding/*.png 2>/dev/null | tr '\n' ',')"
 emit "wayland_sockets=$(ls /run/user/*/wayland-* 2>/dev/null | tr '\n' ',' )"
 emit "session_unit=$(systemctl is-active anka-session 2>/dev/null)"
+emit "binder=$(ls /dev/binderfs/binder /dev/binder 2>/dev/null | tr '\n' ',')"
+emit "binderfs_mount=$(systemctl is-active dev-binderfs.mount 2>/dev/null)"
 emit "autologin_dropin=$(test -f /etc/systemd/system/getty@tty1.service.d/autologin.conf && echo var || echo yok)"
 emit "getty_cat=$(systemctl cat getty@tty1 2>/dev/null | grep -c autologin)"
 emit "units_failed=$(systemctl --failed --no-legend --no-pager 2>/dev/null | wc -l)"

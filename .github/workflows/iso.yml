@@ -22,14 +22,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Anka çekirdeğini indir (yayınlandıysa)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p kernel-deb
+          if gh release download kernel-anka -D kernel-deb \
+               -p 'linux-image-*-anka_*.deb' -p 'kernel-version.txt' 2>/dev/null; then
+            echo "Anka çekirdeği bulundu:"; ls -lh kernel-deb/
+          else
+            echo "kernel-anka sürümü henüz yok; ISO Debian çekirdeğiyle derlenecek."
+            rm -rf kernel-deb
+          fi
+
       - name: ISO kaynağı özeti
         id: kaynak
         run: |
           mkdir -p distro/out
           # ISO içeriğini belirleyen ağaçların özeti (değişmediyse yeniden derlenmez)
-          H=$( { git rev-parse HEAD:distro; git rev-parse HEAD:pkgs; } 2>/dev/null | sha256sum | cut -d' ' -f1 )
+          H=$( { git rev-parse HEAD:distro; git rev-parse HEAD:pkgs; git rev-parse HEAD:kernel; } 2>/dev/null | sha256sum | cut -d' ' -f1 )
           echo "hash=$H" >> "$GITHUB_OUTPUT"
-          echo "distro+pkgs özeti: $H"
+          echo "distro+pkgs+kernel özeti: $H"
           echo "$H" > distro/out/iso-source.sha
 
       - name: ISO önbelleği
@@ -92,6 +105,14 @@ jobs:
               if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); MISSING="$MISSING $f"; fi
             done
             KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-* 2>/dev/null | head -n1)
+            if ls /work/kernel-deb/linux-image-*-anka_*.deb >/dev/null 2>&1; then
+              if ls /tmp/rootfs/boot/vmlinuz-*anka* >/dev/null 2>&1; then
+                KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-*anka* | head -n1)
+              else
+                echo "::error title=ISO Icerik::Anka cekirdegi indirildi ama ISO'ya girmedi"
+                exit 1
+              fi
+            fi
             INITRD=$(ls /tmp/rootfs/boot/initrd.img-* 2>/dev/null | head -n1)
             SIZE=$(du -sh /tmp/rootfs | cut -f1)
             echo "::notice title=ISO Icerik::ok=$ok eksik=$fail${MISSING:+ | eksikler:$MISSING} cekirdek=${KERNEL:-YOK} boyut=$SIZE"

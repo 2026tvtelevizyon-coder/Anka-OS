@@ -1,56 +1,63 @@
 # Anka OS — Durum Raporu
 
-**Sürüm:** `v0.1.0-alpha` · **Tarih:** 2026-10-30 · **Dal:** `arena/e12108ea-anka-os` (PR #1)
+**Sürüm:** `v0.2.0-alpha` · **Tarih:** 2026-10-31 · **Dal:** `arena/e12108ea-anka-os` (PR #1)
 
 ## İndirilebilir ISO
 
 | | |
 |---|---|
-| Sürüm | [v0.1.0-alpha.b8](https://github.com/2026tvtelevizyon-coder/Anka-OS/releases/tag/v0.1.0-alpha.b8) |
-| Dosya | `anka-os-0.1.0-alpha-amd64.iso` (1.38 GB) + `.sha256` |
+| Sürüm | [v0.2.0-alpha.b21](https://github.com/2026tvtelevizyon-coder/Anka-OS/releases/tag/v0.2.0-alpha.b21) (en güncel `b*` sürümü kullanın) |
+| Dosya | `anka-os-0.2.0-alpha-amd64.iso` (~1.4 GB) + `.sha256` |
 | Mimari | x86_64, UEFI + BIOS (hybrid) |
-| Kök dosya sistemi | 3.0 GB squashfs, Debian 13 (trixie) |
+| Kök dosya sistemi | ~3 GB squashfs, Debian 13 (trixie) |
+| Çekirdek | Debian `linux-image-amd64` (binder'sız) — `linux-image-anka` Faz B'de geliyor |
 
 USB'ye yazma:
 
 ```bash
-sha256sum -c anka-os-0.1.0-alpha-amd64.iso.sha256
-sudo dd if=anka-os-0.1.0-alpha-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sha256sum -c anka-os-0.2.0-alpha-amd64.iso.sha256
+sudo dd if=anka-os-0.2.0-alpha-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 Açılışta otomatik giriş: kullanıcı **anka**, şifre **anka** (yerel sudo şifresiz).
-Masaüstü: labwc (Wayland) + Anka kabuğu (panel, launcher, APK sihirbazı).
 
-## Doğrulanan şeyler (otomatik, CI'da)
+## Doğrulanan şeyler (otomatik, CI'da — kanıtlı)
 
-| Kontrol | Sonuç |
-|---|---|
-| APK motoru birim testleri | **72/72 geçti** |
-| Kabuk mantık testleri | **13/13 geçti** |
-| Gerçek APK'lar üzerinde parser | **334 dosya → 324 başarılı**, 10 hata gerçekten bozuk dosyalar |
-| ISO içerik doğrulaması | **11/11 dosya yerinde** (kabuk, anka-apk, otomatik başlatma, MIME, servis, kullanıcı, çekirdek, initrd) |
-| ISO açılış testi (QEMU, TCG) | **geçti** — çekirdek + live-boot + systemd açıldı, `ANKA_BOOT_OK` görüldü, `anka login:` istemi geldi |
-| SHA-256 | sürüm ekinde (`*.sha256`) |
+| Kontrol | Sonuç | Kanıt |
+|---|---|---|
+| APK motoru birim testleri | **72/72 geçti** | `test.yml` koşuları |
+| Kabuk mantık testleri | **13/13 + desktop_model 25/25 geçti** | `test.yml` koşuları |
+| Gerçek APK'lar üzerinde parser | **334 dosya → 324 başarılı**, 10 hata gerçekten bozuk dosyalar | test günlüğü |
+| ISO içerik doğrulaması | kabuk, anka-apk, otostart, MIME, servisler, duvar kâğıdı, **SVG ikonlar**, rc.xml, çekirdek+initrd yerinde | her ISO koşusunda `ISO Icerik` bildirimi |
+| ISO açılış testi (QEMU) | **geçti** — `ANKA_BOOT_OK`, systemd, otomatik giriş | `boot-test.sh` günlüğü |
+| **Arayüz çizimi (QEMU + ekran görüntüsü)** | **geçti** — görev çubuğu ekranın ALTINDA, Windows düzeni: Başlat (Anka logosu), sabit uygulama ikonları (Dosyalar, Firefox, Terminal, APK Kur), tepsi (ses/ağ/güç) + saat; duvar kâğıdı ve masaüstü simgeleri görünüyor | sürüm eklerindeki `*.png` ekran görüntüleri (b21+); kullanıcı tarafından da görsel olarak onaylandı |
+| SHA-256 | sürüm ekinde (`*.sha256`) | |
+
+Not: Ekran görüntüsü kanıtı b19'da ilk kez çubuğu boyanmış (ancak ekran ortasında) gösterdi;
+b21'de çubuk alta sabitlendi ve elle yazılmış SVG ikonlarla (`design/icons/`) yeniden çizildi.
+Kök nedenler: GTK4 `CssProvider.load_from_data` çağrı biçimi (b19'da düzeltildi) ve labwc
+`windowRule identifier=` kuralının app_id eşleştirmesi (`title=` kurallarına geçildi, b21).
 
 ## Bu sürümde ne ÇALIŞIYOR
 
 - Canlı ISO açılıyor, otomatik giriş yapılıyor, Türkçe locale + TR klavye.
-- Wayland oturumu (labwc), Anka kabuğu otomatik başlıyor: üst panel, uygulama ızgarası, arama.
-- APK motoru tamamen çalışıyor: `anka-apk info/install/list/launch/doctor`, AXML + ARSC ayrıştırma,
+- Wayland oturumu (labwc) + **tamamı bize ait GTK4 kabuk**: altta görev çubuğu (Windows düzeni,
+  SVG ikonlu), üst panel, uygulama başlatıcı (ızgara + arama), masaüstü simgeleri, kendi CSS temamız.
+- APK motoru (analiz tarafı): `anka-apk info/install/list/launch/doctor`, AXML + ARSC ayrıştırma,
   izin analizi, uyumluluk denetimi, `.desktop` + ikon üretimi.
-- `.apk` dosyaları MIME kaydıyla Anka Paketçisi'ne bağlı.
+- `.apk` dosyaları MIME kaydıyla Anka Paketçisi'ne bağlı; çift tıklayınca sihirbaz açılıyor.
 
 ## Bu sürümde ne ÇALIŞMIYOR (dürüst liste)
 
 | Konu | Neden | Plan |
 |---|---|---|
-| **APK çalıştırma** | ISO'daki Debian çekirdeğinde `binder` yerleşik değil; `waydroid` paketi de ISO'ya dahil edilmedi | `linux-image-anka` (binder=y) + Waydroid paketleri → Faz 2 |
-| Kurulum (diske) | Calamares henüz yok | Faz 3 |
-| Panel sabitleme | `gtk4-layer-shell` ISO'da yok; panel normal pencere | Faz 1.5 |
-| Ayarlar / dosya yöneticisi | İskelet düzeyinde | Faz 4 |
-| GPU / WiFi / uyku / yazıcı | Yalnızca gerçek donanımda test edilebilir | senin makinende `anka doctor` raporu |
+| **APK çalıştırma** | ISO'daki Debian çekirdeğinde `binder` yok; Waydroid dahil değil | **Faz B sürüyor:** `kernel/` hattı eklendi (Debian config + binder/binderfs/PSI fragmenti → `linux-image-*-anka` .deb'i; ISO hattı bunu otomatik alır). Faz C: Waydroid paketleri |
+| Kurulum (diske) | Calamares henüz yok | Faz E |
+| Gerçek donanım | Hiç fiziksel makinede test edilmedi; tüm kanıtlar QEMU'dan | Faz E sonrası donanım döngüsü |
+| Ayarlar / dosya yöneticisi | Çalışır ama temel düzeyde | sonraki fazlar |
+| GPU / WiFi / uyku / yazıcı | Yalnızca gerçek donanımda test edilebilir | `anka doctor` raporu ile |
 
-`anka doctor` bu eksikleri Türkçe olarak raporlar:
+`anka doctor` eksikleri Türkçe raporlar:
 
 ```
 $ anka-apk doctor
@@ -58,14 +65,15 @@ $ anka-apk doctor
     → Çekirdek binder desteği olmadan Android katmanı çalışmaz. linux-image-anka paketini kurun.
 ```
 
-## Sıradaki iş (öncelik sırası)
+## Merdiven (fazlar) ve anlık durum
 
-1. **`linux-image-anka`**: Debian çekirdek kaynağı + `CONFIG_ANDROID_BINDER_IPC=y`, `BINDERFS=y`, `PSI=y`;
-   ISO'ya dahil et. → APK gerçekten çalışır hale gelir.
-2. **Waydroid paketleme**: ISO içine `waydroid`, `lxc`, `nftables` + ilk açılışta imaj indirme sihirbazı.
-3. **Calamares** ile diske kurulum + Türkçe markalama.
-4. Kabuk: `gtk4-layer-shell`, gerçek uygulama menüsü, bildirimler, ekran görüntüsü.
-5. Gerçek donanım test döngüsü: USB → açılış → `anka doctor` çıktısı → düzeltme.
+| Faz | Hedef | Durum |
+|---|---|---|
+| **A — Görsel** | Alt görev çubuğu + SVG ikonlar + masaüstü, ekran görüntüsüyle kanıtlı | **TAMAM** (b21 ekran görüntüleri, kullanıcı onaylı) |
+| **B — Çekirdek** | `linux-image-anka` (Debian config + binder/binderfs/PSI), ISO'da anka çekirdeği, `anka doctor` binder ✓ | **SÜRÜYOR** — `kernel/build-kernel.sh` + `kernel.yml` eklendi |
+| **C — Waydroid** | ISO'ya waydroid + lxc; ilk açılışta imaj indirme | sıradaki |
+| **D — APK kanıtı** | CI'da örnek APK'yı kur + pencerede çalıştır, ekran görüntüsü | sıradaki |
+| **E — Kurulum** | Calamares + diske kurulum + kalıcılık | sıradaki |
 
 ## Nasıl test edilir (kendi makinende)
 

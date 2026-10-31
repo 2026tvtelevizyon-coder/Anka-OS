@@ -63,6 +63,18 @@ if [ ! -f "$WORK/config/includes.chroot/usr/share/anka/branding/anka-wallpaper.p
 		"$WORK/config/includes.chroot/usr/share/anka/branding/"
 fi
 
+# --- Anka cekirdegi (linux-image-*-anka) ----------------------------------
+# kernel/ hatti bir .deb uretti ve depo kokunde kernel-deb/ altina birakildiysa
+# live-build onu packages.chroot uzerinden chroot'a kendisi kurar.
+ANKA_KERNEL_DEB="${ANKA_KERNEL_DEB_DIR:-$ROOT/kernel-deb}"
+if ls "$ANKA_KERNEL_DEB"/linux-image-*-anka_*.deb >/dev/null 2>&1; then
+	mkdir -p "$WORK/config/packages.chroot"
+	cp "$ANKA_KERNEL_DEB"/linux-image-*-anka_*.deb "$WORK/config/packages.chroot/"
+	log "Anka cekirdegi ISO'ya ekleniyor: $(ls "$WORK/config/packages.chroot/")"
+else
+	log "Anka cekirdegi bulunamadi; Debian cekirdegi ile devam ediliyor"
+fi
+
 cd "$WORK"
 
 log "lb config"
