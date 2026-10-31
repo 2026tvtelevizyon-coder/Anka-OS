@@ -273,15 +273,28 @@ WantedBy=multi-user.target
 EOF
 systemctl enable anka-boot-marker.service 2>/dev/null || true
 
-echo "[anka] binderfs baglama birimi (Android katmani icin)"
+echo "[anka] binder: modul + binderfs (Android/APK katmani)"
+# Debian 13 cekirdegi binder'i MODUL olarak tasir (CONFIG_ANDROID_BINDER_IPC=m,
+# BINDERFS=m; bkz. Debian bug #1033176). Ozel cekirdek gerekmez: modulu
+# acilista yukleyip binderfs'i bagliyoruz.
+cat > /etc/modules-load.d/anka-binder.conf <<'EOF'
+binder_linux
+EOF
+cat > /etc/modprobe.d/anka-binder.conf <<'EOF'
+options binder_linux devices="binder,hwbinder,vndbinder"
+EOF
 mkdir -p /dev/binderfs
 cat > /etc/systemd/system/dev-binderfs.mount <<'EOF'
 [Unit]
 Description=Android binderfs (Waydroid/APK katmani)
+Requires=systemd-modules-load.service
+After=systemd-modules-load.service
+
 [Mount]
 What=binder
 Where=/dev/binderfs
 Type=binder
+
 [Install]
 WantedBy=multi-user.target
 EOF

@@ -1,13 +1,15 @@
 name: Çekirdek
 
+# Durum (2026-10-31): Ozel cekirdek derlemesi RAFA KALDIRILDI.
+# Neden: Debian 13 cekirdegi binder'i zaten modul olarak tasiyor
+# (CONFIG_ANDROID_BINDER_IPC=m + BINDERFS=m; Debian bug #1033176).
+# Faz B artik modulun acilista yuklenmesi + binderfs baglamasiyla
+# cozuluyor (bkz. hook: anka-binder.conf + dev-binderfs.mount).
+# Ayrica standart CI kosucusu 2 cekirdekli; tam Debian config'i orada
+# zaman asimina takiliyor. Bu hat yalnizca elle (workflow_dispatch)
+# calistirilir - ileride gercekten ozel cekirdek gerekirse diye hazir.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "kernel/**"
-      - ".github/workflows/kernel.yml"
-  push:
-    tags: ["v*"]
 
 permissions:
   contents: write

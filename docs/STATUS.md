@@ -10,7 +10,7 @@
 | Dosya | `anka-os-0.2.0-alpha-amd64.iso` (~1.4 GB) + `.sha256` |
 | Mimari | x86_64, UEFI + BIOS (hybrid) |
 | Kök dosya sistemi | ~3 GB squashfs, Debian 13 (trixie) |
-| Çekirdek | Debian `linux-image-amd64` (binder'sız) — `linux-image-anka` Faz B'de geliyor |
+| Çekirdek | Debian `linux-image-amd64` — binder desteği **modül olarak içinde** (`binder_linux`, açılışta otomatik yükleniyor; Debian bug #1033176) |
 
 USB'ye yazma:
 
@@ -51,7 +51,7 @@ Kök nedenler: GTK4 `CssProvider.load_from_data` çağrı biçimi (b19'da düzel
 
 | Konu | Neden | Plan |
 |---|---|---|
-| **APK çalıştırma** | ISO'daki Debian çekirdeğinde `binder` yok; Waydroid dahil değil | **Faz B sürüyor:** `kernel/` hattı eklendi (Debian config + binder/binderfs/PSI fragmenti → `linux-image-*-anka` .deb'i; ISO hattı bunu otomatik alır). Faz C: Waydroid paketleri |
+| **APK çalıştırma** | Waydroid paketleri ISO'da değil | **Faz B yön değiştirdi (kanıtlı):** Debian 13 çekirdeği binder'ı zaten modül taşıyor (`CONFIG_ANDROID_BINDER_IPC=m` + `BINDERFS=m`, Debian bug #1033176). Özel çekirdek yerine açılışta `binder_linux` modülü yükleniyor + `dev-binderfs.mount` bağlanıyor; ISO içerik testi modülü doğruluyor, QEMU tanısı `binder=/dev/binderfs/binder` satırını basıyor. Faz C: Waydroid paketleri |
 | Kurulum (diske) | Calamares henüz yok | Faz E |
 | Gerçek donanım | Hiç fiziksel makinede test edilmedi; tüm kanıtlar QEMU'dan | Faz E sonrası donanım döngüsü |
 | Ayarlar / dosya yöneticisi | Çalışır ama temel düzeyde | sonraki fazlar |
@@ -70,7 +70,7 @@ $ anka-apk doctor
 | Faz | Hedef | Durum |
 |---|---|---|
 | **A — Görsel** | Alt görev çubuğu + SVG ikonlar + masaüstü, ekran görüntüsüyle kanıtlı | **TAMAM** (b21 ekran görüntüleri, kullanıcı onaylı) |
-| **B — Çekirdek** | `linux-image-anka` (Debian config + binder/binderfs/PSI), ISO'da anka çekirdeği, `anka doctor` binder ✓ | **SÜRÜYOR** — `kernel/build-kernel.sh` + `kernel.yml` eklendi |
+| **B — Binder** | Debian çekirdeğinde binder etkin: modül açılışta yükleniyor + binderfs bağlanıyor; `anka doctor` binder ✓; QEMU tanısında `binder=/dev/binderfs/binder` kanıtı | **SÜRÜYOR** — yapılandırma eklendi, doğrulama koşusu CI'da. Özel çekirdek hattı (`kernel/`) rafa kaldırıldı: standart koşucu 2 çekirdekli, tam Debian config'i orada derlenemiyor; hatta gerek de kalmadı (binder zaten modül). `kernel.yml` yalnızca elle tetiklenir |
 | **C — Waydroid** | ISO'ya waydroid + lxc; ilk açılışta imaj indirme | sıradaki |
 | **D — APK kanıtı** | CI'da örnek APK'yı kur + pencerede çalıştır, ekran görüntüsü | sıradaki |
 | **E — Kurulum** | Calamares + diske kurulum + kalıcılık | sıradaki |

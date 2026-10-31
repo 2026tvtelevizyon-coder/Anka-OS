@@ -105,6 +105,9 @@ jobs:
               if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); MISSING="$MISSING $f"; fi
             done
             KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-* 2>/dev/null | head -n1)
+            BINDER_MOD=$(find /tmp/rootfs/lib/modules -name 'binder_linux.ko*' 2>/dev/null | head -n1)
+            BINDER_CFG=$(grep -h -E '^CONFIG_ANDROID_BINDER(IPC|FS)=' /tmp/rootfs/boot/config-* 2>/dev/null | tr '\n' ' ')
+            echo "::notice title=BINDER::modul=${BINDER_MOD:-YOK} | config=${BINDER_CFG:-YOK}"
             if ls /work/kernel-deb/linux-image-*-anka_*.deb >/dev/null 2>&1; then
               if ls /tmp/rootfs/boot/vmlinuz-*anka* >/dev/null 2>&1; then
                 KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-*anka* | head -n1)
