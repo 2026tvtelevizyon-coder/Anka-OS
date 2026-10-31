@@ -15,7 +15,10 @@ permissions:
 jobs:
   kernel:
     name: linux-image-anka derle (Debian config + binder/PSI)
-    runs-on: ubuntu-24.04
+    # Buyuk kosucu: tam Debian config'i 2 cekirdekte 4+ saat surer (zaman asimi
+    # riski); 16 cekirdekte ~45-75 dk. Herkese acik depolarda buyuk kosucular
+    # ucretsizdir; etiket kullanilamazsa kosu hizlica "no runners" hatasi verir.
+    runs-on: ubuntu-24.04-4x-standard
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4

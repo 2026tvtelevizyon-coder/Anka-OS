@@ -31,7 +31,10 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
 	build-essential flex bison bc rsync kmod cpio wget ca-certificates \
 	libssl-dev libelf-dev libncurses-dev dwarves dpkg-dev python3 file \
-	xz-utils zstd
+	xz-utils zstd debhelper
+# NOT: make bindeb-pkg -> dpkg-buildpackage, debian/control'de
+# "debhelper-compat (= 12)" ister; debhelper paketi bu sanal paketi saglar.
+# (Onceki kosu tam burada oldu: "unmet build dependencies: debhelper-compat")
 
 mkdir -p "$WORK" "$OUT"
 cd "$WORK"
