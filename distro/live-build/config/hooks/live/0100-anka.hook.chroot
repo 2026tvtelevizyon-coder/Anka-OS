@@ -289,21 +289,26 @@ mkdir -p /dev/binderfs
 cat > /etc/tmpfiles.d/anka-binder.conf <<'EOF'
 d /dev/binderfs 0755 root root -
 EOF
-cat > /etc/systemd/system/dev-binderfs.mount <<'EOF'
+# .mount birimi iki kosuda da failed oldu (systemd mount semantigi);
+# bunun yerine acik mkdir+mount yapan oneshot servis. ConditionPathExists
+# sayesinde yalnizca binder modulu yukluyse deniyor.
+cat > /etc/systemd/system/anka-binderfs.service <<'EOF'
 [Unit]
-Description=Android binderfs (Waydroid/APK katmani)
-Requires=systemd-modules-load.service
+Description=Anka binderfs hazirla (Waydroid/APK katmani)
+Wants=systemd-modules-load.service
 After=systemd-modules-load.service systemd-tmpfiles-setup.service
+ConditionPathExists=/dev/binder
 
-[Mount]
-What=binder
-Where=/dev/binderfs
-Type=binder
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/mkdir -p /dev/binderfs
+ExecStart=/bin/mount -t binder binder /dev/binderfs
 
 [Install]
 WantedBy=multi-user.target
 EOF
-systemctl enable dev-binderfs.mount 2>/dev/null || true
+systemctl enable anka-binderfs.service 2>/dev/null || true
 
 echo "[anka] kendini raporlayan tani servisi"
 cat > /usr/local/bin/anka-boot-diag.sh <<'EOB'
@@ -326,7 +331,9 @@ emit "wayland_sockets=$(ls /run/user/*/wayland-* 2>/dev/null | tr '\n' ',' )"
 emit "session_unit=$(systemctl is-active anka-session 2>/dev/null)"
 emit "binder=$(ls /dev/binder /dev/hwbinder /dev/vndbinder /dev/binderfs/binder 2>/dev/null | tr '\n' ',')"
 emit "binder_mod=$(grep -c binder /proc/modules 2>/dev/null || echo 0)"
-emit "binderfs_mount=$(systemctl is-active dev-binderfs.mount 2>/dev/null)"
+emit "binderfs_svc=$(systemctl is-active anka-binderfs.service 2>/dev/null)"
+emit "binderfs_ls=$(ls /dev/binderfs 2>/dev/null | tr '\n' ',')"
+emit "binderfs_err=$(journalctl -u anka-binderfs.service --no-pager -n 3 2>/dev/null | tail -2 | tr '\n' ';')"
 emit "autologin_dropin=$(test -f /etc/systemd/system/getty@tty1.service.d/autologin.conf && echo var || echo yok)"
 emit "getty_cat=$(systemctl cat getty@tty1 2>/dev/null | grep -c autologin)"
 emit "units_failed=$(systemctl --failed --no-legend --no-pager 2>/dev/null | wc -l)"
