@@ -118,7 +118,7 @@ class Launcher(Gtk.ApplicationWindow):
         super().__init__(application=app, title="anka-launcher")
         self.set_decorated(False)
         self.set_default_size(1100, 720)
-        self.set_maximized(True)
+        self.maximize()  # GTK4: set_maximized yok, pencere yontemi maximize()
         self.entries: List[apps.AppEntry] = []
         self._on_launch = None
 

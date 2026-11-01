@@ -51,7 +51,7 @@ Kök nedenler: GTK4 `CssProvider.load_from_data` çağrı biçimi (b19'da düzel
 
 | Konu | Neden | Plan |
 |---|---|---|
-| **APK çalıştırma** | Waydroid paketleri ISO'da değil | **Faz B yön değiştirdi (kanıtlı):** Debian 13 çekirdeği binder'ı zaten modül taşıyor (`CONFIG_ANDROID_BINDER_IPC=m` + `BINDERFS=m`, Debian bug #1033176). Özel çekirdek yerine açılışta `binder_linux` modülü yükleniyor + `dev-binderfs.mount` bağlanıyor; ISO içerik testi modülü doğruluyor, QEMU tanısı `binder=/dev/binderfs/binder` satırını basıyor. Faz C: Waydroid paketleri |
+| **APK çalıştırma** | Waydroid paketleri ISO'da değil | **Faz B kanıtlandı (b29):** Debian 13 çekirdeği binder'ı modül taşıyor (`CONFIG_ANDROID_BINDER_IPC=m`; ISO içerik testi `binder_linux.ko.xz` dosyasını gördü, `ok=21 eksik=0`). Açılışta modül yükleniyor ve `/dev/binder,/dev/hwbinder,/dev/vndbinder` oluşuyor (QEMU tanısı). **binderfs Debian çekirdeğinde YOK** (`CONFIG_ANDROID_BINDERFS` config'te yok, `mount -t binder` → unknown filesystem) → legacy aygıtlar kullanılıyor; Debian da Waydroid'i kendi çekirdeğine aynı koşullarda paketliyor. Faz C: Waydroid paketleri |
 | Kurulum (diske) | Calamares henüz yok | Faz E |
 | Gerçek donanım | Hiç fiziksel makinede test edilmedi; tüm kanıtlar QEMU'dan | Faz E sonrası donanım döngüsü |
 | Ayarlar / dosya yöneticisi | Çalışır ama temel düzeyde | sonraki fazlar |
@@ -70,7 +70,7 @@ $ anka-apk doctor
 | Faz | Hedef | Durum |
 |---|---|---|
 | **A — Görsel** | Alt görev çubuğu + SVG ikonlar + masaüstü, ekran görüntüsüyle kanıtlı | **TAMAM** (b21 ekran görüntüleri, kullanıcı onaylı) |
-| **B — Binder** | Debian çekirdeğinde binder etkin: modül açılışta yükleniyor + binderfs bağlanıyor; `anka doctor` binder ✓; QEMU tanısında `binder=/dev/binderfs/binder` kanıtı | **SÜRÜYOR** — yapılandırma eklendi, doğrulama koşusu CI'da. Özel çekirdek hattı (`kernel/`) rafa kaldırıldı: standart koşucu 2 çekirdekli, tam Debian config'i orada derlenemiyor; hatta gerek de kalmadı (binder zaten modül). `kernel.yml` yalnızca elle tetiklenir |
+| **B — Binder** | Debian çekirdeğinde binder etkin: modül açılışta yükleniyor, üç legacy aygıt oluşuyor; ISO içerik testi modülü doğruluyor; `anka doctor` binder ✓ | **KAPANDI (b29 kanıtlı)** — binderfs Debian çekirdeğinde olmadığı için legacy aygıtlarla; özel çekirdek hattı (`kernel/`) rafa kaldırıldı (gerek kalmadı + 2 çekirdekli koşucu). `kernel.yml` yalnızca elle tetiklenir. Masaüstü simgeleri + başlatıcıdaki GTK4 API hataları (`set_child`/`set_maximized`) düzeltildi, b30 koşusunda görsel doğrulama bekleniyor |
 | **C — Waydroid** | ISO'ya waydroid + lxc; ilk açılışta imaj indirme | sıradaki |
 | **D — APK kanıtı** | CI'da örnek APK'yı kur + pencerede çalıştır, ekran görüntüsü | sıradaki |
 | **E — Kurulum** | Calamares + diske kurulum + kalıcılık | sıradaki |

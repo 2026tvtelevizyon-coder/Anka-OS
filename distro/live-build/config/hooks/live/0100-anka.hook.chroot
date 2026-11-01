@@ -283,32 +283,13 @@ EOF
 cat > /etc/modprobe.d/anka-binder.conf <<'EOF'
 options binder_linux devices="binder,hwbinder,vndbinder"
 EOF
-mkdir -p /dev/binderfs
-# live-boot /dev uzerine taze devtmpfs baglar; derleme zamani olusturulan
-# /dev/binderfs kaybolur. tmpfiles.d acilista yeniden olusturur.
-cat > /etc/tmpfiles.d/anka-binder.conf <<'EOF'
-d /dev/binderfs 0755 root root -
-EOF
-# .mount birimi iki kosuda da failed oldu (systemd mount semantigi);
-# bunun yerine acik mkdir+mount yapan oneshot servis. ConditionPathExists
-# sayesinde yalnizca binder modulu yukluyse deniyor.
-cat > /etc/systemd/system/anka-binderfs.service <<'EOF'
-[Unit]
-Description=Anka binderfs hazirla (Waydroid/APK katmani)
-Wants=systemd-modules-load.service
-After=systemd-modules-load.service systemd-tmpfiles-setup.service
-ConditionPathExists=/dev/binder
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-ExecStartPre=/bin/mkdir -p /dev/binderfs
-ExecStart=/bin/mount -t binder binder /dev/binderfs
-
-[Install]
-WantedBy=multi-user.target
-EOF
-systemctl enable anka-binderfs.service 2>/dev/null || true
+# NOT (b29 kaniti): Debian 13 cekirdeginde CONFIG_ANDROID_BINDERFS YOK
+# (config'te yalnizca ANDROID_BINDER_IPC=m + DEVICES="binder").
+# mount -t binder -> "unknown filesystem type 'binder'". O yuzden binderfs
+# baglamaya CALISMIYORUZ; modprobe devices parametresiyle legacy
+# /dev/binder,/dev/hwbinder,/dev/vndbinder olusuyor - doctor ve Waydroid
+# (Debian da waydroid'i kendi cekirdegine paketliyor, ayni durum) bunlari
+# kullanir. Servis/tmplfiles denemeleri kaldirildi.
 
 echo "[anka] kendini raporlayan tani servisi"
 cat > /usr/local/bin/anka-boot-diag.sh <<'EOB'
@@ -331,9 +312,6 @@ emit "wayland_sockets=$(ls /run/user/*/wayland-* 2>/dev/null | tr '\n' ',' )"
 emit "session_unit=$(systemctl is-active anka-session 2>/dev/null)"
 emit "binder=$(ls /dev/binder /dev/hwbinder /dev/vndbinder /dev/binderfs/binder 2>/dev/null | tr '\n' ',')"
 emit "binder_mod=$(grep -c binder /proc/modules 2>/dev/null || echo 0)"
-emit "binderfs_svc=$(systemctl is-active anka-binderfs.service 2>/dev/null)"
-emit "binderfs_ls=$(ls /dev/binderfs 2>/dev/null | tr '\n' ',')"
-emit "binderfs_err=$(journalctl -u anka-binderfs.service --no-pager -n 8 2>/dev/null | tail -6 | tr '\n' ';')"
 emit "binder_cfg=$(grep -E '^CONFIG_ANDROID' /boot/config-$(uname -r) 2>/dev/null | tr '\n' ';')"
 emit "autologin_dropin=$(test -f /etc/systemd/system/getty@tty1.service.d/autologin.conf && echo var || echo yok)"
 emit "getty_cat=$(systemctl cat getty@tty1 2>/dev/null | grep -c autologin)"

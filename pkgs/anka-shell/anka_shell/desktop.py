@@ -49,7 +49,7 @@ class DesktopIcon(Gtk.Widget):
         box.append(label)
 
         self.set_layout_manager(Gtk.BinLayout())
-        self.set_child(box)
+        box.set_parent(self)  # Gtk.Widget'te set_child yok; ebeveynleme boyle
         self.set_tooltip_text(item.name)
 
         click = Gtk.GestureClick()
