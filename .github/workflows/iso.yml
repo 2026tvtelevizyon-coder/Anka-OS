@@ -112,7 +112,7 @@ jobs:
               if ls /tmp/rootfs/boot/vmlinuz-*anka* >/dev/null 2>&1; then
                 KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-*anka* | head -n1)
               else
-                echo "::error title=ISO Icerik::Anka cekirdegi indirildi ama ISO'ya girmedi"
+                echo "::error title=ISO Icerik::Anka cekirdegi indirildi ama ISO icine girmedi"
                 exit 1
               fi
             fi

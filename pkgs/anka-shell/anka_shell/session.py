@@ -460,6 +460,7 @@ class AnkaApplication(Gtk.Application):
                 opener = self.launcher.open
             except Exception as exc:  # noqa: BLE001
                 _log(f"baslatici hatasi: {exc!r}")
+                _console(f"ANKA_SHELL_UI: launcher ERROR {exc!r}")
                 self.launcher = None
 
         if self.desktop is None:
@@ -470,6 +471,7 @@ class AnkaApplication(Gtk.Application):
                 self.desktop.present()
             except Exception as exc:  # noqa: BLE001
                 _log(f"masaustu penceresi hatasi: {exc!r}")
+                _console(f"ANKA_SHELL_UI: desktop ERROR {exc!r}")
                 self.desktop = None
 
         if self.taskbar is None:
