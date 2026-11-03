@@ -97,6 +97,7 @@ jobs:
                      /usr/local/bin/anka-session-start \
                      /usr/local/bin/anka-boot-diag.sh \
                      /usr/bin/anka-files /usr/bin/anka-settings \
+                     /usr/bin/waydroid /usr/bin/lxc-start \
                      /usr/share/anka/branding/anka-wallpaper.png \
                      /usr/share/anka/icons/anka-start.svg \
                      /usr/share/anka/icons/files.svg \

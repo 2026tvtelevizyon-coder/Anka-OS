@@ -10,7 +10,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Gdk, Gtk  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 
 def read_doctor() -> str:
@@ -80,6 +80,18 @@ class SettingsWindow(Gtk.ApplicationWindow):
         info.set_xalign(0)
         box.append(info)
 
+        self.android_status = Gtk.Label(label="")
+        self.android_status.set_xalign(0)
+        self.android_status.set_wrap(True)
+        self.android_status.add_css_class("subtitle")
+        box.append(self.android_status)
+
+        prepare = Gtk.Button(label="Android katmanını hazırla (imajı indir)")
+        prepare.set_halign(Gtk.Align.START)
+        prepare.set_tooltip_text("waydroid init: Android sistem imajını indirir (~1 GB)")
+        prepare.connect("clicked", self._prepare_android)
+        box.append(prepare)
+
         openlayer = Gtk.Button(label="Android penceresini aç")
         openlayer.add_css_class("button-primary")
         openlayer.set_halign(Gtk.Align.START)
@@ -91,6 +103,34 @@ class SettingsWindow(Gtk.ApplicationWindow):
         diag.connect("clicked", lambda *_: self._show_doctor())
         box.append(diag)
         return box
+
+    def _prepare_android(self, button: Gtk.Button) -> None:
+        import threading
+
+        button.set_sensitive(False)
+        self.android_status.set_text(
+            "Hazirlaniyor: Android sistem imaji indiriliyor "
+            "(baglanti hizina gore birkac dakika surer)...")
+        threading.Thread(target=self._run_prepare, args=(button,), daemon=True).start()
+
+    def _run_prepare(self, button: Gtk.Button) -> None:
+        try:
+            proc = subprocess.run(["waydroid", "init"], capture_output=True,
+                                  text=True, timeout=3600)
+            if proc.returncode == 0:
+                msg = "Android katmani hazir. Artik .apk dosyalari kurulabilir."
+            else:
+                tail = (proc.stderr or proc.stdout or "").strip().splitlines()
+                msg = f"Hazirlanamadi: {tail[-1][:140] if tail else 'bilinmeyen hata'}"
+        except Exception as exc:  # noqa: BLE001
+            msg = f"Hazirlanamadi: {exc}"
+
+        def _done() -> bool:
+            self.android_status.set_text(msg)
+            button.set_sensitive(True)
+            return False
+
+        GLib.idle_add(_done)
 
     def _about(self) -> Gtk.Widget:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)

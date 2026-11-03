@@ -71,7 +71,7 @@ $ anka-apk doctor
 |---|---|---|
 | **A — Görsel** | Alt görev çubuğu + SVG ikonlar + masaüstü, ekran görüntüsüyle kanıtlı | **TAMAM** (b21 ekran görüntüleri, kullanıcı onaylı) |
 | **B — Binder** | Debian çekirdeğinde binder etkin: modül açılışta yükleniyor, üç legacy aygıt oluşuyor; ISO içerik testi modülü doğruluyor; `anka doctor` binder ✓ | **KAPANDI (b29 kanıtlı)** — binderfs Debian çekirdeğinde olmadığı için legacy aygıtlarla; özel çekirdek hattı (`kernel/`) rafa kaldırıldı (gerek kalmadı + 2 çekirdekli koşucu). `kernel.yml` yalnızca elle tetiklenir. Masaüstü simgeleri + başlatıcıdaki GTK4 API hataları (`set_child`/`set_maximized`) düzeltildi, b30 koşusunda görsel doğrulama bekleniyor |
-| **C — Waydroid** | ISO'ya waydroid + lxc; ilk açılışta imaj indirme | sıradaki |
+| **C — Waydroid** | ISO'ya waydroid + lxc + nftables (trixie-backports); Ayarlar → Android → "Android katmanını hazırla" (waydroid init) | **SÜRÜYOR** — paketler + servis + buton eklendi (b31 koşusu); içerik testi `/usr/bin/waydroid` + `/usr/bin/lxc-start` arayacak |
 | **D — APK kanıtı** | CI'da örnek APK'yı kur + pencerede çalıştır, ekran görüntüsü | sıradaki |
 | **E — Kurulum** | Calamares + diske kurulum + kalıcılık | sıradaki |
 

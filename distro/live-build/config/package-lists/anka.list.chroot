@@ -31,6 +31,15 @@ fonts-noto-core
 fonts-noto-color-emoji
 fonts-dejavu-core
 
+# --- Android katmani (Waydroid; waydroid ve python3-gbinder backports'tan) --
+waydroid
+lxc
+nftables
+python3-gbinder
+gir1.2-gtk-3.0
+python3-dbus
+pkexec
+
 # --- ses, ag, cihaz --------------------------------------------------------
 pipewire
 pipewire-pulse

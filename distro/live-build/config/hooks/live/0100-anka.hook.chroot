@@ -291,6 +291,9 @@ EOF
 # (Debian da waydroid'i kendi cekirdegine paketliyor, ayni durum) bunlari
 # kullanir. Servis/tmplfiles denemeleri kaldirildi.
 
+echo "[anka] waydroid-container servisi (Android katmani)"
+systemctl enable waydroid-container.service 2>/dev/null || true
+
 echo "[anka] kendini raporlayan tani servisi"
 cat > /usr/local/bin/anka-boot-diag.sh <<'EOB'
 #!/bin/bash
@@ -313,6 +316,9 @@ emit "session_unit=$(systemctl is-active anka-session 2>/dev/null)"
 emit "binder=$(ls /dev/binder /dev/hwbinder /dev/vndbinder /dev/binderfs/binder 2>/dev/null | tr '\n' ',')"
 emit "binder_mod=$(grep -c binder /proc/modules 2>/dev/null || echo 0)"
 emit "binder_cfg=$(grep -E '^CONFIG_ANDROID' /boot/config-$(uname -r) 2>/dev/null | tr '\n' ';')"
+emit "waydroid_bin=$(command -v waydroid || echo yok)"
+emit "waydroid_svc=$(systemctl is-active waydroid-container 2>/dev/null)"
+emit "waydroid_cfg=$(test -f /var/lib/waydroid/waydroid.cfg && echo var || echo yok)"
 emit "autologin_dropin=$(test -f /etc/systemd/system/getty@tty1.service.d/autologin.conf && echo var || echo yok)"
 emit "getty_cat=$(systemctl cat getty@tty1 2>/dev/null | grep -c autologin)"
 emit "units_failed=$(systemctl --failed --no-legend --no-pager 2>/dev/null | wc -l)"
