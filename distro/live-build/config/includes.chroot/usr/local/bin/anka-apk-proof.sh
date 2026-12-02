@@ -47,18 +47,58 @@ fi
 emit "apk_indi boyut=$(du -h "$APK" 2>/dev/null | cut -f1)"
 
 emit "arch=$(uname -m)"
-emit "ota_dns=$(getent hosts ota.waydroid.org >/dev/null 2>&1 && echo var || echo yok)"
+
+# 2) waydroid init oncesi kanal tanilamasi.
+#    Gercek OTA sunucusu ota.waydro.id (waydroid/tools/config -> channels_defaults).
+#    Fedora hatalarindaki "error: -1" + bos host deseni, kanalin hic
+#    cozulmedigini gosteriyor; bu yuzden kanallari ACIKCA veriyoruz.
+SYS_CH="https://ota.waydro.id/system"
+VND_CH="https://ota.waydro.id/vendor"
+emit "ota_dns=$(getent hosts ota.waydro.id >/dev/null 2>&1 && echo var || echo yok)"
+CFGCH=/usr/share/waydroid-extra/channels.cfg
+if [ -r "$CFGCH" ]; then
+	emit "channels_cfg=$(tr '\n' ';' < "$CFGCH" | cut -c1-200)"
+else
+	emit "channels_cfg=yok"
+fi
+OTA_JSON="$SYS_CH/lineage/waydroid_x86_64/VANILLA.json"
+if wget -q -T 45 -O /tmp/ota-probe.json "$OTA_JSON" 2>>"$LOGD"; then
+	emit "ota_http=200 bayt=$(wc -c </tmp/ota-probe.json 2>/dev/null)"
+else
+	emit "ota_http=hata wget_rc=$?"
+fi
+emit "ca_certs=$(ls /etc/ssl/certs/*.pem 2>/dev/null | wc -l)"
+
+# /var/lib/waydroid yazilabilir mi? setup_config son adimi cfg'i buraya yazar
+# (tools.config.save -> /var/lib/waydroid/waydroid.cfg); canli oturumda kok
+# dosya sistemi overlay/tmpfs olabilir. Yazilamazsa init rc=1 ile duser.
+mkdir -p /var/lib/waydroid 2>/dev/null || true
+if touch /var/lib/waydroid/.anka-wtest >/dev/null 2>&1; then
+	rm -f /var/lib/waydroid/.anka-wtest 2>/dev/null || true
+	emit "wd_yazilabilir=evet"
+else
+	emit "wd_yazilabilir=hayir"
+fi
+emit "wd_var_mount=$(findmnt -n -o FSTYPE,TARGET /var 2>/dev/null | tr '\n' ',' | cut -c1-80)"
+emit "kok_mount=$(findmnt -n -o FSTYPE,TARGET / 2>/dev/null | tr '\n' ',' | cut -c1-80)"
+emit "bos_disk=$(df -h /var/lib 2>/dev/null | awk 'NR==2{print $4}')"
 
 # 2) waydroid init: Android sistem imajlarini indirir (~1 GB, en uzun adim)
 #    --details-to-stdout: hata ayrintilari seri konsola dussun (waydroid uyarisi)
+#    -c/-v/-s: kanal ve imaj turunu kendimiz sabitliyoruz (bos channels.cfg
+#    veya eksik varsayilan bizi durdurmasin).
 emit "init_start"
-timeout 2700 waydroid --details-to-stdout init >>"$LOGD" 2>&1
+timeout 3000 waydroid --details-to-stdout init -f -c "$SYS_CH" -v "$VND_CH" -s VANILLA >>"$LOGD" 2>&1
 rc=$?
 emit "init_done rc=$rc"
-tail -n 12 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: init_log /' > "$OUT" || true
+# once GERCEK hata metni (ERROR: ... / istisna tipi), sonra traceback kuyrugu
+ERRMSG=$(grep -aE "^[0-9:]* *ERROR: |Error: |Exception" "$LOGD" 2>/dev/null | tail -n 1 | cut -c1-420)
+[ -n "$ERRMSG" ] || ERRMSG=$(grep -aE "^ +raise |^[A-Za-z_.]*(Error|Exception)" "$LOGD" 2>/dev/null | tail -n 1 | cut -c1-420)
+emit "init_err=${ERRMSG:-yok}"
+grep -a "Traceback" -A 200 "$LOGD" 2>/dev/null | tail -n 40 | head -n 7 \
+	| sed 's/^/ANKA_APKPROOF: init_tb /' > "$OUT" || true
+tail -n 4 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: init_log /' > "$OUT" || true
 if [ "$rc" -ne 0 ]; then
-	# istisna metnini TEK satirda tasi (annotation limiti satirlari yutuyor)
-	emit "init_err=$(tail -n 6 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-700)"
 	emit "fail init rc=$rc"
 	exit 1
 fi
