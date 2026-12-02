@@ -21,7 +21,14 @@ if [ "${PROOF_LIVE:-0}" != "1" ]; then
 	echo "ANKA_APKPROOF: live_betik=yok ISO kopyasiyla devam" > "$OUT" 2>/dev/null || true
 fi
 
-emit "start uid=$(id -u) wayland=${WAYLAND_DISPLAY:-yok} arch=$(uname -m)"
+# Waydroid tools/helpers/arch.py, /proc/cpuinfo icinde ssse3 ve sse4_2 arar:
+#   ssse3 yok  -> ValueError "x86/x86_64 CPU must support SSSE3!"
+#   sse4_2 yok -> x86_64 yerine 32-bit "x86" imajina duser.
+# QEMU varsayilan cpu (qemu64) ikisini de sunmaz; ui-test.sh -cpu max verir.
+CPUF="$(grep -qm1 ssse3 /proc/cpuinfo && echo ssse3 || echo SSSE3-YOK)"
+CPUF="$CPUF $(grep -qm1 sse4_2 /proc/cpuinfo && echo sse4_2 || echo SSE4_2-YOK)"
+emit "start uid=$(id -u) wayland=${WAYLAND_DISPLAY:-yok} arch=$(uname -m) cpu=$CPUF"
+case "$CPUF" in *YOK*) emit "fail cpu_ozellikleri_yetersiz $CPUF"; exit 1;; esac
 
 APK_URL="https://github.com/TeamNewPipe/NewPipe/releases/download/v0.27.2/NewPipe_v0.27.2.apk"
 APK=/tmp/proof-app.apk

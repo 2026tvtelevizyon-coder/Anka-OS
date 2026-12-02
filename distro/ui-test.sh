@@ -41,10 +41,17 @@ trap cleanup EXIT
 NET_ARGS="-net none"
 MEM=3072
 DISK_ARGS=""
+CPU_ARGS=""
 APPEND="boot=live components quiet console=ttyS0,115200 systemd.show_status=1"
 if [ "${APK_PROOF:-0}" = "1" ]; then
 	NET_ARGS="-netdev user,id=n0 -device virtio-net-pci,netdev=n0"
 	MEM=4608
+	# QEMU'nun varsayilan sanal CPU'su (qemu64) SSSE3/SSE4.2 SUNMAZ. Waydroid
+	# tools/helpers/arch.py icinde bu ikisini /proc/cpuinfo'dan denetler:
+	#   ssse3 yok  -> ValueError "x86/x86_64 CPU must support SSSE3!"
+	#   sse4_2 yok -> x86_64 yerine 32-bit "x86" imajina duser
+	# Bu yuzden TCG'nin destekledigi tum ozellikleri acan "-cpu max" sart.
+	CPU_ARGS="-cpu max"
 	APPEND="${APPEND} anka.apkproof=1"
 	# Waydroid imaji (~847 MB zip, acilinca ~2 GB system.img) tmpfs'e sigmaz;
 	# konuga gercek bir veri diski takiyoruz. Konukta /var/lib/waydroid'e
@@ -67,7 +74,7 @@ if [ "${APK_PROOF:-0}" = "1" ]; then
 fi
 
 qemu-system-x86_64 \
-	-m "${MEM}" -smp 4 -accel tcg,thread=multi \
+	-m "${MEM}" -smp 4 -accel tcg,thread=multi ${CPU_ARGS} \
 	-vga std -display none \
 	-monitor "unix:${MON},server=on,wait=off" \
 	-serial "file:${LOG}" -no-reboot ${NET_ARGS} ${DISK_ARGS} \
