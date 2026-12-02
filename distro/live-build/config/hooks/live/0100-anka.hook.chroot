@@ -133,6 +133,10 @@ fi
 /usr/bin/pipewire &
 /usr/bin/pipewire-pulse &
 /usr/bin/wireplumber &
+# APK calistirma kaniti: yalnizca CI kosusu (cmdline: anka.apkproof=1)
+if grep -q anka.apkproof=1 /proc/cmdline 2>/dev/null; then
+	/usr/local/bin/anka-apk-proof.sh &
+fi
 # Gecikmeli tanilama: kabuk gercekten cizildi mi? (seri konsola yazar)
 (
 	sleep 45

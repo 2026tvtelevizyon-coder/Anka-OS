@@ -37,13 +37,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# APK kanit kipi: konukta ag (user NAT) + anka.apkproof=1 + daha cok RAM
+NET_ARGS="-net none"
+MEM=3072
+APPEND="boot=live components quiet console=ttyS0,115200 systemd.show_status=1"
+if [ "${APK_PROOF:-0}" = "1" ]; then
+	NET_ARGS="-netdev user,id=n0 -device virtio-net-pci,netdev=n0"
+	MEM=4608
+	APPEND="${APPEND} anka.apkproof=1"
+	echo "APK KANIT KIP: ag acik, cmdline anka.apkproof=1, RAM=${MEM}"
+fi
+
 qemu-system-x86_64 \
-	-m 3072 -smp 4 -accel tcg,thread=multi \
+	-m "${MEM}" -smp 4 -accel tcg,thread=multi \
 	-vga std -display none \
 	-monitor "unix:${MON},server=on,wait=off" \
-	-serial "file:${LOG}" -no-reboot -net none \
+	-serial "file:${LOG}" -no-reboot ${NET_ARGS} \
 	-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
-	-append "boot=live components quiet console=ttyS0,115200 systemd.show_status=1" \
+	-append "${APPEND}" \
 	-cdrom "${ISO}" &
 
 QEMU_PID=$!
@@ -106,11 +117,32 @@ while [ "${waited2}" -lt 300 ]; do
 done
 sleep 10
 
+# --- APK kaniti beklemesi (yalnizca kanit kipi) ------------------------------
+if [ "${APK_PROOF:-0}" = "1" ]; then
+	pw=0
+	PW_MAX="${PROOF_WAIT:-5400}"
+	while [ "${pw}" -lt "${PW_MAX}" ]; do
+		kill -0 "${QEMU_PID}" 2>/dev/null || { echo "qemu kapandi (kanit)"; break; }
+		if grep -qE "ANKA_APKPROOF: (done|fail)" "${LOG}" 2>/dev/null; then
+			echo "apk kaniti isareti geldi (${pw}s)"
+			break
+		fi
+		sleep 15
+		pw=$((pw + 15))
+	done
+	sleep 10
+	grep -a "ANKA_APKPROOF" "${LOG}" 2>/dev/null | tail -n 12 | sed 's/^/KANIT| /'
+fi
+
 # --- ekran goruntuleri -------------------------------------------------------
 echo "--- ekran goruntuleri"
 shot "01-masaustu"
 sleep 20
 shot "02-bekleme"
+if [ "${APK_PROOF:-0}" = "1" ]; then
+	sleep 10
+	shot "03-apk-kanit"
+fi
 
 # --- PPM -> PNG + analiz -----------------------------------------------------
 for ppm in "${SHOTS}"/*.ppm; do

@@ -1,0 +1,85 @@
+name: APK Kanıtı
+
+# Faz D: canli ISO icinde waydroid init + gercek APK kurulumu + calistirma.
+# Konukta ag acik (user NAT); imaj indirme ~1 GB surebildigi icin ayri,
+# uzun zaman asimli kosu. Kanit: seri konsoldaki ANKA_APKPROOF satirlari
+# + 03-apk-kanit ekran goruntusu.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "distro/ui-test.sh"
+      - "distro/live-build/config/includes.chroot/usr/local/bin/anka-apk-proof.sh"
+      - ".github/workflows/apk-proof.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  proof:
+    name: QEMU'da waydroid + APK kanıtı
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Son yayınlanan ISO'yu indir
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p distro/out
+          ISO_NAME=$(gh release view --json assets \
+            --jq '.assets[] | select(.name | endswith(".iso")) | .name' | head -1)
+          echo "ISO: $ISO_NAME"
+          gh release download --pattern "$ISO_NAME" -D distro/out
+          ls -lh distro/out/
+
+      - name: APK kanıt koşusu (QEMU + waydroid)
+        id: kanit
+        continue-on-error: true
+        timeout-minutes: 170
+        run: |
+          set -o pipefail
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+              qemu-system-x86 xorriso netpbm python3 wget ca-certificates
+            APK_PROOF=1 PROOF_WAIT=7200 BOOT_TIMEOUT=900 bash /work/distro/ui-test.sh
+          '
+
+      - name: Kanıt satırlarını incelemeye aç (annotation)
+        if: always()
+        run: |
+          if [ ! -f boot-ui.log ]; then echo "boot-ui.log yok"; exit 0; fi
+          grep -a "ANKA_APKPROOF" boot-ui.log | tail -n 25 | cut -c1-400 \
+            | while IFS= read -r line; do
+                echo "::notice title=APK-KANIT::$line"
+              done
+          grep -ac "ANKA_APKPROOF: done" boot-ui.log >/dev/null 2>&1 \
+            && echo "::notice title=APK-KANIT::KANIT AKISI TAMAMLANDI (done)" || true
+          grep -aq "ANKA_APKPROOF: fail" boot-ui.log \
+            && echo "::error title=APK-KANIT::kanit akisi fail ile bitti" || true
+
+      - name: Kanıt ekran görüntüsünü depoya işle
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f screenshots/03-apk-kanit-kucuk.png ] || { echo "kanit goruntusu yok"; exit 0; }
+          BR=ci-artifacts
+          SHA=$(git rev-parse HEAD)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/heads/$BR" -f sha="$SHA" >/dev/null 2>&1 || true
+          B64=$(base64 -w0 screenshots/03-apk-kanit-kucuk.png)
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/03-apk-kanit-kucuk.png?ref=$BR" \
+            --jq '.sha' 2>/dev/null || true)
+          if [ -n "$EXISTING" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/03-apk-kanit-kucuk.png" \
+              -f message="CI: apk kanit goruntusu (run $GITHUB_RUN_NUMBER)" \
+              -f content="$B64" -f branch="$BR" -f sha="$EXISTING" >/dev/null 2>&1 || true
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/03-apk-kanit-kucuk.png" \
+              -f message="CI: apk kanit goruntusu (run $GITHUB_RUN_NUMBER)" \
+              -f content="$B64" -f branch="$BR" >/dev/null 2>&1 || true
+          fi
+          echo "yuklendi: 03-apk-kanit-kucuk.png (ci-artifacts)"
