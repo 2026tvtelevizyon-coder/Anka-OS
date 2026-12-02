@@ -34,8 +34,31 @@ jobs:
           gh release download --pattern "$ISO_NAME" -D distro/out
           ls -lh distro/out/
 
+      - name: ISO'da kanıt betiği var mı? (eski release ise atla)
+        id: probe
+        run: |
+          docker run --rm -v "$PWD":/work -w /work debian:trixie bash -c '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+              squashfs-tools xorriso
+            ISO=$(ls /work/distro/out/*.iso | head -1)
+            xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/fs.squashfs 2>/dev/null
+            rm -rf /tmp/probe
+            if unsquashfs -q -dest /tmp/probe /tmp/fs.squashfs \
+                 usr/local/bin/anka-apk-proof.sh 2>/dev/null \
+               && [ -f /tmp/probe/usr/local/bin/anka-apk-proof.sh ]; then
+              echo "ok=1" >> /work/probe.out
+              echo "KANIT BETIGI ISO'DA VAR"
+            else
+              echo "ok=0" >> /work/probe.out
+              echo "KANIT BETIGI ISO'DA YOK - bu release eski, kanit atlanacak"
+            fi
+          '
+          cat probe.out >> "$GITHUB_OUTPUT"
+
       - name: APK kanıt koşusu (QEMU + waydroid)
         id: kanit
+        if: steps.probe.outputs.ok == '1'
         continue-on-error: true
         timeout-minutes: 170
         run: |
