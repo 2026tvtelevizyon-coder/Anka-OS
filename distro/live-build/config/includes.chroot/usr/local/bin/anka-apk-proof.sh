@@ -153,24 +153,55 @@ emit "status=$(waydroid status 2>&1 | tr '\n' ';' | cut -c1-220)"
 # `waydroid shell -- getprop` gerekir.
 PLAT=hayir
 BOOT=""
-for i in $(seq 1 60); do
-	BOOT=$(timeout 40 waydroid shell -- getprop sys.boot_completed 2>/dev/null | tr -d '\r' | tail -n1)
+# Sabit tur sayisi DEGIL gercek gecen sure: `waydroid shell` takilirsa her tur
+# zaman asimina kadar surer ve tur x uyku hesabi gercek sureyi tutmaz.
+# SECONDS betigin BASINDAN beri isliyor (init ~15 dk suruyor); bu yuzden
+# bekleme suresi GORELI olculur, yoksa pencere yanlislikla kisalir.
+BOOT_DEADLINE="${BOOT_DEADLINE:-1500}"
+WAIT_START=$SECONDS
+i=0
+WAITED=0
+while :; do
+	WAITED=$((SECONDS - WAIT_START))
+	[ "$WAITED" -ge "$BOOT_DEADLINE" ] && break
+	i=$((i + 1))
+	BOOT=$(timeout 25 waydroid shell -- getprop sys.boot_completed 2>/dev/null | tr -d '\r' | tail -n1)
 	if [ "$BOOT" = "1" ]; then
-		PLAT="evet(${i}x10sn)"
+		PLAT="evet(${WAITED}sn)"
 		break
 	fi
-	sleep 10
+	# ilerleme ornegi (~4 dk'da bir): Android'in kendi boot bayraklari +
+	# bootanim durumu. Acilisin nerede takildigini gormek icin sart;
+	# onceki kosuda sdk=33 okunuyordu ama boot_completed hic 1 olmadi ve
+	# elde Android tarafi log yoktu.
+	if [ $((i % 12)) -eq 0 ]; then
+		BC=$(timeout 30 waydroid shell -- getprop init.svc.bootanim 2>/dev/null | tr -d '\r' | tail -n1)
+		ZY=$(timeout 30 waydroid shell -- getprop init.svc.zygote 2>/dev/null | tr -d '\r' | tail -n1)
+		SF=$(timeout 30 waydroid shell -- getprop init.svc.surfaceflinger 2>/dev/null | tr -d '\r' | tail -n1)
+		PKG=$(timeout 45 waydroid shell -- pm path com.android.shell 2>/dev/null | tr -d '\r' | wc -l)
+		LC=$(timeout 60 waydroid logcat -d 2>/dev/null | tail -n 200 | grep -aiE "boot is finished|boot_completed|bootanimation|Watchdog|FATAL|cannot|failed" | tail -n 1 | cut -c1-150)
+		emit "bekle_${WAITED}sn boot=${BOOT:-0} bootanim=${BC:-?} zygote=${ZY:-?} surfaceflinger=${SF:-?} pm=${PKG} son=${LC:-yok}"
+	fi
+	sleep 20
 done
 SDK=$(timeout 60 waydroid shell -- getprop ro.build.version.sdk 2>/dev/null | tr -d '\r' | tail -n1)
 [ -n "$SDK" ] || SDK=$(timeout 60 waydroid prop get ro.build.version.sdk 2>/dev/null | tr -d '\r' | tail -n1)
 emit "android_acildi=$PLAT boot=${BOOT:-0} sdk=${SDK:-yok} ip=$(timeout 60 waydroid status 2>/dev/null | awk -F'\t' '/IP address/{print $2}')"
 if [ "$PLAT" = "hayir" ]; then
-	tail -n 8 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-500 \
+	emit "lxc_yol=$(ls /var/lib/waydroid/lxc/waydroid 2>/dev/null | tr '\n' ',' | cut -c1-120)"
+	emit "ag_kopr=$(ip -o link show 2>/dev/null | awk -F': ' '{print $2}' | grep -c waydroid) mod_nft=$(lsmod 2>/dev/null | grep -c '^nft_')"
+	tail -n 8 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-420 \
 		| sed 's/^/ANKA_APKPROOF: boot_log=/' > "$OUT" || true
-	timeout 180 waydroid logcat -d >>"$LOGD" 2>&1 || true
-	grep -aE "^(E|F) " "$LOGD" 2>/dev/null | tail -n 3 | tr '\n' '~' | cut -c1-400 \
-		| sed 's/^/ANKA_APKPROOF: logcat_err=/' > "$OUT" || true
-	emit "fail android_acilmadi waydroidplatform servisi 10 dk icinde gelmedi"
+	# Android tarafi logu AYRI dosyaya al: $LOGD waydroid istemci loguyla
+	# karistik ve grep desenleri logcat'in 'E tag( pid):' bicimini kaciriyordu.
+	timeout 180 waydroid logcat -d >/tmp/anka-logcat.txt 2>&1 || true
+	emit "logcat_satir=$(wc -l </tmp/anka-logcat.txt 2>/dev/null) bayt=$(wc -c </tmp/anka-logcat.txt 2>/dev/null)"
+	grep -aiE "FATAL|ANR in|Watchdog|boot_completed|Boot is finished|BootAnimation|E SurfaceFlinger|E gralloc|E hwcomposer|E libEGL|E OpenGLRenderer" \
+		/tmp/anka-logcat.txt 2>/dev/null | tail -n 3 | tr '\n' '~' | cut -c1-420 \
+		| sed 's/^/ANKA_APKPROOF: logcat_kritik=/' > "$OUT" || true
+	tail -n 2 /tmp/anka-logcat.txt 2>/dev/null | tr '\n' '~' | cut -c1-300 \
+		| sed 's/^/ANKA_APKPROOF: logcat_son=/' > "$OUT" || true
+	emit "fail android_acilmadi boot_completed ${WAITED}sn icinde 1 olmadi"
 	exit 1
 fi
 
