@@ -159,14 +159,14 @@ fi
 # base prop'u yeniden uret (ag gerektirmeyen kip)
 timeout 600 waydroid upgrade -o >>"$LOGD" 2>&1
 UPRC=$?
-emit "render dri=${DRI:-yok} ${GPUDUR} upgrade_o_rc=${UPRC} swiftshader_prop=$(grep -ac swiftshader /var/lib/waydroid/waydroid_base.prop 2>/dev/null)"
+# render bilgisi ayri marker acmaz (annotation butcesi); status markerina eklendi
 
 # 3) konteyner servisi + wayland oturumu icinde session
 systemctl restart waydroid-container >>"$LOGD" 2>&1 || true
 sleep 5
 ( timeout 7200 waydroid session start >>"$LOGD" 2>&1 & )
 sleep 30
-emit "status=$(waydroid status 2>&1 | tr '\n' ';' | cut -c1-220)"
+emit "status dri=${DRI:-yok} ${GPUDUR} upg_rc=${UPRC} ss=$(grep -ac swiftshader /var/lib/waydroid/waydroid_base.prop 2>/dev/null) | $(waydroid status 2>&1 | tr '\n' ';' | cut -c1-160)"
 
 # 3b) Android'in GERCEKTEN acilmasini bekle.
 #     `status=Session:RUNNING Container:RUNNING` tek basina yetmez: Android
@@ -282,7 +282,29 @@ fi
 timeout 120 waydroid app launch "$PKG" >>"$LOGD" 2>&1 \
 	|| timeout 90 waydroid app action android.intent.action.MAIN "$PKG/.MainActivity" >>"$LOGD" 2>&1 \
 	|| true
-sleep 30
-# uygulamanin sureci gercekten ayaga kalkti mi
+# Pencerenin GERCEKTEN cizildigini dogrula. Onceki kosuda (run 17) ekran
+# goruntusu bos masaustuydu: uygulama penceresi ya hic acilmadi ya da
+# swiftshader + TCG'de cizimi 40 sn'den uzun surdu ve goruntu erken alindi.
+# dumpsys window ciktisinda paket adi gorunene kadar yokla (6 dk), sonra
+# cizim icin ek sure tanir.
+PENCERE=""
+PSTART=$SECONDS
+while [ $((SECONDS - PSTART)) -lt 360 ]; do
+	WDUMP=$(timeout 60 waydroid shell -- dumpsys window windows 2>/dev/null | tr -d '\r')
+	if echo "$WDUMP" | grep -q "$PKG"; then
+		FOCUS=$(echo "$WDUMP" | grep -a "mCurrentFocus\|mFocusedApp" | head -n2 | tr '\n' ' ' | cut -c1-160)
+		PENCERE="var focus=[$FOCUS]"
+		break
+	fi
+	sleep 15
+done
 PROC=$(timeout 90 waydroid shell -- pidof "$PKG" 2>/dev/null | tr -d '\r' | tr '\n' ' ')
-emit "done rc=0 uygulama_pid=${PROC:-yok}"
+if [ -n "$PENCERE" ]; then
+	emit "pencere $PENCERE pid=${PROC:-yok}"
+	# cizim icin ek sure: goruntu bundan sonra alinir
+	sleep 60
+else
+	emit "pencere YOK pid=${PROC:-yok} dumpsys_ornek=$(echo "$WDUMP" | grep -ac Window)"
+	sleep 20
+fi
+emit "done rc=0 uygulama_pid=${PROC:-yok} pencere=${PENCERE:-yok}"

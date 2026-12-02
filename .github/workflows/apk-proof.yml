@@ -90,7 +90,15 @@ jobs:
         if: always()
         run: |
           if [ ! -f boot-ui.log ]; then echo "boot-ui.log yok"; exit 0; fi
-          grep -a "ANKA_APKPROOF" boot-ui.log | tail -n 25 | cut -c1-400 \
+          # Annotation akisi ~10 kayitla sinirli: gecerli kanit markerlarini
+          # (start/hazir/disk/ota/init_done/status/android_acildi/pencere/
+          #  install_done/list/done + hata tanilari) gonderip bekleme ilerleme
+          #  satirlarini (bekle_*) ve log kuyruklarini (init_tb/init_log/...)
+          #  ELEMEK zorundayiz; yoksa asil kanit satirlari bosta kayboluyor
+          #  (kosu 46972466132'de install_done/list/done gorunmedi).
+          grep -a "ANKA_APKPROOF" boot-ui.log \
+            | grep -avE "ANKA_APKPROOF: (bekle_|live_betik|init_tb|init_log|inst_log|boot_log|logcat_|crash=|ic_dri)" \
+            | tail -n 12 | cut -c1-400 \
             | while IFS= read -r line; do
                 echo "::notice title=APK-KANIT::$line"
               done
@@ -98,6 +106,17 @@ jobs:
             && echo "::notice title=APK-KANIT::KANIT AKISI TAMAMLANDI (done)" || true
           grep -aq "ANKA_APKPROOF: fail" boot-ui.log \
             && echo "::error title=APK-KANIT::kanit akisi fail ile bitti" || true
+
+      - name: Kanit logunu ve goruntulerini artifact yap
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-kanit-log-${{ github.run_number }}
+          path: |
+            boot-ui.log
+            screenshots/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Kanıt ekran görüntüsünü depoya işle
         if: always()
