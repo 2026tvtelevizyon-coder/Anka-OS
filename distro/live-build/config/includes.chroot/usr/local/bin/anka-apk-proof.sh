@@ -135,6 +135,32 @@ if [ "$rc" -ne 0 ]; then
 	exit 1
 fi
 
+# 2b) Goruntu/isleme (render) ayari. Android'in acilmasi icin GL sart.
+#     Belirti birebir ayniydi: init.svc.surfaceflinger yeniden baslayip duruyor,
+#     sys.boot_completed hic 1 olmuyor, IP address UNKNOWN, bootanim takili.
+#     Neden: 3D'siz GPU'da Waydroid ro.hardware.egl=mesa seciyor ve
+#     SurfaceFlinger cokme dongusune giriyor. Cozum (Waydroid belgeleri +
+#     dogrulanmis VM deneyimi): [properties] altinda gralloc=default ve
+#     egl=swiftshader, ardindan 'waydroid upgrade -o' ile
+#     /var/lib/waydroid/waydroid_base.prop'u YENIDEN urettirmek.
+#     SIRA KRITIK: init -> cfg -> upgrade -o -> konteyner restart -> session.
+DRI=$(ls /dev/dri/renderD* 2>/dev/null | tr '\n' ',' | sed 's/,$//')
+CFGF=/var/lib/waydroid/waydroid.cfg
+if [ -f "$CFGF" ]; then
+	grep -q '^\[properties\]' "$CFGF" 2>/dev/null || echo '[properties]' >> "$CFGF"
+	for KV in "ro.hardware.gralloc = default" "ro.hardware.egl = swiftshader"; do
+		K="${KV%% =*}"
+		grep -q "^${K}[ =]" "$CFGF" 2>/dev/null || echo "$KV" >> "$CFGF"
+	done
+	GPUDUR="cfg=var satir=$(wc -l <"$CFGF")"
+else
+	GPUDUR="cfg_dosyasi_yok"
+fi
+# base prop'u yeniden uret (ag gerektirmeyen kip)
+timeout 600 waydroid upgrade -o >>"$LOGD" 2>&1
+UPRC=$?
+emit "render dri=${DRI:-yok} ${GPUDUR} upgrade_o_rc=${UPRC} swiftshader_prop=$(grep -ac swiftshader /var/lib/waydroid/waydroid_base.prop 2>/dev/null)"
+
 # 3) konteyner servisi + wayland oturumu icinde session
 systemctl restart waydroid-container >>"$LOGD" 2>&1 || true
 sleep 5
@@ -175,12 +201,14 @@ while :; do
 	# onceki kosuda sdk=33 okunuyordu ama boot_completed hic 1 olmadi ve
 	# elde Android tarafi log yoktu.
 	if [ $((i % 12)) -eq 0 ]; then
-		BC=$(timeout 30 waydroid shell -- getprop init.svc.bootanim 2>/dev/null | tr -d '\r' | tail -n1)
-		ZY=$(timeout 30 waydroid shell -- getprop init.svc.zygote 2>/dev/null | tr -d '\r' | tail -n1)
-		SF=$(timeout 30 waydroid shell -- getprop init.svc.surfaceflinger 2>/dev/null | tr -d '\r' | tail -n1)
+		# tum init.svc.* durumlarini TEK seferde al: surfaceflinger/zygote
+		# yeniden baslayip duruyorsa (crash-loop) burada gorunur.
+		SVCS=$(timeout 45 waydroid shell -- getprop 2>/dev/null | tr -d '\r' \
+			| grep -aE "^\[init\.svc\.(surfaceflinger|zygote|zygote_secondary|bootanim|servicemanager|vold|hwservicemanager)\]" \
+			| tr -d '[]' | tr '\n' ' ' | cut -c1-260)
 		PKG=$(timeout 45 waydroid shell -- pm path com.android.shell 2>/dev/null | tr -d '\r' | wc -l)
-		LC=$(timeout 60 waydroid logcat -d 2>/dev/null | tail -n 200 | grep -aiE "boot is finished|boot_completed|bootanimation|Watchdog|FATAL|cannot|failed" | tail -n 1 | cut -c1-150)
-		emit "bekle_${WAITED}sn boot=${BOOT:-0} bootanim=${BC:-?} zygote=${ZY:-?} surfaceflinger=${SF:-?} pm=${PKG} son=${LC:-yok}"
+		CRASH=$(timeout 60 waydroid logcat -b crash -d 2>/dev/null | tail -n 60 | grep -aiE "Abort message|F DEBUG|FATAL|surfaceflinger" | tail -n 1 | cut -c1-150)
+		emit "bekle_${WAITED}sn boot=${BOOT:-0} pm=${PKG} svc=${SVCS:-bos} crash=${CRASH:-yok}"
 	fi
 	sleep 20
 done
@@ -201,6 +229,10 @@ if [ "$PLAT" = "hayir" ]; then
 		| sed 's/^/ANKA_APKPROOF: logcat_kritik=/' > "$OUT" || true
 	tail -n 2 /tmp/anka-logcat.txt 2>/dev/null | tr '\n' '~' | cut -c1-300 \
 		| sed 's/^/ANKA_APKPROOF: logcat_son=/' > "$OUT" || true
+	timeout 120 waydroid logcat -b crash -d >/tmp/anka-crash.txt 2>&1 || true
+	grep -aiE "Abort message|F DEBUG|FATAL" /tmp/anka-crash.txt 2>/dev/null | tail -n 2 | tr '\n' '~' | cut -c1-400 \
+		| sed 's/^/ANKA_APKPROOF: crash=/' > "$OUT" || true
+	emit "ic_dri=$(timeout 45 waydroid shell -- ls /dev/dri 2>/dev/null | tr -d '\r' | tr '\n' ',' | cut -c1-100)"
 	emit "fail android_acilmadi boot_completed ${WAITED}sn icinde 1 olmadi"
 	exit 1
 fi

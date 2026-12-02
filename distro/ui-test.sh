@@ -73,16 +73,36 @@ if [ "${APK_PROOF:-0}" = "1" ]; then
 	echo "APK KANIT KIP: ag acik, cmdline anka.apkproof=1, RAM=${MEM}, veri diski=${DISK_ARGS:-YOK}"
 fi
 
-qemu-system-x86_64 \
-	-m "${MEM}" -smp 4 -accel tcg,thread=multi ${CPU_ARGS} \
-	-vga std -display none \
-	-monitor "unix:${MON},server=on,wait=off" \
-	-serial "file:${LOG}" -no-reboot ${NET_ARGS} ${DISK_ARGS} \
-	-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
-	-append "${APPEND}" \
-	-cdrom "${ISO}" &
+qemu_baslat() {
+	# $1 = grafik/goruntu argumanlari
+	qemu-system-x86_64 \
+		-m "${MEM}" -smp 4 -accel tcg,thread=multi ${CPU_ARGS} \
+		$1 \
+		-monitor "unix:${MON},server=on,wait=off" \
+		-serial "file:${LOG}" -no-reboot ${NET_ARGS} ${DISK_ARGS} \
+		-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
+		-append "${APPEND}" \
+		-cdrom "${ISO}" &
+	QEMU_PID=$!
+}
 
-QEMU_PID=$!
+# Android'in acilabilmesi icin GL yetenegi sart. '-vga std' hic DRI render
+# dugumu (/dev/dri/renderD128) saglamaz; Waydroid o zaman ro.hardware.egl=mesa
+# secip SurfaceFlinger'i cokme dongusune sokar ve sys.boot_completed hic 1
+# olmaz. 'virtio-vga-gl + egl-headless' konukta render dugumu olusturur ve
+# monitor 'screendump' da egl-headless ile calismaya devam eder.
+# QEMU bu ayagi kabul etmezse (virglrenderer/egl yok) '-vga std -display none'
+# yedegine dusulur; o durumda kanit betigi yazilimla islemeye (swiftshader)
+# yonelir.
+qemu_baslat "-device virtio-vga-gl -display egl-headless"
+sleep 20
+if kill -0 "${QEMU_PID}" 2>/dev/null; then
+	echo "qemu GL kipi kabul edildi (virtio-vga-gl + egl-headless)"
+else
+	echo "qemu GL kipi BASARISIZ -> '-vga std -display none' yedegi"
+	rm -f "${MON}" 2>/dev/null || true
+	qemu_baslat "-vga std -display none"
+fi
 echo "qemu pid=${QEMU_PID}"
 
 shot() {
