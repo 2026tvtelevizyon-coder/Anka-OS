@@ -46,6 +46,9 @@ if ! wget -q -O "$APK" "$APK_URL" 2>>"$LOGD"; then
 fi
 emit "apk_indi boyut=$(du -h "$APK" 2>/dev/null | cut -f1)"
 
+emit "arch=$(uname -m)"
+emit "ota_dns=$(getent hosts ota.waydroid.org >/dev/null 2>&1 && echo var || echo yok)"
+
 # 2) waydroid init: Android sistem imajlarini indirir (~1 GB, en uzun adim)
 #    --details-to-stdout: hata ayrintilari seri konsola dussun (waydroid uyarisi)
 emit "init_start"
@@ -53,7 +56,12 @@ timeout 2700 waydroid --details-to-stdout init >>"$LOGD" 2>&1
 rc=$?
 emit "init_done rc=$rc"
 tail -n 12 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: init_log /' > "$OUT" || true
-if [ "$rc" -ne 0 ]; then emit "fail init rc=$rc"; exit 1; fi
+if [ "$rc" -ne 0 ]; then
+	# istisna metnini TEK satirda tasi (annotation limiti satirlari yutuyor)
+	emit "init_err=$(tail -n 6 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-700)"
+	emit "fail init rc=$rc"
+	exit 1
+fi
 
 # 3) konteyner servisi + wayland oturumu icinde session
 systemctl restart waydroid-container >>"$LOGD" 2>&1 || true
