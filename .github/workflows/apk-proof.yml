@@ -44,24 +44,24 @@ jobs:
       - name: ISO'da kanıt betiği var mı? (eski release ise atla)
         id: probe
         run: |
-          docker run --rm -v "$PWD":/work -w /work debian:trixie bash -c '
-            apt-get update -qq
+          OK=0
+          if docker run --rm -v "$PWD":/work -w /work debian:trixie bash -c '
+            apt-get update -qq >/dev/null 2>&1
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-              squashfs-tools xorriso
+              squashfs-tools xorriso >/dev/null 2>&1
             ISO=$(ls /work/distro/out/*.iso | head -1)
-            xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/fs.squashfs 2>/dev/null
+            xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/fs.squashfs >/dev/null 2>&1
             rm -rf /tmp/probe
-            if unsquashfs -q -dest /tmp/probe /tmp/fs.squashfs \
-                 usr/local/bin/anka-apk-proof.sh 2>/dev/null \
-               && [ -f /tmp/probe/usr/local/bin/anka-apk-proof.sh ]; then
-              echo "ok=1" >> /work/probe.out
-              echo "KANIT BETIGI ISO'DA VAR"
-            else
-              echo "ok=0" >> /work/probe.out
-              echo "KANIT BETIGI ISO'DA YOK - bu release eski, kanit atlanacak"
-            fi
-          '
-          cat probe.out >> "$GITHUB_OUTPUT"
+            unsquashfs -q -dest /tmp/probe /tmp/fs.squashfs \
+              usr/local/bin/anka-apk-proof.sh >/dev/null 2>&1
+            test -f /tmp/probe/usr/local/bin/anka-apk-proof.sh
+          '; then
+            OK=1
+            echo "KANIT BETIGI ISO'DA VAR"
+          else
+            echo "KANIT BETIGI ISO'DA YOK - kanit adimi atlanacak (yeni release bekleniyor)"
+          fi
+          echo "ok=$OK" >> "$GITHUB_OUTPUT"
 
       - name: APK kanıt koşusu (QEMU + waydroid)
         id: kanit
