@@ -4,8 +4,15 @@ name: APK Kanıtı
 # Konukta ag acik (user NAT); imaj indirme ~1 GB surebildigi icin ayri,
 # uzun zaman asimli kosu. Kanit: seri konsoldaki ANKA_APKPROOF satirlari
 # + 03-apk-kanit ekran goruntusu.
+# NOT (2026-12-02): pull_request kosulari haftalardir tetiklenmiyor ve
+# dispatch token'a kapali (403); bu yuzden kanit kosusu apk-proof-*
+# ETIKETI ile tetiklenir (push olayi workflow dosyasini etiketin kendi
+# commit'inden okur). Etiketi simdiki daldan atin:
+#   git tag apk-proof-N <sha> && git push origin apk-proof-N
 on:
   workflow_dispatch:
+  push:
+    tags: ["apk-proof-*"]
   pull_request:
     paths:
       - "distro/ui-test.sh"
