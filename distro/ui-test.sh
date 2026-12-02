@@ -40,19 +40,37 @@ trap cleanup EXIT
 # APK kanit kipi: konukta ag (user NAT) + anka.apkproof=1 + daha cok RAM
 NET_ARGS="-net none"
 MEM=3072
+DISK_ARGS=""
 APPEND="boot=live components quiet console=ttyS0,115200 systemd.show_status=1"
 if [ "${APK_PROOF:-0}" = "1" ]; then
 	NET_ARGS="-netdev user,id=n0 -device virtio-net-pci,netdev=n0"
 	MEM=4608
 	APPEND="${APPEND} anka.apkproof=1"
-	echo "APK KANIT KIP: ag acik, cmdline anka.apkproof=1, RAM=${MEM}"
+	# Waydroid imaji (~847 MB zip, acilinca ~2 GB system.img) tmpfs'e sigmaz;
+	# konuga gercek bir veri diski takiyoruz. Konukta /var/lib/waydroid'e
+	# baglanir (bkz. /etc/systemd/system/var-lib-waydroid.mount).
+	# Disk, konteynerin overlay /tmp'sinde DEGIL /work (baglanan depo) altinda
+	# buyusun; aksi halde docker overlay ust katmani tikanir.
+	DATA_DIR="${DATA_DIR:-/work/distro/out}"
+	mkdir -p "${DATA_DIR}" 2>/dev/null || DATA_DIR="${WORK}"
+	rm -f "${DATA_DIR}/waydroid-data.qcow2" "${DATA_DIR}/waydroid-data.raw" 2>/dev/null || true
+	DATA_DISK="${DATA_DIR}/waydroid-data.qcow2"
+	if command -v qemu-img >/dev/null 2>&1; then
+		qemu-img create -q -f qcow2 "${DATA_DISK}" 24G >/dev/null 2>&1 \
+			&& DISK_ARGS="-drive file=${DATA_DISK},format=qcow2,if=virtio"
+	else
+		# qemu-img yoksa seyrek (sparse) ham dosya; ayni sekilde calisir
+		truncate -s 24G "${DATA_DIR}/waydroid-data.raw" 2>/dev/null \
+			&& DISK_ARGS="-drive file=${DATA_DIR}/waydroid-data.raw,format=raw,if=virtio"
+	fi
+	echo "APK KANIT KIP: ag acik, cmdline anka.apkproof=1, RAM=${MEM}, veri diski=${DISK_ARGS:-YOK}"
 fi
 
 qemu-system-x86_64 \
 	-m "${MEM}" -smp 4 -accel tcg,thread=multi \
 	-vga std -display none \
 	-monitor "unix:${MON},server=on,wait=off" \
-	-serial "file:${LOG}" -no-reboot ${NET_ARGS} \
+	-serial "file:${LOG}" -no-reboot ${NET_ARGS} ${DISK_ARGS} \
 	-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
 	-append "${APPEND}" \
 	-cdrom "${ISO}" &

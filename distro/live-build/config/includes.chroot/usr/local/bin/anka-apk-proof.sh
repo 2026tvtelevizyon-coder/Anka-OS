@@ -21,7 +21,7 @@ if [ "${PROOF_LIVE:-0}" != "1" ]; then
 	echo "ANKA_APKPROOF: live_betik=yok ISO kopyasiyla devam" > "$OUT" 2>/dev/null || true
 fi
 
-emit "start uid=$(id -u) wayland=${WAYLAND_DISPLAY:-yok}"
+emit "start uid=$(id -u) wayland=${WAYLAND_DISPLAY:-yok} arch=$(uname -m)"
 
 APK_URL="https://github.com/TeamNewPipe/NewPipe/releases/download/v0.27.2/NewPipe_v0.27.2.apk"
 APK=/tmp/proof-app.apk
@@ -36,7 +36,6 @@ for _ in $(seq 1 30); do
 	if getent hosts github.com >/dev/null 2>&1; then net=var; break; fi
 	sleep 2
 done
-emit "net=$net"
 [ "$net" = "var" ] || { emit "fail ag yok"; exit 1; }
 
 # 1) test APK'sini indir (~30 MB, sabit surum)
@@ -44,61 +43,87 @@ if ! wget -q -O "$APK" "$APK_URL" 2>>"$LOGD"; then
 	emit "fail apk indirilemedi"
 	exit 1
 fi
-emit "apk_indi boyut=$(du -h "$APK" 2>/dev/null | cut -f1)"
+emit "hazir ag=var apk=$(du -h "$APK" 2>/dev/null | cut -f1)"
 
-emit "arch=$(uname -m)"
+# 1b) Android verisi icin gercek disk bagla.
+#     Canli oturumda kok overlay'dir, ust katman tmpfs'te (~2.2 GB bos) ve
+#     Waydroid VANILLA imaji ~847 MB zip + ~2 GB system.img ister; tmpfs'e
+#     sigmaz. CI kosusu bu yuzden QEMU'ya virtio veri diski takiyor.
+WD=/var/lib/waydroid
+MNTUNIT=/etc/systemd/system/var-lib-waydroid.mount
+DEV=""
+for d in /dev/vda /dev/vdb /dev/sda /dev/sdb; do
+	[ -b "$d" ] || continue
+	# bolumlu diskleri atla: yalnizca bolumsuz, tek parca disk istiyoruz
+	if ls "${d}"[0-9] >/dev/null 2>&1; then continue; fi
+	DEV="$d"
+	break
+done
+if [ -z "$DEV" ]; then
+	DISKDURUM="veri_diski=yok"
+else
+	if ! blkid -s TYPE -o value "$DEV" 2>/dev/null | grep -q .; then
+		mkfs.ext4 -q -F -E lazy_itable_init=1,lazy_journal_init=1 "$DEV" >>"$LOGD" 2>&1 \
+			|| DISKDURUM="mkfs_basarisiz"
+	fi
+	if [ -r "$MNTUNIT" ]; then
+		sed -i "s#^What=.*#What=${DEV}#" "$MNTUNIT" 2>/dev/null || true
+		systemctl daemon-reload >/dev/null 2>&1 || true
+		systemctl start var-lib-waydroid.mount >>"$LOGD" 2>&1
+	fi
+	# birim calismazsa dogrudan mount dene
+	if ! mountpoint -q "$WD" 2>/dev/null; then
+		mkdir -p "$WD" 2>/dev/null || true
+		mount -t ext4 "$DEV" "$WD" >>"$LOGD" 2>&1 || true
+	fi
+	if mountpoint -q "$WD" 2>/dev/null; then
+		DISKDURUM="veri_diski=${DEV} baglandi"
+	else
+		DISKDURUM="veri_diski=${DEV} BAGLANAMADI"
+	fi
+fi
+# imajlar ~3-4 GB yer ister; yetmiyorsa bosuna 40 dk bekleme, hemen bildir
+BOSKB=$(df -Pk "$WD" 2>/dev/null | awk 'NR==2{print $4}')
+emit "disk=${DISKDURUM} bos=$(df -h "$WD" 2>/dev/null | awk 'NR==2{print $4}') yaz=$(touch "$WD/.t" 2>/dev/null && rm -f "$WD/.t" && echo evet || echo hayir)"
+if [ "${BOSKB:-0}" -lt 4194304 ]; then
+	emit "fail disk_yetersiz bos_kb=${BOSKB:-0} (${DISKDURUM})"
+	exit 1
+fi
+# konteyner servisi yol degisikligini gorsun
+systemctl restart waydroid-container >>"$LOGD" 2>&1 || true
 
 # 2) waydroid init oncesi kanal tanilamasi.
 #    Gercek OTA sunucusu ota.waydro.id (waydroid/tools/config -> channels_defaults).
-#    Fedora hatalarindaki "error: -1" + bos host deseni, kanalin hic
-#    cozulmedigini gosteriyor; bu yuzden kanallari ACIKCA veriyoruz.
+#    Debian paketi /usr/share/waydroid-extra/channels.cfg dosyasini GONDERMIYOR,
+#    bu yuzden kanallar bos kalip "error: -1" uretebiliyor; -c/-v ile sabitliyoruz.
 SYS_CH="https://ota.waydro.id/system"
 VND_CH="https://ota.waydro.id/vendor"
-emit "ota_dns=$(getent hosts ota.waydro.id >/dev/null 2>&1 && echo var || echo yok)"
 CFGCH=/usr/share/waydroid-extra/channels.cfg
-if [ -r "$CFGCH" ]; then
-	emit "channels_cfg=$(tr '\n' ';' < "$CFGCH" | cut -c1-200)"
-else
-	emit "channels_cfg=yok"
-fi
 OTA_JSON="$SYS_CH/lineage/waydroid_x86_64/VANILLA.json"
 if wget -q -T 45 -O /tmp/ota-probe.json "$OTA_JSON" 2>>"$LOGD"; then
-	emit "ota_http=200 bayt=$(wc -c </tmp/ota-probe.json 2>/dev/null)"
+	OTAHTTP="200/$(wc -c </tmp/ota-probe.json 2>/dev/null)b"
 else
-	emit "ota_http=hata wget_rc=$?"
+	OTAHTTP="hata$?"
 fi
-emit "ca_certs=$(ls /etc/ssl/certs/*.pem 2>/dev/null | wc -l)"
-
-# /var/lib/waydroid yazilabilir mi? setup_config son adimi cfg'i buraya yazar
-# (tools.config.save -> /var/lib/waydroid/waydroid.cfg); canli oturumda kok
-# dosya sistemi overlay/tmpfs olabilir. Yazilamazsa init rc=1 ile duser.
-mkdir -p /var/lib/waydroid 2>/dev/null || true
-if touch /var/lib/waydroid/.anka-wtest >/dev/null 2>&1; then
-	rm -f /var/lib/waydroid/.anka-wtest 2>/dev/null || true
-	emit "wd_yazilabilir=evet"
-else
-	emit "wd_yazilabilir=hayir"
-fi
-emit "wd_var_mount=$(findmnt -n -o FSTYPE,TARGET /var 2>/dev/null | tr '\n' ',' | cut -c1-80)"
-emit "kok_mount=$(findmnt -n -o FSTYPE,TARGET / 2>/dev/null | tr '\n' ',' | cut -c1-80)"
-emit "bos_disk=$(df -h /var/lib 2>/dev/null | awk 'NR==2{print $4}')"
+emit "ota dns=$(getent hosts ota.waydro.id >/dev/null 2>&1 && echo var || echo yok) http=${OTAHTTP} cfg=$([ -r "$CFGCH" ] && echo var || echo yok) ca=$(ls /etc/ssl/certs/*.pem 2>/dev/null | wc -l)"
 
 # 2) waydroid init: Android sistem imajlarini indirir (~1 GB, en uzun adim)
 #    --details-to-stdout: hata ayrintilari seri konsola dussun (waydroid uyarisi)
 #    -c/-v/-s: kanal ve imaj turunu kendimiz sabitliyoruz (bos channels.cfg
 #    veya eksik varsayilan bizi durdurmasin).
-emit "init_start"
 timeout 3000 waydroid --details-to-stdout init -f -c "$SYS_CH" -v "$VND_CH" -s VANILLA >>"$LOGD" 2>&1
 rc=$?
 emit "init_done rc=$rc"
-# once GERCEK hata metni (ERROR: ... / istisna tipi), sonra traceback kuyrugu
-ERRMSG=$(grep -aE "^[0-9:]* *ERROR: |Error: |Exception" "$LOGD" 2>/dev/null | tail -n 1 | cut -c1-420)
-[ -n "$ERRMSG" ] || ERRMSG=$(grep -aE "^ +raise |^[A-Za-z_.]*(Error|Exception)" "$LOGD" 2>/dev/null | tail -n 1 | cut -c1-420)
-emit "init_err=${ERRMSG:-yok}"
-grep -a "Traceback" -A 200 "$LOGD" 2>/dev/null | tail -n 40 | head -n 7 \
-	| sed 's/^/ANKA_APKPROOF: init_tb /' > "$OUT" || true
-tail -n 4 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: init_log /' > "$OUT" || true
 if [ "$rc" -ne 0 ]; then
+	# gercek hata metni (ERROR: ... / istisna tipi) + traceback'in BASI.
+	# tools/__init__.py once "ERROR: <mesaj>" yazar, ardindan traceback gelir;
+	# bu yuzden kuyruk degil, mesaj ve ilk kareler onemli.
+	ERRMSG=$(grep -aE "ERROR: |Error: |Exception" "$LOGD" 2>/dev/null | tail -n 1 | cut -c1-420)
+	[ -n "$ERRMSG" ] || ERRMSG=$(grep -aE "^ +raise |^[A-Za-z_.]*(Error|Exception)" "$LOGD" 2>/dev/null | tail -n 1 | cut -c1-420)
+	emit "init_err=${ERRMSG:-yok}"
+	grep -a -A 12 "Traceback" "$LOGD" 2>/dev/null | head -n 6 \
+		| sed 's/^/ANKA_APKPROOF: init_tb /' > "$OUT" || true
+	tail -n 3 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: init_log /' > "$OUT" || true
 	emit "fail init rc=$rc"
 	exit 1
 fi
@@ -111,11 +136,15 @@ sleep 25
 emit "status=$(waydroid status 2>&1 | tr '\n' ';' | cut -c1-220)"
 
 # 4) APK'yi kur
-emit "install_start"
 timeout 600 waydroid app install "$APK" >>"$LOGD" 2>&1
 rc=$?
 emit "install_done rc=$rc"
-tail -n 12 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: inst_log /' > "$OUT" || true
+if [ "$rc" -ne 0 ]; then
+	tail -n 6 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-500 \
+		| sed 's/^/ANKA_APKPROOF: inst_err=/' > "$OUT" || true
+	emit "fail install rc=$rc"
+	exit 1
+fi
 
 # 5) kurulu listede mi
 LIST=$(timeout 120 waydroid app list 2>/dev/null | grep -i newpipe | head -n2 | tr '\n' ';')

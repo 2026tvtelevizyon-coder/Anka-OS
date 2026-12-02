@@ -56,9 +56,19 @@ jobs:
             cp /work/distro/live-build/config/includes.chroot/usr/local/bin/anka-apk-proof.sh \
                /tmp/rootfs/usr/local/bin/anka-apk-proof.sh
             chmod 0755 /tmp/rootfs/usr/local/bin/anka-apk-proof.sh
+            # Android veri diski birimini de enjekte et (tam ISO derlemesini
+            # beklemeden systemd mount yolu da denenmis olsun).
+            mkdir -p /tmp/rootfs/etc/systemd/system
+            cp /work/distro/live-build/config/includes.chroot/etc/systemd/system/var-lib-waydroid.mount \
+               /tmp/rootfs/etc/systemd/system/var-lib-waydroid.mount
+            chmod 0644 /tmp/rootfs/etc/systemd/system/var-lib-waydroid.mount
             mksquashfs /tmp/rootfs /tmp/fs.new -comp zstd -noappend -quiet
             xorriso -indev "$ISO" -outdev /work/distro/out/proof.iso \
               -update /tmp/fs.new /live/filesystem.squashfs -commit
+            rm -f /tmp/fs.squashfs /tmp/fs.new
+            # Orijinal ISOyu sil: hem /work diski rahatlasin (3.1 GB) hem de
+            # ui-test.sh globu yanlislikla onu secmesin.
+            rm -f "$ISO"
             ls -lh /work/distro/out/
           '
 
@@ -71,7 +81,7 @@ jobs:
           docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
             apt-get update -qq
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-              qemu-system-x86 xorriso netpbm python3 wget ca-certificates
+              qemu-system-x86 qemu-utils xorriso netpbm python3 wget ca-certificates
             APK_PROOF=1 PROOF_WAIT=7200 BOOT_TIMEOUT=900 \
               bash /work/distro/ui-test.sh /work/distro/out/proof.iso
           '

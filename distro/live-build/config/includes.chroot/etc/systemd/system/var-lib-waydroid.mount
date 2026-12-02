@@ -1,0 +1,25 @@
+# Anka OS - Android katmani veri diski
+#
+# Neden var: canli oturumda kok dosya sistemi overlay'dir ve ust katman RAM'e
+# (tmpfs) yaslanir. Waydroid'in VANILLA sistem imaji tek basina ~847 MB zip;
+# acilmis system.img + rootfs ile ~4-5 GB yer ister. tmpfs'te bu alan yok,
+# bu yuzden Android verisi gercek bir blok aygitina baglanir.
+#
+# Bilincli olarak [Install] bolumu YOK: normal acilista kendiliginden devreye
+# girmez (disk olmayan makinede acilisi bozmasin). Yalnizca kanit akisi ve
+# Ayarlar -> "Android katmanini hazirla" adimi
+# `systemctl start var-lib-waydroid.mount` ile etkinlestirir.
+#
+# What= yolu yer tutucudur: anka-apk-proof.sh ve hazirlik adimi, bulunan gercek
+# aygiti buraya yazip `systemctl daemon-reload` yapar.
+[Unit]
+Description=Anka OS Android katmani veri diski (/var/lib/waydroid)
+DefaultDependencies=no
+After=local-fs.target
+Before=waydroid-container.service
+
+[Mount]
+What=/dev/ANKA-WAYDROID-DATA
+Where=/var/lib/waydroid
+Type=ext4
+Options=defaults,nofail
