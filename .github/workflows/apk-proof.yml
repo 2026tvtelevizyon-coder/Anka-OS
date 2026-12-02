@@ -41,31 +41,29 @@ jobs:
           gh release download --pattern "$ISO_NAME" -D distro/out
           ls -lh distro/out/
 
-      - name: ISO'da kanıt betiği var mı? (eski release ise atla)
-        id: probe
+      - name: Güncel kanıt betiğini ISO'ya enjekte et (squashfs yaması)
         run: |
-          OK=0
-          if docker run --rm -v "$PWD":/work -w /work debian:trixie bash -c '
+          docker run --rm -v "$PWD":/work -w /work debian:trixie bash -c '
+            set -e
             apt-get update -qq >/dev/null 2>&1
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
               squashfs-tools xorriso >/dev/null 2>&1
             ISO=$(ls /work/distro/out/*.iso | head -1)
-            xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/fs.squashfs >/dev/null 2>&1
-            rm -rf /tmp/probe
-            unsquashfs -q -dest /tmp/probe /tmp/fs.squashfs \
-              usr/local/bin/anka-apk-proof.sh >/dev/null 2>&1
-            test -f /tmp/probe/usr/local/bin/anka-apk-proof.sh
-          '; then
-            OK=1
-            echo "KANIT BETIGI ISO'DA VAR"
-          else
-            echo "KANIT BETIGI ISO'DA YOK - kanit adimi atlanacak (yeni release bekleniyor)"
-          fi
-          echo "ok=$OK" >> "$GITHUB_OUTPUT"
+            echo "ISO: $ISO"
+            xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/fs.squashfs
+            rm -rf /tmp/rootfs
+            unsquashfs -q -d /tmp/rootfs /tmp/fs.squashfs
+            cp /work/distro/live-build/config/includes.chroot/usr/local/bin/anka-apk-proof.sh \
+               /tmp/rootfs/usr/local/bin/anka-apk-proof.sh
+            chmod 0755 /tmp/rootfs/usr/local/bin/anka-apk-proof.sh
+            mksquashfs /tmp/rootfs /tmp/fs.new -comp zstd -noappend -quiet
+            xorriso -indev "$ISO" -outdev /work/distro/out/proof.iso \
+              -update /tmp/fs.new /live/filesystem.squashfs -commit
+            ls -lh /work/distro/out/
+          '
 
       - name: APK kanıt koşusu (QEMU + waydroid)
         id: kanit
-        if: steps.probe.outputs.ok == '1'
         continue-on-error: true
         timeout-minutes: 170
         run: |
@@ -74,7 +72,8 @@ jobs:
             apt-get update -qq
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
               qemu-system-x86 xorriso netpbm python3 wget ca-certificates
-            APK_PROOF=1 PROOF_WAIT=7200 BOOT_TIMEOUT=900 bash /work/distro/ui-test.sh
+            APK_PROOF=1 PROOF_WAIT=7200 BOOT_TIMEOUT=900 \
+              bash /work/distro/ui-test.sh /work/distro/out/proof.iso
           '
 
       - name: Kanıt satırlarını incelemeye aç (annotation)

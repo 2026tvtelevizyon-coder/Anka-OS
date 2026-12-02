@@ -8,6 +8,19 @@ OUT=/dev/console
 emit() { echo "ANKA_APKPROOF: $*" > "$OUT" 2>/dev/null || true; }
 
 grep -q anka.apkproof=1 /proc/cmdline 2>/dev/null || exit 0
+
+# Kendini guncelle: ISO'daki kopya eski olsa bile daldaki guncel betigi
+# konukta indirip onunla devam et (ISO yeniden derlemeyi beklemeyiz).
+if [ "${PROOF_LIVE:-0}" != "1" ]; then
+	SELF="https://raw.githubusercontent.com/2026tvtelevizyon-coder/Anka-OS/arena/e12108ea-anka-os/distro/live-build/config/includes.chroot/usr/local/bin/anka-apk-proof.sh"
+	if wget -q -T 20 -O /tmp/anka-apk-proof-live.sh "$SELF" 2>/dev/null && [ -s /tmp/anka-apk-proof-live.sh ]; then
+		chmod +x /tmp/anka-apk-proof-live.sh
+		echo "ANKA_APKPROOF: live_betik=indirildi" > "$OUT" 2>/dev/null || true
+		PROOF_LIVE=1 exec /tmp/anka-apk-proof-live.sh
+	fi
+	echo "ANKA_APKPROOF: live_betik=yok ISO kopyasiyla devam" > "$OUT" 2>/dev/null || true
+fi
+
 emit "start uid=$(id -u) wayland=${WAYLAND_DISPLAY:-yok}"
 
 APK_URL="https://github.com/TeamNewPipe/NewPipe/releases/download/v0.27.2/NewPipe_v0.27.2.apk"
@@ -34,11 +47,12 @@ fi
 emit "apk_indi boyut=$(du -h "$APK" 2>/dev/null | cut -f1)"
 
 # 2) waydroid init: Android sistem imajlarini indirir (~1 GB, en uzun adim)
+#    --details-to-stdout: hata ayrintilari seri konsola dussun (waydroid uyarisi)
 emit "init_start"
-timeout 2700 waydroid init >>"$LOGD" 2>&1
+timeout 2700 waydroid --details-to-stdout init >>"$LOGD" 2>&1
 rc=$?
 emit "init_done rc=$rc"
-tail -n 3 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: init_log /' > "$OUT" || true
+tail -n 12 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: init_log /' > "$OUT" || true
 if [ "$rc" -ne 0 ]; then emit "fail init rc=$rc"; exit 1; fi
 
 # 3) konteyner servisi + wayland oturumu icinde session
@@ -53,7 +67,7 @@ emit "install_start"
 timeout 600 waydroid app install "$APK" >>"$LOGD" 2>&1
 rc=$?
 emit "install_done rc=$rc"
-tail -n 3 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: inst_log /' > "$OUT" || true
+tail -n 12 "$LOGD" 2>/dev/null | sed 's/^/ANKA_APKPROOF: inst_log /' > "$OUT" || true
 
 # 5) kurulu listede mi
 LIST=$(timeout 120 waydroid app list 2>/dev/null | grep -i newpipe | head -n2 | tr '\n' ';')
