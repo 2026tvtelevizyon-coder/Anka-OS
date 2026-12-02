@@ -138,14 +138,54 @@ fi
 # 3) konteyner servisi + wayland oturumu icinde session
 systemctl restart waydroid-container >>"$LOGD" 2>&1 || true
 sleep 5
-( timeout 900 waydroid session start >>"$LOGD" 2>&1 & ) 
-sleep 25
+( timeout 7200 waydroid session start >>"$LOGD" 2>&1 & )
+sleep 30
 emit "status=$(waydroid status 2>&1 | tr '\n' ';' | cut -c1-220)"
 
-# 4) APK'yi kur
-timeout 600 waydroid app install "$APK" >>"$LOGD" 2>&1
-rc=$?
-emit "install_done rc=$rc"
+# 3b) Android'in GERCEKTEN acilmasini bekle.
+#     `status=Session:RUNNING Container:RUNNING` tek basina yetmez: Android
+#     servisleri ayaga kalkmadan `waydroidplatform` DBus servisi kayitli
+#     olmuyor ve `app install` "Failed to get service waydroidplatform" ile
+#     zaman asimina (rc=124) dusuyor. TCG oykunmesinde Android acilisi
+#     dakikalar surer; bu yuzden sabit uyku yerine yokluyoruz.
+# Yoklama: Android'in kendi "onyukleme bitti" bayragi. `waydroid prop get`
+# HOST ozelliklerini okur; konteyner ICINDEKI Android ozellikleri icin
+# `waydroid shell -- getprop` gerekir.
+PLAT=hayir
+BOOT=""
+for i in $(seq 1 60); do
+	BOOT=$(timeout 40 waydroid shell -- getprop sys.boot_completed 2>/dev/null | tr -d '\r' | tail -n1)
+	if [ "$BOOT" = "1" ]; then
+		PLAT="evet(${i}x10sn)"
+		break
+	fi
+	sleep 10
+done
+SDK=$(timeout 60 waydroid shell -- getprop ro.build.version.sdk 2>/dev/null | tr -d '\r' | tail -n1)
+[ -n "$SDK" ] || SDK=$(timeout 60 waydroid prop get ro.build.version.sdk 2>/dev/null | tr -d '\r' | tail -n1)
+emit "android_acildi=$PLAT boot=${BOOT:-0} sdk=${SDK:-yok} ip=$(timeout 60 waydroid status 2>/dev/null | awk -F'\t' '/IP address/{print $2}')"
+if [ "$PLAT" = "hayir" ]; then
+	tail -n 8 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-500 \
+		| sed 's/^/ANKA_APKPROOF: boot_log=/' > "$OUT" || true
+	timeout 180 waydroid logcat -d >>"$LOGD" 2>&1 || true
+	grep -aE "^(E|F) " "$LOGD" 2>/dev/null | tail -n 3 | tr '\n' '~' | cut -c1-400 \
+		| sed 's/^/ANKA_APKPROOF: logcat_err=/' > "$OUT" || true
+	emit "fail android_acilmadi waydroidplatform servisi 10 dk icinde gelmedi"
+	exit 1
+fi
+
+# 4) APK'yi kur (Android acildiktan sonra da ilk deneme isinmayabilir; 2 deneme)
+rc=1
+for deneme in 1 2; do
+	timeout 900 waydroid app install "$APK" >>"$LOGD" 2>&1
+	rc=$?
+	# marker butcesi (~10 annotation): yalnizca basarida veya son denemede bas
+	if [ "$rc" -eq 0 ] || [ "$deneme" -eq 2 ]; then
+		emit "install_done rc=$rc deneme=$deneme"
+	fi
+	[ "$rc" -eq 0 ] && break
+	sleep 45
+done
 if [ "$rc" -ne 0 ]; then
 	tail -n 6 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-500 \
 		| sed 's/^/ANKA_APKPROOF: inst_err=/' > "$OUT" || true
