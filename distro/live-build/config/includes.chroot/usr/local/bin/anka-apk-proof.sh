@@ -153,11 +153,33 @@ if [ "$rc" -ne 0 ]; then
 	exit 1
 fi
 
-# 5) kurulu listede mi
-LIST=$(timeout 120 waydroid app list 2>/dev/null | grep -i newpipe | head -n2 | tr '\n' ';')
-emit "list=${LIST:-BOS}"
+# 5) Kurulumu IKI bagimsiz kaynakla dogrula.
+#    install rc=0 tek basina yetmez: onceki kosuda (apk-proof-7) rc=0 geldi ama
+#    `waydroid app list` bos dondu. Bu yuzden hem app list hem de konteyner
+#    icindeki Android paket yoneticisi (pm) sorgulanir.
+PKG=org.schabi.newpipe
+LIST=""
+PM=""
+for _ in $(seq 1 8); do
+	[ -n "$LIST" ] || LIST=$(timeout 120 waydroid app list 2>/dev/null | grep -iE "newpipe|schabi" | head -n2 | tr '\n' ';')
+	[ -n "$PM" ] || PM=$(timeout 120 waydroid shell -- pm list packages 2>/dev/null | tr -d '\r' | grep -iE "newpipe|schabi" | head -n2 | tr '\n' ';')
+	[ -n "$LIST" ] && [ -n "$PM" ] && break
+	sleep 10
+done
+emit "list=${LIST:-BOS} pm=${PM:-BOS} appsayi=$(timeout 120 waydroid app list 2>/dev/null | wc -l)"
+if [ -z "$LIST" ] && [ -z "$PM" ]; then
+	# ne app list ne pm paketi gormuyor: kurulum kanitlanmadi
+	tail -n 8 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-500 \
+		| sed 's/^/ANKA_APKPROOF: list_log=/' > "$OUT" || true
+	emit "fail paket_listelenemedi install_rc=0 ama newpipe gorunmuyor"
+	exit 1
+fi
 
-# 6) uygulamayi baslat (pencere kaniti ekran goruntusunde)
-timeout 90 waydroid app action android.intent.action.MAIN org.schabi.newpipe/.MainActivity >>"$LOGD" 2>&1 || true
-sleep 20
-emit "done rc=0"
+# 6) uygulamayi baslat (pencere kaniti 03-apk-kanit ekran goruntusunde)
+timeout 120 waydroid app launch "$PKG" >>"$LOGD" 2>&1 \
+	|| timeout 90 waydroid app action android.intent.action.MAIN "$PKG/.MainActivity" >>"$LOGD" 2>&1 \
+	|| true
+sleep 30
+# uygulamanin sureci gercekten ayaga kalkti mi
+PROC=$(timeout 90 waydroid shell -- pidof "$PKG" 2>/dev/null | tr -d '\r' | tr '\n' ' ')
+emit "done rc=0 uygulama_pid=${PROC:-yok}"
