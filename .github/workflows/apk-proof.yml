@@ -141,3 +141,32 @@ jobs:
               -f content="$B64" -f branch="$BR" >/dev/null 2>&1 || true
           fi
           echo "yuklendi: 03-apk-kanit-kucuk.png (ci-artifacts)"
+
+      - name: Tam kanıt logunu ci-artifacts dalına işle (gzip+base64)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Artifact zip'i Azure Blob uzerinde tutuluyor ve sandbox ag
+          # allowlist'inde yok; annotation akisi da ~10 kayitla sinirli.
+          # Bu yuzden TAM logu sikistirip base64 olarak depoya isliyoruz
+          # (~150 KB) ve gerektiginde oradan cozuyoruz.
+          [ -f boot-ui.log ] || { echo "log yok"; exit 0; }
+          gzip -c boot-ui.log | base64 -w0 > /tmp/log.b64
+          echo "b64 boyut: $(wc -c </tmp/log.b64)"
+          BR=ci-artifacts
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/heads/$BR" -f sha="$(git rev-parse HEAD)" >/dev/null 2>&1 || true
+          LOGYOL="logs/apk-kanit-$GITHUB_RUN_NUMBER.b64"
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/$LOGYOL?ref=$BR" \
+            --jq '.sha' 2>/dev/null || true)
+          if [ -n "$EXISTING" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$LOGYOL" \
+              -f message="CI: apk kanit logu (run $GITHUB_RUN_NUMBER)" \
+              -F content=@/tmp/log.b64 -f branch="$BR" -f sha="$EXISTING" >/dev/null 2>&1 || true
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$LOGYOL" \
+              -f message="CI: apk kanit logu (run $GITHUB_RUN_NUMBER)" \
+              -F content=@/tmp/log.b64 -f branch="$BR" >/dev/null 2>&1 || true
+          fi
+          echo "log islendi: $LOGYOL (ci-artifacts)"

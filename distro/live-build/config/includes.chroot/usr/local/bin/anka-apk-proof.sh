@@ -261,6 +261,18 @@ fi
 #    `waydroid app list` bos dondu. Bu yuzden hem app list hem de konteyner
 #    icindeki Android paket yoneticisi (pm) sorgulanir.
 PKG=org.schabi.newpipe
+# Once konteynerin GERCEKTEN ayakta oldugundan emin ol. Kosu 18'de kurulum
+# rc=0 dondu ama hemen ardindan `app list`/`pm list packages` BOS dondu ve
+# $LOGD kuyrugunda LXC config yenileme satirlari vardi: konteyner o anda
+# olu/yeniden kuruluyor olmali. Android acildi diye konteyner sonsuza dek
+# ayakta kalmaz; cokme/yonetici yeniden baslatmasi olabilir.
+CST=""
+CSTART=$SECONDS
+while [ $((SECONDS - CSTART)) -lt 600 ]; do
+	CST=$(waydroid status 2>/dev/null | tr -d ' \t' | grep -ao "Container:[A-Z]*" | head -n1)
+	[ "$CST" = "Container:RUNNING" ] && break
+	sleep 15
+done
 LIST=""
 PM=""
 for _ in $(seq 1 8); do
@@ -269,7 +281,7 @@ for _ in $(seq 1 8); do
 	[ -n "$LIST" ] && [ -n "$PM" ] && break
 	sleep 10
 done
-emit "list=${LIST:-BOS} pm=${PM:-BOS} appsayi=$(timeout 120 waydroid app list 2>/dev/null | wc -l)"
+emit "list=${LIST:-BOS} pm=${PM:-BOS} appsayi=$(timeout 120 waydroid app list 2>/dev/null | wc -l) konteyner=${CST:-bilinmiyor}"
 if [ -z "$LIST" ] && [ -z "$PM" ]; then
 	# ne app list ne pm paketi gormuyor: kurulum kanitlanmadi
 	tail -n 8 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-500 \
