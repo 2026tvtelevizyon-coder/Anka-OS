@@ -1,2 +1,2 @@
-Calisma: https://github.com/2026tvtelevizyon-coder/Anka-OS/actions/runs/46977556906
-ISO kaynak ozeti: 72715b75204178fcadd1a95cf7388aa3c7fef26cbe1f7b2ddbcb95343be25b37
+Calisma: https://github.com/2026tvtelevizyon-coder/Anka-OS/actions/runs/46983893913
+ISO kaynak ozeti: acc16748f7822226960e2a6e74aa9b387e58864f95f06fcaf9987577de55b40b
