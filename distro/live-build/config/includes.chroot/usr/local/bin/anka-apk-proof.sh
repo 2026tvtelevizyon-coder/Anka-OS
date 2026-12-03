@@ -183,7 +183,7 @@ BOOT=""
 # zaman asimina kadar surer ve tur x uyku hesabi gercek sureyi tutmaz.
 # SECONDS betigin BASINDAN beri isliyor (init ~15 dk suruyor); bu yuzden
 # bekleme suresi GORELI olculur, yoksa pencere yanlislikla kisalir.
-BOOT_DEADLINE="${BOOT_DEADLINE:-1500}"
+BOOT_DEADLINE="${BOOT_DEADLINE:-2400}"
 WAIT_START=$SECONDS
 i=0
 WAITED=0
@@ -207,7 +207,7 @@ while :; do
 			| grep -aE "^\[init\.svc\.(surfaceflinger|zygote|zygote_secondary|bootanim|servicemanager|vold|hwservicemanager)\]" \
 			| tr -d '[]' | tr '\n' ' ' | cut -c1-260)
 		PKG=$(timeout 45 waydroid shell -- pm path com.android.shell 2>/dev/null | tr -d '\r' | wc -l)
-		CRASH=$(timeout 60 waydroid logcat -b crash -d 2>/dev/null | tail -n 60 | grep -aiE "Abort message|F DEBUG|FATAL|surfaceflinger" | tail -n 1 | cut -c1-150)
+		CRASH=$(timeout 60 waydroid shell -- logcat -b crash -d 2>/dev/null | tr -d '\r' | tail -n 60 | grep -aiE "Abort message|F DEBUG|FATAL|surfaceflinger" | tail -n 1 | cut -c1-150)
 		emit "bekle_${WAITED}sn boot=${BOOT:-0} pm=${PKG} svc=${SVCS:-bos} crash=${CRASH:-yok}"
 	fi
 	sleep 20
@@ -222,18 +222,18 @@ if [ "$PLAT" = "hayir" ]; then
 		| sed 's/^/ANKA_APKPROOF: boot_log=/' > "$OUT" || true
 	# Android tarafi logu AYRI dosyaya al: $LOGD waydroid istemci loguyla
 	# karistik ve grep desenleri logcat'in 'E tag( pid):' bicimini kaciriyordu.
-	timeout 180 waydroid logcat -d >/tmp/anka-logcat.txt 2>&1 || true
+	timeout 180 waydroid shell -- logcat -d 2>/dev/null | tr -d '\r' >/tmp/anka-logcat.txt 2>&1 || true
 	emit "logcat_satir=$(wc -l </tmp/anka-logcat.txt 2>/dev/null) bayt=$(wc -c </tmp/anka-logcat.txt 2>/dev/null)"
 	grep -aiE "FATAL|ANR in|Watchdog|boot_completed|Boot is finished|BootAnimation|E SurfaceFlinger|E gralloc|E hwcomposer|E libEGL|E OpenGLRenderer" \
 		/tmp/anka-logcat.txt 2>/dev/null | tail -n 3 | tr '\n' '~' | cut -c1-420 \
 		| sed 's/^/ANKA_APKPROOF: logcat_kritik=/' > "$OUT" || true
 	tail -n 2 /tmp/anka-logcat.txt 2>/dev/null | tr '\n' '~' | cut -c1-300 \
 		| sed 's/^/ANKA_APKPROOF: logcat_son=/' > "$OUT" || true
-	timeout 120 waydroid logcat -b crash -d >/tmp/anka-crash.txt 2>&1 || true
+	timeout 120 waydroid shell -- logcat -b crash -d 2>/dev/null | tr -d '\r' >/tmp/anka-crash.txt 2>&1 || true
 	grep -aiE "Abort message|F DEBUG|FATAL" /tmp/anka-crash.txt 2>/dev/null | tail -n 2 | tr '\n' '~' | cut -c1-400 \
 		| sed 's/^/ANKA_APKPROOF: crash=/' > "$OUT" || true
 	emit "ic_dri=$(timeout 45 waydroid shell -- ls /dev/dri 2>/dev/null | tr -d '\r' | tr '\n' ',' | cut -c1-100)"
-	emit "fail android_acilmadi boot_completed ${WAITED}sn icinde 1 olmadi"
+	emit "fail android_acilmadi boot_completed ${WAITED}sn (40 dk) icinde 1 olmadi"
 	exit 1
 fi
 

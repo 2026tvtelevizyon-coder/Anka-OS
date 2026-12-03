@@ -12,12 +12,20 @@ from typing import Iterable, List, Optional, Sequence
 from anka_shell import apps
 
 # Masaustunde her zaman duran kisayollar (Windows'taki "Bu Bilgisayar" gibi)
+# svg alanlari /usr/share/anka/icons altindaki Anka paketinden gelir
+# (design/icons/paket -> Drive: ANKA-OS-Tum-Ikonlar-SVG.zip). Masaustu
+# "Neon Cam", gorev cubugu "Duz" stilini kullanir.
 PINNED: List[dict] = [
-    {"name": "Uygulamalar", "icon": "view-app-grid-symbolic", "action": "launcher"},
-    {"name": "APK Kur", "icon": "package-x-generic", "command": ["anka-shell"]},
-    {"name": "Dosyalar", "icon": "system-file-manager", "command": ["anka-files"]},
-    {"name": "Ayarlar", "icon": "preferences-system", "command": ["anka-settings"]},
-    {"name": "Terminal", "icon": "utilities-terminal", "command": ["foot"]},
+    {"name": "Uygulamalar", "icon": "view-app-grid-symbolic", "action": "launcher",
+     "svg": "desktop-uygulamalar.svg"},
+    {"name": "APK Kur", "icon": "package-x-generic", "command": ["anka-shell"],
+     "svg": "desktop-apk.svg"},
+    {"name": "Dosyalar", "icon": "system-file-manager", "command": ["anka-files"],
+     "svg": "desktop-dosyalar.svg"},
+    {"name": "Ayarlar", "icon": "preferences-system", "command": ["anka-settings"],
+     "svg": "desktop-ayarlar.svg"},
+    {"name": "Terminal", "icon": "utilities-terminal", "command": ["foot"],
+     "svg": "desktop-terminal.svg"},
 ]
 
 # Gorev cubuguna sabitlenen uygulamalar
@@ -57,6 +65,7 @@ class DesktopItem:
     action: str = ""          # launcher | settings | wallpaper ...
     path: Optional[Path] = None
     is_app: bool = False
+    svg: str = ""             # /usr/share/anka/icons altindaki Anka simgesi
 
     def launchable(self) -> bool:
         return bool(self.command) or bool(self.action)
@@ -106,6 +115,7 @@ def build_items(directory: Optional[Path] = None,
                 icon=pinned["icon"],
                 command=list(pinned.get("command", [])),
                 action=pinned.get("action", ""),
+                svg=pinned.get("svg", ""),
             ))
     items.extend(scan_desktop_folder(directory))
     return items

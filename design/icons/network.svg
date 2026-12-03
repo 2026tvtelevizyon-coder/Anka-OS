@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <circle cx="12" cy="17.6" r="1.9" fill="#e3e7ee"/>
-  <path d="M8.6 13.9a5.4 5.4 0 0 1 6.8 0M5.6 10.8a9.6 9.6 0 0 1 12.8 0M2.8 7.7a13.6 13.6 0 0 1 18.4 0" fill="none" stroke="#e3e7ee" stroke-width="1.8" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><title>Wi-Fi Bağlantısı - Ağ ve Güvenlik (Görev Çubuğu)</title><path d="M2 8.82a15 15 0 0 1 20 0" stroke="currentColor" fill="none"/><path d="M5.5 12.6a10 10 0 0 1 13 0" stroke="currentColor" fill="none"/><path d="M8.8 16.2a5 5 0 0 1 6.4 0" stroke="currentColor" fill="none"/><circle cx="12" cy="19.5" r="1.2" stroke="none" fill="currentColor"/></svg>

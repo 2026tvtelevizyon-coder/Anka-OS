@@ -1,0 +1,1346 @@
+[
+  {
+    "isim": "Klasör",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FolderIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Klasör.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Klasör.svg"
+  },
+  {
+    "isim": "Açık Klasör",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FolderOpenIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Açık Klasör.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Açık Klasör.svg"
+  },
+  {
+    "isim": "Yeni Klasör",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FolderPlusIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Yeni Klasör.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Yeni Klasör.svg"
+  },
+  {
+    "isim": "Şifreli Klasör",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FolderLockIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Şifreli Klasör.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Şifreli Klasör.svg"
+  },
+  {
+    "isim": "Eşitlenen Klasör",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FolderSyncIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Eşitlenen Klasör.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Eşitlenen Klasör.svg"
+  },
+  {
+    "isim": "Paylaşılan Klasör",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FolderSharedIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Paylaşılan Klasör.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Paylaşılan Klasör.svg"
+  },
+  {
+    "isim": "Genel Dosya",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Genel Dosya.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Genel Dosya.svg"
+  },
+  {
+    "isim": "Android Uygulama (.apk)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "ApkFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Android Uygulama (.apk).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Android Uygulama (.apk).svg"
+  },
+  {
+    "isim": "Uygulama (.exe)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "ExeFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Uygulama (.exe).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Uygulama (.exe).svg"
+  },
+  {
+    "isim": "Disk İmajı (.iso / .dmg)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "DmgFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Disk İmajı (.iso - .dmg).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Disk İmajı (.iso - .dmg).svg"
+  },
+  {
+    "isim": "Paket (.deb / .pkg)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "DebFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Paket (.deb - .pkg).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Paket (.deb - .pkg).svg"
+  },
+  {
+    "isim": "PDF Belgesi (.pdf)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "PdfFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/PDF Belgesi (.pdf).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/PDF Belgesi (.pdf).svg"
+  },
+  {
+    "isim": "Metin Belgesi (.txt)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "TxtFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Metin Belgesi (.txt).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Metin Belgesi (.txt).svg"
+  },
+  {
+    "isim": "Markdown (.md)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "MarkdownFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Markdown (.md).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Markdown (.md).svg"
+  },
+  {
+    "isim": "Belge (.docx)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "DocumentFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Belge (.docx).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Belge (.docx).svg"
+  },
+  {
+    "isim": "Tablo (.xlsx / .csv)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "SpreadsheetFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Tablo (.xlsx - .csv).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Tablo (.xlsx - .csv).svg"
+  },
+  {
+    "isim": "Sunum (.pptx)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "PresentationFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Sunum (.pptx).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Sunum (.pptx).svg"
+  },
+  {
+    "isim": "Resim (.png / .jpg)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "ImageFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Resim (.png - .jpg).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Resim (.png - .jpg).svg"
+  },
+  {
+    "isim": "Vektör (.svg / .ai)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "VectorFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Vektör (.svg - .ai).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Vektör (.svg - .ai).svg"
+  },
+  {
+    "isim": "Video (.mp4 / .mkv)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "VideoFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Video (.mp4 - .mkv).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Video (.mp4 - .mkv).svg"
+  },
+  {
+    "isim": "Müzik (.mp3 / .flac)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "MusicFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Müzik (.mp3 - .flac).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Müzik (.mp3 - .flac).svg"
+  },
+  {
+    "isim": "Arşiv (.zip / .rar)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "ArchiveFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Arşiv (.zip - .rar).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Arşiv (.zip - .rar).svg"
+  },
+  {
+    "isim": "Kaynak Kod (.ts / .py)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "CodeFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Kaynak Kod (.ts - .py).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Kaynak Kod (.ts - .py).svg"
+  },
+  {
+    "isim": "Yapılandırma (.json)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "JsonFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Yapılandırma (.json).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Yapılandırma (.json).svg"
+  },
+  {
+    "isim": "Betik (.sh / .bat)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "ScriptFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Betik (.sh - .bat).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Betik (.sh - .bat).svg"
+  },
+  {
+    "isim": "Sistem Dosyası (.sys)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "SysFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Sistem Dosyası (.sys).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Sistem Dosyası (.sys).svg"
+  },
+  {
+    "isim": "Günlük Dosyası (.log)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "LogFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Günlük Dosyası (.log).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Günlük Dosyası (.log).svg"
+  },
+  {
+    "isim": "Yazı Tipi (.ttf / .otf)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "FontFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Yazı Tipi (.ttf - .otf).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Yazı Tipi (.ttf - .otf).svg"
+  },
+  {
+    "isim": "Veritabanı (.db / .sql)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "DatabaseFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Veritabanı (.db - .sql).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Veritabanı (.db - .sql).svg"
+  },
+  {
+    "isim": "Sertifika (.crt / .pem)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "CertificateFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Sertifika (.crt - .pem).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Sertifika (.crt - .pem).svg"
+  },
+  {
+    "isim": "Anahtar (.key / .pub)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "KeyFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Anahtar (.key - .pub).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Anahtar (.key - .pub).svg"
+  },
+  {
+    "isim": "3D Model (.glb / .obj)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "Model3DFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/3D Model (.glb - .obj).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/3D Model (.glb - .obj).svg"
+  },
+  {
+    "isim": "Kısayol (.lnk / Symlink)",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "ShortcutFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Kısayol (.lnk - Symlink).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Kısayol (.lnk - Symlink).svg"
+  },
+  {
+    "isim": "Bozuk / Bilinmeyen Dosya",
+    "kullanimYeri": "Dosyalar (Dosya Yöneticisi)",
+    "bilesenAdi": "BrokenFileIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Bozuk - Bilinmeyen Dosya.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Bozuk - Bilinmeyen Dosya.svg"
+  },
+  {
+    "isim": "ANKA OS Başlat",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "AnkaLogoIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/ANKA OS Başlat.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/ANKA OS Başlat.svg"
+  },
+  {
+    "isim": "Ana Sayfa / Ev",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "HomeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Ana Sayfa - Ev.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Ana Sayfa - Ev.svg"
+  },
+  {
+    "isim": "Ayarlar",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "SettingsIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Ayarlar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Ayarlar.svg"
+  },
+  {
+    "isim": "Denetim Masası",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "SlidersIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Denetim Masası.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Denetim Masası.svg"
+  },
+  {
+    "isim": "Çöp Kutusu",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "TrashIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Çöp Kutusu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Çöp Kutusu.svg"
+  },
+  {
+    "isim": "Dolu Çöp Kutusu",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "TrashFullIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Dolu Çöp Kutusu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Dolu Çöp Kutusu.svg"
+  },
+  {
+    "isim": "Sistem Araması",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "SearchIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Sistem Araması.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Sistem Araması.svg"
+  },
+  {
+    "isim": "Monitör / Ekran",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "MonitorIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Monitör - Ekran.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Monitör - Ekran.svg"
+  },
+  {
+    "isim": "Çoklu Ekran",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "DualDisplayIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Çoklu Ekran.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Çoklu Ekran.svg"
+  },
+  {
+    "isim": "Dizüstü Bilgisayar",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "LaptopIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Dizüstü Bilgisayar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Dizüstü Bilgisayar.svg"
+  },
+  {
+    "isim": "Telefon Bağlantısı",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "SmartphoneIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Telefon Bağlantısı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Telefon Bağlantısı.svg"
+  },
+  {
+    "isim": "Tablet Cihaz",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "TabletIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Tablet Cihaz.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Tablet Cihaz.svg"
+  },
+  {
+    "isim": "İşlemci (CPU)",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "CpuIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/İşlemci (CPU).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/İşlemci (CPU).svg"
+  },
+  {
+    "isim": "Ekran Kartı (GPU)",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "GpuIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Ekran Kartı (GPU).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Ekran Kartı (GPU).svg"
+  },
+  {
+    "isim": "Bellek (RAM)",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "RamIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Bellek (RAM).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Bellek (RAM).svg"
+  },
+  {
+    "isim": "Sabit Disk (HDD / SSD)",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "HardDriveIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Sabit Disk (HDD - SSD).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Sabit Disk (HDD - SSD).svg"
+  },
+  {
+    "isim": "NVMe / M.2 Disk",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "NvmeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/NVMe - M.2 Disk.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/NVMe - M.2 Disk.svg"
+  },
+  {
+    "isim": "USB Bellek",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "UsbDriveIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/USB Bellek.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/USB Bellek.svg"
+  },
+  {
+    "isim": "USB Bağlantısı",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "UsbPortIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/USB Bağlantısı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/USB Bağlantısı.svg"
+  },
+  {
+    "isim": "SD Kart",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "SdCardIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/SD Kart.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/SD Kart.svg"
+  },
+  {
+    "isim": "Optik Disk (CD / DVD)",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "DiscIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Optik Disk (CD - DVD).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Optik Disk (CD - DVD).svg"
+  },
+  {
+    "isim": "Disk Bölümleme",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "PartitionIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Disk Bölümleme.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Disk Bölümleme.svg"
+  },
+  {
+    "isim": "Klavye",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "KeyboardIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Klavye.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Klavye.svg"
+  },
+  {
+    "isim": "Fare",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "MouseIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Fare.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Fare.svg"
+  },
+  {
+    "isim": "Oyun Kumandası",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "GamepadIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Oyun Kumandası.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Oyun Kumandası.svg"
+  },
+  {
+    "isim": "Yazıcı",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "PrinterIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Yazıcı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Yazıcı.svg"
+  },
+  {
+    "isim": "Tarayıcı (Scanner)",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "ScannerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Tarayıcı (Scanner).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Tarayıcı (Scanner).svg"
+  },
+  {
+    "isim": "Web Kamerası",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "WebcamIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Web Kamerası.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Web Kamerası.svg"
+  },
+  {
+    "isim": "Kulaklık",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "HeadphonesIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Kulaklık.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Kulaklık.svg"
+  },
+  {
+    "isim": "Mikrofon",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "MicrophoneIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Mikrofon.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Mikrofon.svg"
+  },
+  {
+    "isim": "Batarya",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "BatteryIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Batarya.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Batarya.svg"
+  },
+  {
+    "isim": "Şarj Oluyor",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "BatteryChargingIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Şarj Oluyor.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Şarj Oluyor.svg"
+  },
+  {
+    "isim": "Düşük Batarya",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "BatteryLowIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Düşük Batarya.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Düşük Batarya.svg"
+  },
+  {
+    "isim": "Güç / Kapat",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "PowerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Güç - Kapat.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Güç - Kapat.svg"
+  },
+  {
+    "isim": "Yeniden Başlat",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "RestartIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Yeniden Başlat.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Yeniden Başlat.svg"
+  },
+  {
+    "isim": "Uyku Modu",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "SleepIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Uyku Modu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Uyku Modu.svg"
+  },
+  {
+    "isim": "Soğutma Fanı",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "FanIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Soğutma Fanı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Soğutma Fanı.svg"
+  },
+  {
+    "isim": "Sıcaklık Sensörü",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "ThermometerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Sıcaklık Sensörü.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Sıcaklık Sensörü.svg"
+  },
+  {
+    "isim": "Saat",
+    "kullanimYeri": "Sistem ve Donanım",
+    "bilesenAdi": "ClockIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Sistem ve Donanım/Saat.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Sistem ve Donanım/Saat.svg"
+  },
+  {
+    "isim": "Wi-Fi Bağlantısı",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "WifiIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Wi-Fi Bağlantısı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Wi-Fi Bağlantısı.svg"
+  },
+  {
+    "isim": "Wi-Fi Kapalı",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "WifiOffIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Wi-Fi Kapalı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Wi-Fi Kapalı.svg"
+  },
+  {
+    "isim": "Kablolu Ağ (Ethernet)",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "EthernetIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kablolu Ağ (Ethernet).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kablolu Ağ (Ethernet).svg"
+  },
+  {
+    "isim": "Bluetooth",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "BluetoothIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Bluetooth.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Bluetooth.svg"
+  },
+  {
+    "isim": "Uçak Modu",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "AirplaneModeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Uçak Modu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Uçak Modu.svg"
+  },
+  {
+    "isim": "Erişim Noktası (Hotspot)",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "HotspotIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Erişim Noktası (Hotspot).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Erişim Noktası (Hotspot).svg"
+  },
+  {
+    "isim": "VPN Tüneli",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "VpnIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/VPN Tüneli.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/VPN Tüneli.svg"
+  },
+  {
+    "isim": "Ağ Cihazları",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "NetworkIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Ağ Cihazları.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Ağ Cihazları.svg"
+  },
+  {
+    "isim": "Modem / Yönlendirici",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "RouterIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Modem - Yönlendirici.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Modem - Yönlendirici.svg"
+  },
+  {
+    "isim": "Sunucu",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "ServerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Sunucu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Sunucu.svg"
+  },
+  {
+    "isim": "Bulut Depolama",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "CloudIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Bulut Depolama.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Bulut Depolama.svg"
+  },
+  {
+    "isim": "Bulut Eşitleme",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "CloudSyncIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Bulut Eşitleme.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Bulut Eşitleme.svg"
+  },
+  {
+    "isim": "Çevrimdışı Bulut",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "CloudOffIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Çevrimdışı Bulut.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Çevrimdışı Bulut.svg"
+  },
+  {
+    "isim": "Sistem Güvenliği",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "ShieldIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Sistem Güvenliği.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Sistem Güvenliği.svg"
+  },
+  {
+    "isim": "Güvenlik Duvarı",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "FirewallIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Güvenlik Duvarı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Güvenlik Duvarı.svg"
+  },
+  {
+    "isim": "Kilitli",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "LockIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kilitli.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kilitli.svg"
+  },
+  {
+    "isim": "Kilit Açık",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "UnlockIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kilit Açık.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kilit Açık.svg"
+  },
+  {
+    "isim": "Parola / Anahtar",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "KeyIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Parola - Anahtar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Parola - Anahtar.svg"
+  },
+  {
+    "isim": "Parmak İzi",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "FingerprintIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Parmak İzi.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Parmak İzi.svg"
+  },
+  {
+    "isim": "Yüz Tanıma",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "FaceIdIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Yüz Tanıma.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Yüz Tanıma.svg"
+  },
+  {
+    "isim": "Gizli Mod",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "IncognitoIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Gizli Mod.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Gizli Mod.svg"
+  },
+  {
+    "isim": "Kullanıcı",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "UserIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kullanıcı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kullanıcı.svg"
+  },
+  {
+    "isim": "Kullanıcı Grupları",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "UsersIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kullanıcı Grupları.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kullanıcı Grupları.svg"
+  },
+  {
+    "isim": "Yönetici / Root (Sudo)",
+    "kullanimYeri": "Ağ ve Güvenlik",
+    "bilesenAdi": "UserAdminIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Ağ ve Güvenlik/Yönetici - Root (Sudo).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Ağ ve Güvenlik/Yönetici - Root (Sudo).svg"
+  },
+  {
+    "isim": "Terminal / Uçbirim",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "TerminalIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Terminal - Uçbirim.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Terminal - Uçbirim.svg"
+  },
+  {
+    "isim": "Web Tarayıcı",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "BrowserIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Web Tarayıcı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Web Tarayıcı.svg"
+  },
+  {
+    "isim": "Uygulama Mağazası",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "StoreIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Uygulama Mağazası.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Uygulama Mağazası.svg"
+  },
+  {
+    "isim": "Android Alt Sistemi",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "AndroidIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Android Alt Sistemi.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Android Alt Sistemi.svg"
+  },
+  {
+    "isim": "E-posta",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "MailIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/E-posta.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/E-posta.svg"
+  },
+  {
+    "isim": "Mesajlar",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "MessagesIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Mesajlar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Mesajlar.svg"
+  },
+  {
+    "isim": "Takvim",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "CalendarIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Takvim.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Takvim.svg"
+  },
+  {
+    "isim": "Kişiler / Rehber",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "ContactsIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Kişiler - Rehber.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Kişiler - Rehber.svg"
+  },
+  {
+    "isim": "Notlar",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "NotesIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Notlar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Notlar.svg"
+  },
+  {
+    "isim": "Hesap Makinesi",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "CalculatorIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Hesap Makinesi.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Hesap Makinesi.svg"
+  },
+  {
+    "isim": "Hava Durumu",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "WeatherIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Hava Durumu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Hava Durumu.svg"
+  },
+  {
+    "isim": "Haritalar",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "MapsIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Haritalar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Haritalar.svg"
+  },
+  {
+    "isim": "Fotoğraflar / Galeri",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "PhotosIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Fotoğraflar - Galeri.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Fotoğraflar - Galeri.svg"
+  },
+  {
+    "isim": "Kamera",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "CameraIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Kamera.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Kamera.svg"
+  },
+  {
+    "isim": "Müzik Çalar",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "MusicPlayerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Müzik Çalar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Müzik Çalar.svg"
+  },
+  {
+    "isim": "Medya Oynatıcı",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "VideoPlayerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Medya Oynatıcı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Medya Oynatıcı.svg"
+  },
+  {
+    "isim": "Ses Kaydedici",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "VoiceRecorderIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Ses Kaydedici.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Ses Kaydedici.svg"
+  },
+  {
+    "isim": "Çizim Stüdyosu",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "PaintIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Çizim Stüdyosu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Çizim Stüdyosu.svg"
+  },
+  {
+    "isim": "Metin Düzenleyici",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "TextEditorIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Metin Düzenleyici.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Metin Düzenleyici.svg"
+  },
+  {
+    "isim": "Görev Yöneticisi",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "TaskManagerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Görev Yöneticisi.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Görev Yöneticisi.svg"
+  },
+  {
+    "isim": "Kayıt Defteri / Ağaç",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "RegistryIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Kayıt Defteri - Ağaç.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Kayıt Defteri - Ağaç.svg"
+  },
+  {
+    "isim": "Veritabanı Yöneticisi",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "DatabaseIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Veritabanı Yöneticisi.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Veritabanı Yöneticisi.svg"
+  },
+  {
+    "isim": "Paket Yöneticisi",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "PackageManagerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Paket Yöneticisi.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Paket Yöneticisi.svg"
+  },
+  {
+    "isim": "Sanal Makine (VM)",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "VirtualMachineIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Sanal Makine (VM).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Sanal Makine (VM).svg"
+  },
+  {
+    "isim": "Konteyner / Sandbox",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "ContainerIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Konteyner - Sandbox.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Konteyner - Sandbox.svg"
+  },
+  {
+    "isim": "Sürüm Kontrolü (Git)",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "GitBranchIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Sürüm Kontrolü (Git).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Sürüm Kontrolü (Git).svg"
+  },
+  {
+    "isim": "Hata Ayıklayıcı",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "BugIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Hata Ayıklayıcı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Hata Ayıklayıcı.svg"
+  },
+  {
+    "isim": "Yedekleme ve Geri Yükle",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "BackupIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Yedekleme ve Geri Yükle.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Yedekleme ve Geri Yükle.svg"
+  },
+  {
+    "isim": "Sistem Güncelleme",
+    "kullanimYeri": "Uygulamalar ve Geliştirici",
+    "bilesenAdi": "UpdateIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Sistem Güncelleme.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Sistem Güncelleme.svg"
+  },
+  {
+    "isim": "Ses Yüksek",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "VolumeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ses Yüksek.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ses Yüksek.svg"
+  },
+  {
+    "isim": "Ses Düşük",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "VolumeLowIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ses Düşük.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ses Düşük.svg"
+  },
+  {
+    "isim": "Sessiz",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "VolumeMuteIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Sessiz.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Sessiz.svg"
+  },
+  {
+    "isim": "Oynat",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "PlayIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Oynat.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Oynat.svg"
+  },
+  {
+    "isim": "Duraklat",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "PauseIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Duraklat.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Duraklat.svg"
+  },
+  {
+    "isim": "Durdur",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "StopIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Durdur.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Durdur.svg"
+  },
+  {
+    "isim": "Önceki Parça",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "SkipBackIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Önceki Parça.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Önceki Parça.svg"
+  },
+  {
+    "isim": "Sonraki Parça",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "SkipForwardIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Sonraki Parça.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Sonraki Parça.svg"
+  },
+  {
+    "isim": "Tekrarla",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "RepeatIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Tekrarla.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Tekrarla.svg"
+  },
+  {
+    "isim": "Karıştır",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "ShuffleIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Karıştır.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Karıştır.svg"
+  },
+  {
+    "isim": "Ekran Parlaklığı",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "BrightnessIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Parlaklığı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Parlaklığı.svg"
+  },
+  {
+    "isim": "Gece Işığı / Koyu Tema",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "NightLightIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Gece Işığı - Koyu Tema.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Gece Işığı - Koyu Tema.svg"
+  },
+  {
+    "isim": "Bildirimler",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "BellIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Bildirimler.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Bildirimler.svg"
+  },
+  {
+    "isim": "Rahatsız Etme (DND)",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "BellOffIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Rahatsız Etme (DND).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Rahatsız Etme (DND).svg"
+  },
+  {
+    "isim": "Pencereyi Küçült",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "WindowMinimizeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Pencereyi Küçült.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Pencereyi Küçült.svg"
+  },
+  {
+    "isim": "Pencereyi Büyüt",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "WindowMaximizeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Pencereyi Büyüt.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Pencereyi Büyüt.svg"
+  },
+  {
+    "isim": "Bölünmüş Ekran (Tiling)",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "WindowSplitIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Bölünmüş Ekran (Tiling).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Bölünmüş Ekran (Tiling).svg"
+  },
+  {
+    "isim": "Sanal Masaüstleri",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "WorkspacesIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Sanal Masaüstleri.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Sanal Masaüstleri.svg"
+  },
+  {
+    "isim": "Resim İçinde Resim (PiP)",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "PictureInPictureIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Resim İçinde Resim (PiP).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Resim İçinde Resim (PiP).svg"
+  },
+  {
+    "isim": "Ekran Görüntüsü",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "ScreenshotIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Görüntüsü.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Görüntüsü.svg"
+  },
+  {
+    "isim": "Ekran Kaydı",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "ScreenRecordIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Kaydı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Kaydı.svg"
+  },
+  {
+    "isim": "Ekran Yansıt (Cast)",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "CastIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Yansıt (Cast).svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Yansıt (Cast).svg"
+  },
+  {
+    "isim": "Erişilebilirlik",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "AccessibilityIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Erişilebilirlik.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Erişilebilirlik.svg"
+  },
+  {
+    "isim": "Ekran Büyüteci",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "MagnifierIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Büyüteci.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Büyüteci.svg"
+  },
+  {
+    "isim": "Dil ve Bölge",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "GlobeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Dil ve Bölge.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Dil ve Bölge.svg"
+  },
+  {
+    "isim": "Klavye Düzeni / Çeviri",
+    "kullanimYeri": "Medya, Pencere ve Erişilebilirlik",
+    "bilesenAdi": "KeyboardLayoutIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Klavye Düzeni - Çeviri.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Klavye Düzeni - Çeviri.svg"
+  },
+  {
+    "isim": "Ekle",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "PlusIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Ekle.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Ekle.svg"
+  },
+  {
+    "isim": "Çıkar",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "MinusIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Çıkar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Çıkar.svg"
+  },
+  {
+    "isim": "Onay",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "CheckIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Onay.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Onay.svg"
+  },
+  {
+    "isim": "İptal / Kapat",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "CrossIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/İptal - Kapat.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/İptal - Kapat.svg"
+  },
+  {
+    "isim": "Düzenle",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "EditIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Düzenle.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Düzenle.svg"
+  },
+  {
+    "isim": "Kopyala",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "CopyIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kopyala.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kopyala.svg"
+  },
+  {
+    "isim": "Kes",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "CutIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kes.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kes.svg"
+  },
+  {
+    "isim": "Yapıştır / Pano",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "PasteIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yapıştır - Pano.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yapıştır - Pano.svg"
+  },
+  {
+    "isim": "Kaydet",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "SaveIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kaydet.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kaydet.svg"
+  },
+  {
+    "isim": "İndir",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "DownloadIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/İndir.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/İndir.svg"
+  },
+  {
+    "isim": "Yükle",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "UploadIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yükle.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yükle.svg"
+  },
+  {
+    "isim": "Paylaş",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "ShareIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Paylaş.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Paylaş.svg"
+  },
+  {
+    "isim": "Gönder",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "SendIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Gönder.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Gönder.svg"
+  },
+  {
+    "isim": "Yenile",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "RefreshIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yenile.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yenile.svg"
+  },
+  {
+    "isim": "Geri Al",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "UndoIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Geri Al.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Geri Al.svg"
+  },
+  {
+    "isim": "Yinele",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "RedoIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yinele.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yinele.svg"
+  },
+  {
+    "isim": "Menü",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "MenuIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Menü.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Menü.svg"
+  },
+  {
+    "isim": "Diğer Seçenekler",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "MoreIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Diğer Seçenekler.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Diğer Seçenekler.svg"
+  },
+  {
+    "isim": "Izgara Görünümü",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "GridIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Izgara Görünümü.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Izgara Görünümü.svg"
+  },
+  {
+    "isim": "Liste Görünümü",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "ListIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Liste Görünümü.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Liste Görünümü.svg"
+  },
+  {
+    "isim": "Komut / Kısayol",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "CommandIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Komut - Kısayol.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Komut - Kısayol.svg"
+  },
+  {
+    "isim": "Yer İmi",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "BookmarkIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yer İmi.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yer İmi.svg"
+  },
+  {
+    "isim": "Favori / Yıldız",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "StarIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Favori - Yıldız.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Favori - Yıldız.svg"
+  },
+  {
+    "isim": "Beğen",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "HeartIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Beğen.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Beğen.svg"
+  },
+  {
+    "isim": "Sabitle",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "PinIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Sabitle.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Sabitle.svg"
+  },
+  {
+    "isim": "Etiket",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "TagIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Etiket.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Etiket.svg"
+  },
+  {
+    "isim": "Filtrele",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "FilterIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Filtrele.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Filtrele.svg"
+  },
+  {
+    "isim": "Sırala",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "SortIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Sırala.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Sırala.svg"
+  },
+  {
+    "isim": "Bağlantı",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "LinkIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Bağlantı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Bağlantı.svg"
+  },
+  {
+    "isim": "Dış Bağlantıda Aç",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "ExternalLinkIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Dış Bağlantıda Aç.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Dış Bağlantıda Aç.svg"
+  },
+  {
+    "isim": "Güvenle Çıkar",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "EjectIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Güvenle Çıkar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Güvenle Çıkar.svg"
+  },
+  {
+    "isim": "QR Kod",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "QrCodeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/QR Kod.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/QR Kod.svg"
+  },
+  {
+    "isim": "Göster / Gizli Dosyalar",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "EyeIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Göster - Gizli Dosyalar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Göster - Gizli Dosyalar.svg"
+  },
+  {
+    "isim": "Gizle",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "EyeOffIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Gizle.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Gizle.svg"
+  },
+  {
+    "isim": "Son Kullanılanlar",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "HistoryIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Son Kullanılanlar.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Son Kullanılanlar.svg"
+  },
+  {
+    "isim": "Kenar Çubuğu",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "SidebarIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kenar Çubuğu.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kenar Çubuğu.svg"
+  },
+  {
+    "isim": "İmleç",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "CursorIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/İmleç.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/İmleç.svg"
+  },
+  {
+    "isim": "Bilgi / Özellikler",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "InfoIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Bilgi - Özellikler.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Bilgi - Özellikler.svg"
+  },
+  {
+    "isim": "Uyarı",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "WarningIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Uyarı.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Uyarı.svg"
+  },
+  {
+    "isim": "Yardım",
+    "kullanimYeri": "Aksiyonlar ve Arayüz",
+    "bilesenAdi": "HelpIcon",
+    "masaustuSvg": "Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yardım.svg",
+    "gorevCubuguSvg": "Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yardım.svg"
+  }
+]

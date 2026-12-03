@@ -33,7 +33,14 @@ class DesktopIcon(Gtk.Widget):
         box.set_size_request(desktop_model.ICON_CELL_W - 8, desktop_model.ICON_CELL_H - 8)
 
         image = Gtk.Image()
-        path = apps.icon_path_for(apps.AppEntry(desktop_id="x", name=item.name, icon=item.icon))
+        # Once Anka paketinin kendi simgesi (Neon Cam stili); yoksa tema.
+        path = None
+        if getattr(item, "svg", ""):
+            cand = Path("/usr/share/anka/icons") / item.svg
+            if cand.is_file():
+                path = str(cand)
+        if not path:
+            path = apps.icon_path_for(apps.AppEntry(desktop_id="x", name=item.name, icon=item.icon))
         if path:
             image.set_from_file(path)
         else:
