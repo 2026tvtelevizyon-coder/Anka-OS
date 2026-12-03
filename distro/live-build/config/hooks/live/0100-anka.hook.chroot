@@ -135,7 +135,10 @@ fi
 /usr/bin/wireplumber &
 # APK calistirma kaniti: yalnizca CI kosusu (cmdline: anka.apkproof=1)
 if grep -q anka.apkproof=1 /proc/cmdline 2>/dev/null; then
-	/usr/local/bin/anka-apk-proof.sh &
+	# setsid + konsol yonlendirme: kosu 22'de betigin stdout'u journal'da
+	# kayboldu (plain echo tanilari gorunmedi); betik erken olse bile
+	# konsoldaki kalp atisi ve tanilar log kanalinda kalir.
+	setsid /usr/local/bin/anka-apk-proof.sh >/dev/console 2>&1 &
 fi
 # Gecikmeli tanilama: kabuk gercekten cizildi mi? (seri konsola yazar)
 (

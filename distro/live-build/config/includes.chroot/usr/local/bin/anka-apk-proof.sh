@@ -6,6 +6,15 @@
 set -u
 OUT=/dev/console
 emit() { echo "ANKA_APKPROOF: $*" > "$OUT" 2>/dev/null || true; }
+# Seri konsol kernel ile paylasik: kosu 22'de binder_debug seli (219 satir) +
+# Android init backtrace'i konsolu doyurdu ve marker'lar boguldu. Seviye 3:
+# kernel'den konsola yalnizca hata ve uzeri (init hata satirlari yine gorunur).
+dmesg -n 3 2>/dev/null || true
+# Bagimsiz kalp atisi (setsid): betik olse bile 2 dk'da bir konsola yazar.
+# Kosu 22'de marker'lar 'status'tan sonra tamamen sustu: betik mi oldu,
+# konsol mu boguldu ayirt edilemedi. ANKA_APKPROOF oneki YOK -> annotation
+# butcesi harcanmaz, yalnizca log kanalinda (b64) gorunur.
+setsid sh -c 'i=0; while :; do i=$((i+1)); echo "ANKA nabiz $i" > /dev/console 2>/dev/null || true; sleep 120; done' >/dev/null 2>&1 &
 
 # ---- Waydroid uyku/dondurma davranisi (kosu 20'de kanitlandi) ----
 # Android ekrani kapaninca IHardware.suspend() cagrilir; waydroid'de
@@ -219,6 +228,7 @@ BOOT_DEADLINE="${BOOT_DEADLINE:-3600}"
 WAIT_START=$SECONDS
 i=0
 WAITED=0
+OLU=0
 while :; do
 	WAITED=$((SECONDS - WAIT_START))
 	[ "$WAITED" -ge "$BOOT_DEADLINE" ] && break
@@ -257,6 +267,25 @@ while :; do
 			BOOTANIM_STOP=1
 			timeout 45 waydroid shell -- stop bootanim >>"$LOGD" 2>&1 || true
 			echo "ANKA: bootanim durduruldu (${WAITED}sn) - swiftshader yukunu azalt"
+		fi
+		# Canli logcat'i sakla: konteyner olurse (kosu 22: Android init
+		# segfault -> yarim olu konteyner) baska dokum firsati olmayabilir.
+		timeout 90 waydroid shell -- logcat -d 2>/dev/null | tr -d '\r' > /tmp/anka-logcat-live.txt || true
+		# Konteyner OLDU ise 60 dk beklemenin anlami yok: erken fail + tam
+		# dokum. FROZEN hariC (boot sirasinda ekran kararmasi normaldir).
+		KD=$(konteyner_durumu)
+		if [ "$KD" != "Container:RUNNING" ] && [ "$KD" != "Container:FROZEN" ]; then
+			OLU=$((OLU + 1))
+		else
+			OLU=0
+		fi
+		if [ "$OLU" -ge 3 ]; then
+			echo "---- ANKA KONTEYNER OLU: durum=${KD:-yok} (${WAITED}sn) ----"
+			tail -n 40 /tmp/anka-logcat-live.txt 2>/dev/null
+			timeout 60 waydroid shell -- logcat -b crash -d 2>/dev/null | tr -d '\r' | head -n 60
+			echo "---- ANKA KONTEYNER OLU SON ----"
+			emit "fail konteyner_olu durum=${KD:-yok} ${WAITED}sn"
+			exit 1
 		fi
 		emit "bekle_${WAITED}sn boot=${BOOT:-0} pm=${PKG} svc=${SVCS:-bos} crash=${CRASH:-yok}"
 	fi
