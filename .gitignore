@@ -9,3 +9,7 @@ out/
 *.iso.zsync
 *.img
 pkgs/anka-apk/tests/fixtures/apk/*.apk
+
+# Kanit/calisma artefaktlari: CI loglari, Drive zipi, gecici cikarimlar
+tmp-kanit/
+google_drive/

@@ -7,6 +7,38 @@ set -u
 OUT=/dev/console
 emit() { echo "ANKA_APKPROOF: $*" > "$OUT" 2>/dev/null || true; }
 
+# ---- Waydroid uyku/dondurma davranisi (kosu 20'de kanitlandi) ----
+# Android ekrani kapaninca IHardware.suspend() cagrilir; waydroid'de
+# suspend_action=freeze (varsayilan) oldugu icin KONTEYNER DONDURULUR
+# (tools/services/hardware_manager.py:27). Ustune `waydroid shell`, `app list`
+# ve `app install` FROZEN konteyneri gecici cozer ve isi bitince YENIDEN
+# DONDURUR (tools/helpers/lxc.py:476-531, tools/actions/app_manager.py:36,58).
+# Bu yuzden "Container:RUNNING olana kadar bekle" dongusu asla kazanamaz ve
+# uygulama baslatilsa bile Android donmus kaldigi icin pencere hic cizilmez.
+# Dogru mudahale: durumu acikca `waydroid container unfreeze` ile RUNNING'e
+# cekmek ve ekrani acik tutarak suspend zincirini hic tetiklememek.
+konteyner_durumu() {
+	waydroid status 2>/dev/null | tr -d ' \t' | grep -ao "Container:[A-Z]*" | head -n1
+}
+buzu_coz() {
+	st=$(konteyner_durumu)
+	i=0
+	while [ "$st" = "Container:FROZEN" ] && [ "$i" -lt 6 ]; do
+		i=$((i + 1))
+		timeout 90 waydroid container unfreeze >>"$LOGD" 2>&1 || true
+		st=$(konteyner_durumu)
+	done
+	echo "${st:-Container:bilinmiyor}"
+}
+ekrani_acik_tut() {
+	for c in "svc power stayon true" \
+		"settings put system screen_off_timeout 2147483647" \
+		"settings put global stay_on_while_plugged_in 7" \
+		"input keyevent 224"; do
+		timeout 90 waydroid shell -- $c >>"$LOGD" 2>&1 || true
+	done
+}
+
 grep -q anka.apkproof=1 /proc/cmdline 2>/dev/null || exit 0
 
 # Kendini guncelle: ISO'daki kopya eski olsa bile daldaki guncel betigi
@@ -237,6 +269,17 @@ if [ "$PLAT" = "hayir" ]; then
 	exit 1
 fi
 
+# 3c) Ekrani acik tut + Android penceresini cizen Wayland istemcisini baslat.
+#     Kosu 20 sonucu: boot 1021 sn'de tamam, kurulum DOGRULANDI
+#     (list=Name: NewPipe; packageName: org.schabi.newpipe; pm=package:org.schabi.newpipe)
+#     ama `konteyner=Container:FROZEN` ve `pencere YOK`. Sebep: ekran kararmasi
+#     -> suspend -> freeze. show-full-ui olmadan Android'in cizilecegi bir
+#     Wayland yuzeyi de yoktur; uygulama "baslatilsa" bile gorunmez.
+ekrani_acik_tut
+( timeout 3600 waydroid show-full-ui >>"$LOGD" 2>&1 & )
+sleep 20
+buzu_coz >/dev/null
+
 # 4) APK'yi kur (Android acildiktan sonra da ilk deneme isinmayabilir; 2 deneme)
 rc=1
 for deneme in 1 2; do
@@ -266,11 +309,13 @@ PKG=org.schabi.newpipe
 # $LOGD kuyrugunda LXC config yenileme satirlari vardi: konteyner o anda
 # olu/yeniden kuruluyor olmali. Android acildi diye konteyner sonsuza dek
 # ayakta kalmaz; cokme/yonetici yeniden baslatmasi olabilir.
-CST=""
+# Konteyneri RUNNING'e CEK: beklemek yetmez, FROZEN'i yalnizca unfreeze cozer.
+# (Kosu 20'de buradaki 600 sn'lik bekleme bosuna yandi; durum hep FROZEN'di.)
+CST=$(buzu_coz)
 CSTART=$SECONDS
-while [ $((SECONDS - CSTART)) -lt 600 ]; do
-	CST=$(waydroid status 2>/dev/null | tr -d ' \t' | grep -ao "Container:[A-Z]*" | head -n1)
+while [ $((SECONDS - CSTART)) -lt 300 ]; do
 	[ "$CST" = "Container:RUNNING" ] && break
+	CST=$(buzu_coz)
 	sleep 15
 done
 LIST=""
@@ -290,33 +335,43 @@ if [ -z "$LIST" ] && [ -z "$PM" ]; then
 	exit 1
 fi
 
-# 6) uygulamayi baslat (pencere kaniti 03-apk-kanit ekran goruntusunde)
-timeout 120 waydroid app launch "$PKG" >>"$LOGD" 2>&1 \
-	|| timeout 90 waydroid app action android.intent.action.MAIN "$PKG/.MainActivity" >>"$LOGD" 2>&1 \
-	|| true
-# Pencerenin GERCEKTEN cizildigini dogrula. Onceki kosuda (run 17) ekran
-# goruntusu bos masaustuydu: uygulama penceresi ya hic acilmadi ya da
-# swiftshader + TCG'de cizimi 40 sn'den uzun surdu ve goruntu erken alindi.
-# dumpsys window ciktisinda paket adi gorunene kadar yokla (6 dk), sonra
-# cizim icin ek sure tanir.
+# 6) Uygulamayi baslat ve PENCERENIN GERCEKTEN cizildigini dogrula.
+#    `waydroid app launch` basarisizligi sessizdir (IPlatform'a ulasamazsa sadece
+#    log basar, rc=0 doner); kosu 17/20'de ekran goruntusu bos masaustuydu. Bu
+#    yuzden ciktiyi marker'a tasiyor, her turda buzu cozüyor ve ekrani
+#    uyandiriyoruz; gerekirse etkinligi dogrudan Android'ten baslatiyoruz.
+buzu_coz >/dev/null
+timeout 60 waydroid shell -- input keyevent 224 >>"$LOGD" 2>&1 || true
+LAUNCH_OUT=$(timeout 180 waydroid app launch "$PKG" 2>&1 | tr -d '\r' | tr '\n' '~' | cut -c1-180)
 PENCERE=""
+WDUMP=""
 PSTART=$SECONDS
-while [ $((SECONDS - PSTART)) -lt 360 ]; do
-	WDUMP=$(timeout 60 waydroid shell -- dumpsys window windows 2>/dev/null | tr -d '\r')
+while [ $((SECONDS - PSTART)) -lt 480 ]; do
+	WDUMP=$(timeout 90 waydroid shell -- dumpsys window windows 2>/dev/null | tr -d '\r')
 	if echo "$WDUMP" | grep -q "$PKG"; then
-		FOCUS=$(echo "$WDUMP" | grep -a "mCurrentFocus\|mFocusedApp" | head -n2 | tr '\n' ' ' | cut -c1-160)
+		FOCUS=$(echo "$WDUMP" | grep -a "mCurrentFocus\|mFocusedApp" | head -n2 | tr '\n' ' ' | cut -c1-150)
 		PENCERE="var focus=[$FOCUS]"
 		break
 	fi
-	sleep 15
+	buzu_coz >/dev/null
+	timeout 45 waydroid shell -- input keyevent 224 >>"$LOGD" 2>&1 || true
+	if [ $((SECONDS - PSTART)) -gt 120 ]; then
+		timeout 90 waydroid shell -- am start -n "$PKG/.MainActivity" >>"$LOGD" 2>&1 || true
+	fi
+	sleep 20
 done
 PROC=$(timeout 90 waydroid shell -- pidof "$PKG" 2>/dev/null | tr -d '\r' | tr '\n' ' ')
 if [ -n "$PENCERE" ]; then
-	emit "pencere $PENCERE pid=${PROC:-yok}"
-	# cizim icin ek sure: goruntu bundan sonra alinir
-	sleep 60
+	emit "pencere $PENCERE pid=${PROC:-yok} durum=$(konteyner_durumu) launch=[$LAUNCH_OUT]"
+	# cizim icin ek sure: goruntu bundan sonra alinir (swiftshader + TCG yavas)
+	sleep 90
 else
-	emit "pencere YOK pid=${PROC:-yok} dumpsys_ornek=$(echo "$WDUMP" | grep -ac Window)"
-	sleep 20
+	WLIST=$(echo "$WDUMP" | grep -a "Window #" | head -n4 | tr '\n' '~' | cut -c1-240)
+	emit "pencere YOK pid=${PROC:-yok} durum=$(konteyner_durumu) launch=[$LAUNCH_OUT] pencereler=[$WLIST]"
+	timeout 180 waydroid shell -- logcat -d 2>/dev/null | tr -d '\r' >/tmp/anka-logcat.txt || true
+	grep -aiE "FATAL|ANR in|AndroidRuntime|ActivityTaskManager" /tmp/anka-logcat.txt 2>/dev/null \
+		| tail -n 3 | tr '\n' '~' | cut -c1-400 \
+		| sed 's/^/ANKA_APKPROOF: pencere_log=/' > "$OUT" || true
+	sleep 30
 fi
 emit "done rc=0 uygulama_pid=${PROC:-yok} pencere=${PENCERE:-yok}"
