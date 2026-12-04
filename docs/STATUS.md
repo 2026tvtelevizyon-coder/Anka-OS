@@ -78,6 +78,29 @@ $ anka-apk doctor
 | **D — APK kanıtı** | Canlı ISO içinde Waydroid'i kur, gerçek bir APK'yı (NewPipe v0.27.2) indir/kur/çalıştır; kanıt = seri konsoldaki `ANKA_APKPROOF` satırları + `03-apk-kanit` ekran görüntüsü | **SÜRÜYOR — kurulum iki bağımsız kaynakla DOĞRULANDI, pencere doğrulaması kaldı.** Koşu `47049696005` (run 20, sha `722a052`, 51 dk): `android_acildi=evet(1021sn) boot=1 sdk=33 ip=192.168.240.112` → `install_done rc=0` → **`list=Name: NewPipe;packageName: org.schabi.newpipe;` ve `pm=package:org.schabi.newpipe;`** (ilk kez hem waydroid uygulama listesi hem konteyner içi Android paket yöneticisi paketi görüyor) → ama `appsayi=0 konteyner=Container:FROZEN` ve `pencere YOK pid=yok`. **Kök neden waydroid kaynağında bulundu:** `suspend_action` varsayılanı `freeze`; Android ekranı karardığında `IHardware.suspend()` çağrılıyor ve waydroid konteyneri donduruyor (`tools/services/hardware_manager.py:27`). Üstüne `waydroid shell`/`app list`/`app install` donmuş konteyneri geçici çözüp iş bitince **yeniden donduruyor** (`tools/helpers/lxc.py:476-531`, `tools/actions/app_manager.py:36,58`) → "Container:RUNNING olana kadar bekle" döngüsü asla kazanamaz (koşu 20'de 10 dk boşa yandı) ve uygulama başlatılsa bile Android donmuş kaldığı için pencere çizilmiyor. Düzeltme: `waydroid container unfreeze` ile durumu açıkça RUNNING'e çekmek, ekranı açık tutmak (`svc power stayon true`, `screen_off_timeout` en büyük değer, `input keyevent 224`), Android'i çizecek gerçek Wayland istemcisini arka planda başlatmak (`waydroid show-full-ui`), `app launch` çıktısını marker'a taşımak (sessiz başarısızlık artık görünür), gerekirse `am start -n org.schabi.newpipe/.MainActivity` ile etkinliği doğrudan başlatmak ve başarısızlıkta gerçek logcat'i basmak. İki eski hata da düzeltildi: `waydroid logcat -d` **geçersiz** bir çağrıydı (`unrecognized arguments: -d`) — Android loguna giden tek yol `waydroid shell -- logcat -d`; ve `BOOT_DEADLINE` 1500→2400 sn (koşu 19, 1545 sn'de boşa başarısız sayıldı; koşu 20 aynı imajla 1021 sn'de açıldı — TCG+swiftshader açılışı değişken). Önceki eşikler: `init_done rc=0` (koşu `46938582784`), Android açılışı `evet(740sn)` (koşu `46972466132`, `ro.hardware.egl=swiftshader` ile), altyapı: 24G virtio veri diski `/var/lib/waydroid`'e bağlı + `-cpu max` (SSSE3/SSE4.2). **Henüz kanıtlanmayan:** uygulama penceresi/PID ve `03-apk-kanit` görüntüsünde NewPipe'ın görünmesi |
 | **E — Kurulum** | Calamares + diske kurulum + kalıcılık | sıradaki |
 
+### Faz D teknik günlük (koşu 17-27, kanıt zinciri)
+
+- **Kosu 17/18/20:** Android gercekten acildi (`evet(740sn)` / `evet(572sn)` / `evet(1021sn)`, `boot=1 sdk=33`).
+  Kosu 20'de kurulum IKI bagimsiz kaynakla dogrulandi: `list=Name: NewPipe;packageName: org.schabi.newpipe;`
+  ve `pm=package:org.schabi.newpipe;`.
+- **Kosu 20 analizi:** waydroid `suspend_action=freeze` varsayilani; ekran kararinca `IHardware.suspend()`
+  konteyneri donduruyor (`tools/services/hardware_manager.py:27`); `waydroid shell/app list/app install`
+  donmus konteyneri gecici cozip is bitince yeniden donduruyor (`tools/helpers/lxc.py:476-531`).
+- **Kosu 22:** Android ~13. dk'da SICAK KAPATMAYA gecti (`powerctl_shutdown_time_ms`) ve kendi init'i
+  kapatma yolunda segfault oldu (`InitFatalReboot: signal 11`, PropertyServiceThread).
+- **Kosu 23/24:** `FROZEN` cgroup'a giren `lxc-attach` D-state'e duser; `timeout` olduremez -> dongu
+  deadlock'u. Duzeltme: tur basinda `buzu_coz` + `--kill-after`.
+- **Kosu 24/25:** `timeout` torunu D-state'te BORUYU acik tutar; `tr|tail` EOF gormez -> komut ikamesi
+  sonsuza dek bekler. Duzeltme: `wsh()` yardimcisi, waydroid ciktisi boruya degil DOSYAYA.
+- **Kosu 26 (`set -x` sucustu):** gercek katil Android init'in `Could not find
+  android.hardware.sensors@1.0::ISensors/default for ctl.interface_start` yeniden-deneme seli; seri
+  konsol tamponu dolunca `/dev/console`'a yazan her komut (emit/iz/nabiz) SONSUZA dek bloklaniyor.
+  Duzeltme (`d1f59ab`): `lxc.console.path = /var/log/anka-android-console.log` (sel dosyaya akar).
+  Bu sel olasiliksal oldugu icin 17/18/20 gecmis, 19/21-26 olmustu.
+- **2026-12-04 10:18:** GitHub Actions hesap odemesi nedeniyle tum kosular reddedildi; repo
+  kullanici karariyla **public** yapildi (public repolarda Actions ücretsiz) ve kanit kosusu yeniden
+  tetiklendi. Pencere kaniti (`pencere var` + `03-apk-kanit` goruntusu) hâlâ bu kosuyu bekliyor.
+
 ## Nasıl test edilir (kendi makinende)
 
 ```bash
