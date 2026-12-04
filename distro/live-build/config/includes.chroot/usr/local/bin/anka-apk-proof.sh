@@ -40,6 +40,10 @@ dokum_konsol() { cat > "$OUT" 2>/dev/null || true; }
 WOUT=/tmp/anka-wsh.out
 wsh() { # wsh TIMEOUT_sn waydroid-arglari...
 	local T=$1; shift
+	# Benzersiz dosya: ayni anda calisan baska wsh (arkaplan ekrani_acik_tut)
+	# paylasilan dosyayi ezince onplan okumasi bos donuyordu (kosu 31:
+	# svc=bos / BOOT bos iken konteyner RUNNING idi).
+	WOUT=$(mktemp /tmp/anka-wsh.XXXXXX 2>/dev/null || echo "/tmp/anka-wsh.$$.${BASHPID:-$}.out")
 	timeout --kill-after=10 "$T" waydroid "$@" >"$WOUT" 2>&1 || true
 }
 
@@ -345,7 +349,7 @@ while :; do
 		if [ -n "$CRASH" ] && [ -z "$CRASH_SHOWN" ]; then
 			CRASH_SHOWN=1
 			konsol "---- ANKA CRASH TAMPONU (ilk gorulme ${WAITED}sn) ----"
-			wsh 60 shell -- logcat -b crash -d; tr -d '\r' < \"$WOUT\" | head -n 60 | dokum_konsol
+			wsh 60 shell -- logcat -b crash -d; tr -d '\r' < "$WOUT" | head -n 60 | dokum_konsol
 			konsol "---- ANKA CRASH TAMPONU SON ----"
 		fi
 		# Boot animasyonu swiftshader + TCG'de surekli YAZILIM render yapar;
@@ -372,7 +376,7 @@ while :; do
 		if [ "$OLU" -ge 3 ]; then
 			konsol "---- ANKA KONTEYNER OLU: durum=${KD:-yok} (${WAITED}sn) ----"
 			tail -n 40 /tmp/anka-logcat-live.txt 2>/dev/null | dokum_konsol
-			wsh 60 shell -- logcat -b crash -d; tr -d '\r' < \"$WOUT\" | head -n 60 | dokum_konsol
+			wsh 60 shell -- logcat -b crash -d; tr -d '\r' < "$WOUT" | head -n 60 | dokum_konsol
 			konsol "---- ANKA KONTEYNER OLU SON ----"
 			emit "fail konteyner_olu durum=${KD:-yok} ${WAITED}sn"
 			exit 1
