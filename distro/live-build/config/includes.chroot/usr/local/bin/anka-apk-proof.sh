@@ -123,6 +123,7 @@ fi
 CPUF="$(grep -qm1 ssse3 /proc/cpuinfo && echo ssse3 || echo SSSE3-YOK)"
 CPUF="$CPUF $(grep -qm1 sse4_2 /proc/cpuinfo && echo sse4_2 || echo SSE4_2-YOK)"
 emit "start uid=$(id -u) wayland=${WAYLAND_DISPLAY:-yok} arch=$(uname -m) cpu=$CPUF"
+emit "mem=$(free -m 2>/dev/null | awk '/^Mem:/{printf "%sMB-total %sMB-free", $2, $7}')"
 case "$CPUF" in *YOK*) emit "fail cpu_ozellikleri_yetersiz $CPUF"; exit 1;; esac
 
 APK_URL="https://github.com/TeamNewPipe/NewPipe/releases/download/v0.27.2/NewPipe_v0.27.2.apk"
@@ -426,7 +427,7 @@ while :; do
 			jdump "waydroid-container" 70
 			jdump "waydroid-session@" 30
 			konsol "---- ANKA OLU dmesg (son 25) ----"
-			timeout 20 dmesg 2>/dev/null | grep -aiE "oom|kill|lxc|waydroid|binder" | tail -n 25 | dokum_konsol
+			timeout 20 dmesg 2>/dev/null | tail -n 60 | dokum_konsol
 			konsol "---- ANKA OLU lxc izi ----"
 			timeout 20 lxc-info -P /var/lib/waydroid/lxc -n waydroid 2>&1 | dokum_konsol
 			timeout 20 cat /var/lib/waydroid/lxc/waydroid/lxc.conf 2>/dev/null | tail -n 12 | dokum_konsol

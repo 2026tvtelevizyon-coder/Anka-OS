@@ -47,7 +47,7 @@ CPU_ARGS=""
 APPEND="boot=live components quiet console=ttyS0,115200 systemd.show_status=1"
 if [ "${APK_PROOF:-0}" = "1" ]; then
 	NET_ARGS="-netdev user,id=n0 -device virtio-net-pci,netdev=n0"
-	MEM=6144
+	MEM=8192
 	# QEMU'nun varsayilan sanal CPU'su (qemu64) SSSE3/SSE4.2 SUNMAZ. Waydroid
 	# tools/helpers/arch.py icinde bu ikisini /proc/cpuinfo'dan denetler:
 	#   ssse3 yok  -> ValueError "x86/x86_64 CPU must support SSSE3!"
