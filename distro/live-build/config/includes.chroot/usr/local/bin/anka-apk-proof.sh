@@ -11,6 +11,12 @@ set -u
 # SON '+' satiri takilan komuttur.
 set -x
 OUT=/dev/console
+# AYRI SERI KANAL: /dev/ttyS1 (ui-test ikinci -serial ile host dosyasina
+# baglar). Konsol (ttyS0) Android/kernel seliyle paylasildigi icin marker
+# yazilari kayboluyor/bloklaniyordu; ttyS1'i YALNIZCA biz kullaniriz.
+# Yoksa (eski ISO) konsola duser.
+if [ -e /dev/ttyS1 ]; then OUT=/dev/ttyS1; fi
+exec >>"$OUT" 2>&1
 emit() { echo "ANKA_APKPROOF: $*" > "$OUT" 2>/dev/null || true; }
 # Seri konsol kernel ile paylasik: kosu 22'de binder_debug seli (219 satir) +
 # Android init backtrace'i konsolu doyurdu ve marker'lar boguldu. Seviye 3:
@@ -20,11 +26,11 @@ dmesg -n 3 2>/dev/null || true
 # Kosu 22'de marker'lar 'status'tan sonra tamamen sustu: betik mi oldu,
 # konsol mu boguldu ayirt edilemedi. ANKA_APKPROOF oneki YOK -> annotation
 # butcesi harcanmaz, yalnizca log kanalinda (b64) gorunur.
-setsid sh -c 'i=0; while :; do i=$((i+1)); echo "ANKA nabiz $i" > /dev/console 2>/dev/null || true; sleep 120; done' >/dev/null 2>&1 &
+OUTN="$OUT" setsid sh -c 'i=0; while :; do i=$((i+1)); echo "ANKA nabiz $i" > "$OUTN" 2>/dev/null || true; sleep 120; done' >/dev/null 2>&1 &
 # Tani dokumleri hook'tan BAGIMSIZ dogrudan konsola: eski hook'lu ISO'da
 # betigin stdout'u journal'a gidiyor ve dokumler kayboluyordu.
-konsol() { echo "$*" > /dev/console 2>/dev/null || true; }
-dokum_konsol() { cat > /dev/console 2>/dev/null || true; }
+konsol() { echo "$*" > "$OUT" 2>/dev/null || true; }
+dokum_konsol() { cat > "$OUT" 2>/dev/null || true; }
 # KOSU 23/24 KOK NEDENI: `timeout` yalnizca dogrudan cocugu (waydroid python)
 # oldurur; D-state'e dusmus TORUN lxc-attach boruyu acik tutar, `tr|tail` EOF
 # gormez ve komut ikamesi SONSUZA dek bekler (2 sa boyunca tek bekle satiri
@@ -169,9 +175,9 @@ fi
 LXCC=/var/lib/waydroid/lxc/waydroid/config
 if [ -f "$LXCC" ]; then
 	if grep -q '^lxc.console.path' "$LXCC"; then
-		sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' "$LXCC"
+		sed -i 's|^lxc.console.path.*|lxc.console.path = none|' "$LXCC"
 	else
-		echo 'lxc.console.path = /var/log/anka-android-console.log' >> "$LXCC"
+		echo 'lxc.console.path = none' >> "$LXCC"
 	fi
 	emit "lxc_konsol=$(grep -a '^lxc.console.path' "$LXCC" | head -n1 | tr -d ' \t')"
 fi
@@ -203,9 +209,9 @@ emit "ota dns=$(getent hosts ota.waydro.id >/dev/null 2>&1 && echo var || echo y
 for T in /usr/lib/waydroid/data/configs/config_base /usr/lib/waydroid/data/configs/config_[0-9]*; do
 	[ -f "$T" ] || continue
 	if grep -q '^lxc.console.path' "$T"; then
-		sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' "$T"
+		sed -i 's|^lxc.console.path.*|lxc.console.path = none|' "$T"
 	else
-		echo 'lxc.console.path = /var/log/anka-android-console.log' >> "$T"
+		echo 'lxc.console.path = none' >> "$T"
 	fi
 done
 emit "saplon_konsol=$(grep -al 'lxc.console.path' /usr/lib/waydroid/data/configs/config_base 2>/dev/null | head -n1 | tr -d ' \t')"
@@ -213,8 +219,8 @@ timeout 3000 waydroid --details-to-stdout init -f -c "$SYS_CH" -v "$VND_CH" -s V
 rc=$?
 emit "init_done rc=$rc"
 if [ -f /var/lib/waydroid/lxc/waydroid/config ]; then
-	grep -q '^lxc.console.path = /var/log/anka-android-console.log' /var/lib/waydroid/lxc/waydroid/config \
-		|| sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' /var/lib/waydroid/lxc/waydroid/config
+	grep -q '^lxc.console.path = none' /var/lib/waydroid/lxc/waydroid/config \
+		|| sed -i 's|^lxc.console.path.*|lxc.console.path = none|' /var/lib/waydroid/lxc/waydroid/config
 	emit "init_sonrasi_konsol=$(grep -a '^lxc.console.path' /var/lib/waydroid/lxc/waydroid/config | head -n1 | tr -d ' \t')"
 fi
 if [ "$rc" -ne 0 ]; then
@@ -263,8 +269,8 @@ sleep 5
 # Konteyner BASLAMADAN son garanti: config yeniden uretilmisse bile sel
 # dosyaya aksin (lxc konsolu konteyner baslarken acar).
 if [ -f /var/lib/waydroid/lxc/waydroid/config ]; then
-	grep -q '^lxc.console.path = /var/log/anka-android-console.log' /var/lib/waydroid/lxc/waydroid/config \
-		|| sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' /var/lib/waydroid/lxc/waydroid/config
+	grep -q '^lxc.console.path = none' /var/lib/waydroid/lxc/waydroid/config \
+		|| sed -i 's|^lxc.console.path.*|lxc.console.path = none|' /var/lib/waydroid/lxc/waydroid/config
 	emit "restart_sonrasi_konsol=$(grep -a '^lxc.console.path' /var/lib/waydroid/lxc/waydroid/config | head -n1 | tr -d ' \t')"
 fi
 ( timeout 7200 waydroid session start >>"$LOGD" 2>&1 & )

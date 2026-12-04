@@ -13,6 +13,8 @@ set -uo pipefail
 ISO="${1:-$(ls /work/distro/out/*.iso 2>/dev/null | head -n1)}"
 WORK="${UI_WORK:-/tmp/anka-ui}"
 LOG="${BOOT_LOG:-/work/boot-ui.log}"
+# Ikinci seri kanal: konuk /dev/ttyS1 -> kanit betiginin OZEL cikti yolu
+MARK="${BOOT_MARK:-/work/boot-mark.log}"
 SHOTS="${SHOTS:-/work/screenshots}"
 WAIT="${BOOT_TIMEOUT:-1500}"
 MON="${WORK}/monitor.sock"
@@ -79,7 +81,7 @@ qemu_baslat() {
 		-m "${MEM}" -smp 4 -accel tcg,thread=multi ${CPU_ARGS} \
 		$1 \
 		-monitor "unix:${MON},server=on,wait=off" \
-		-serial "file:${LOG}" -no-reboot ${NET_ARGS} ${DISK_ARGS} \
+		-serial "file:${LOG}" -serial "file:${MARK}" -no-reboot ${NET_ARGS} ${DISK_ARGS} \
 		-kernel "${WORK}/vmlinuz" -initrd "${WORK}/initrd.img" \
 		-append "${APPEND}" \
 		-cdrom "${ISO}" &
@@ -168,7 +170,7 @@ if [ "${APK_PROOF:-0}" = "1" ]; then
 	PW_MAX="${PROOF_WAIT:-5400}"
 	while [ "${pw}" -lt "${PW_MAX}" ]; do
 		kill -0 "${QEMU_PID}" 2>/dev/null || { echo "qemu kapandi (kanit)"; break; }
-		if grep -qE "ANKA_APKPROOF: (done|fail)" "${LOG}" 2>/dev/null; then
+		if grep -qE "ANKA_APKPROOF: (done|fail)" "${LOG}" "${MARK}" 2>/dev/null; then
 			echo "apk kaniti isareti geldi (${pw}s)"
 			break
 		fi
@@ -176,6 +178,10 @@ if [ "${APK_PROOF:-0}" = "1" ]; then
 		pw=$((pw + 15))
 	done
 	sleep 10
+	# ttyS1 kanalini ana loga ekle: workflow annotation + b64 bundan okur
+	if [ -s "${MARK}" ]; then
+		{ echo; echo "---- ANKA MARK KANALI (ttyS1) ----"; cat "${MARK}"; } >> "${LOG}" 2>/dev/null || true
+	fi
 	grep -a "ANKA_APKPROOF" "${LOG}" 2>/dev/null | tail -n 12 | sed 's/^/KANIT| /'
 fi
 
