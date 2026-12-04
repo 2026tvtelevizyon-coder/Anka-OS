@@ -16,6 +16,7 @@ OUT=/dev/console
 # yazilari kayboluyor/bloklaniyordu; ttyS1'i YALNIZCA biz kullaniriz.
 # Yoksa (eski ISO) konsola duser.
 if [ -e /dev/ttyS1 ]; then OUT=/dev/ttyS1; fi
+stty -F "$OUT" -echo -echonl 2>/dev/null || true
 exec >>"$OUT" 2>&1
 emit() { echo "ANKA_APKPROOF: $*" > "$OUT" 2>/dev/null || true; }
 # Seri konsol kernel ile paylasik: kosu 22'de binder_debug seli (219 satir) +
@@ -301,6 +302,8 @@ WAIT_START=$SECONDS
 i=0
 WAITED=0
 OLU=0
+CRASH_SHOWN=""
+BOOTANIM_STOP=""
 while :; do
 	WAITED=$((SECONDS - WAIT_START))
 	[ "$WAITED" -ge "$BOOT_DEADLINE" ] && break
