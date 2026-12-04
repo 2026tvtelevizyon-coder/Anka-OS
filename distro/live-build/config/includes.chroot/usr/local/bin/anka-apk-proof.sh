@@ -159,6 +159,22 @@ if [ "${BOSKB:-0}" -lt 4194304 ]; then
 	exit 1
 fi
 # konteyner servisi yol degisikligini gorsun
+# KOSU 22-26 KOK NEDENI (kosu 26'da set -x ile sucustu): Android init'in
+# 'Could not find android.hardware.sensors@1.0::ISensors/default for
+# ctl.interface_start' yeniden-deneme seli seri KONSOLO doyuruyor;
+# /dev/console'a yazan her komut (emit, set -x izi, nabiz) tampon
+# bosalmadigi icin SONSUZA dek bloklaniyor -> betik 'sessizce asili'
+# gorunuyordu (kosu 23/24/25/26). Conteyner konsolunu DOSYAYA yonlendir:
+# sel dosyaya akar, seri konsol marker'lara kalir.
+LXCC=/var/lib/waydroid/lxc/waydroid/config
+if [ -f "$LXCC" ]; then
+	if grep -q '^lxc.console.path' "$LXCC"; then
+		sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' "$LXCC"
+	else
+		echo 'lxc.console.path = /var/log/anka-android-console.log' >> "$LXCC"
+	fi
+	emit "lxc_konsol=$(grep -a '^lxc.console.path' "$LXCC" | head -n1 | tr -d ' \t')"
+fi
 systemctl restart waydroid-container >>"$LOGD" 2>&1 || true
 
 # 2) waydroid init oncesi kanal tanilamasi.
