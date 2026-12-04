@@ -277,7 +277,8 @@ DRI=$(ls /dev/dri/renderD* 2>/dev/null | tr '\n' ',' | sed 's/,$//')
 CFGF=/var/lib/waydroid/waydroid.cfg
 if [ -f "$CFGF" ]; then
 	grep -q '^\[properties\]' "$CFGF" 2>/dev/null || echo '[properties]' >> "$CFGF"
-	for KV in "ro.hardware.gralloc = default" "ro.hardware.egl = swiftshader"; do
+	for KV in "ro.hardware.gralloc = default" "ro.hardware.egl = swiftshader" \
+		"persist.waydroid.multi_windows = true"; do
 		K="${KV%% =*}"
 		grep -q "^${K}[ =]" "$CFGF" 2>/dev/null || echo "$KV" >> "$CFGF"
 	done
@@ -555,12 +556,15 @@ fi
 #    uyandiriyoruz; gerekirse etkinligi dogrudan Android'ten baslatiyoruz.
 buzu_coz >/dev/null
 wsh 60 shell -- input keyevent 224
+wsh 40 shell -- service list
+emit "svc_way=$(grep -ai waydroid < "$WOUT" | tr -d '\r\n' | cut -c1-120)"
 wsh 180 app launch "$PKG"
 LAUNCH_OUT=$(tr -d '
 ' < "$WOUT" | tr '
 ' '~' | cut -c1-180)
 PENCERE=""
 WDUMP=""
+AM_SHOWN=""
 PSTART=$SECONDS
 while [ $((SECONDS - PSTART)) -lt 480 ]; do
 	wsh 90 shell -- dumpsys window windows
@@ -574,10 +578,27 @@ while [ $((SECONDS - PSTART)) -lt 480 ]; do
 	buzu_coz >/dev/null
 	wsh 45 shell -- input keyevent 224
 	if [ $((SECONDS - PSTART)) -gt 120 ]; then
-		wsh 90 shell -- am start -n "$PKG/.MainActivity"
+		wsh 90 shell -- am start -W -n "$PKG/.MainActivity"
+		if [ -z "$AM_SHOWN" ]; then
+			AM_SHOWN=1
+			emit "am_start=$(tr -d '\r\n' < "$WOUT" | cut -c1-220)"
+		fi
 	fi
 	sleep 20
 done
+# Son caresi (kosu 34): launcher kategorisiyle monkey; am start componenti
+# tutmadiysa bile launchable activity'yi bulur. Pencereyi yeniden yokla.
+if [ -z "$PENCERE" ]; then
+	wsh 120 shell -- monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+	emit "monkey=$(tr -d '\r\n' < "$WOUT" | tail -c 200)"
+	sleep 45
+	wsh 90 shell -- dumpsys window windows
+	WDUMP=$(tr -d '\n' < "$WOUT")
+	if echo "$WDUMP" | grep -q "$PKG"; then
+		FOCUS=$(echo "$WDUMP" | grep -a "mCurrentFocus\|mFocusedApp" | head -n2 | tr '\n' ' ' | cut -c1-150)
+		PENCERE="var(monkey) focus=[$FOCUS]"
+	fi
+fi
 wsh 90 shell -- pidof "$PKG"
 PROC=$(tr -d '
 ' < "$WOUT" | tr '
