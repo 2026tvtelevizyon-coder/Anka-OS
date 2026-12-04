@@ -196,9 +196,27 @@ emit "ota dns=$(getent hosts ota.waydro.id >/dev/null 2>&1 && echo var || echo y
 #    --details-to-stdout: hata ayrintilari seri konsola dussun (waydroid uyarisi)
 #    -c/-v/-s: kanal ve imaj turunu kendimiz sabitliyoruz (bos channels.cfg
 #    veya eksik varsayilan bizi durdurmasin).
+# KOSU 28'de goruldu ki /var/lib/waydroid/lxc/waydroid/config henüz yokken
+# uygulanan yonlendirme SESSIZCE atlanir; config sonradan (konteyner/servis
+# baslatirken) SAPLONLARDAN uretilir ve sel eski konsola akmaya devam eder.
+# Bu yuzden once KAYNAK SAPLONLARI duzenlenir: uretilen her config dogar.
+for T in /usr/lib/waydroid/data/configs/config_base /usr/lib/waydroid/data/configs/config_[0-9]*; do
+	[ -f "$T" ] || continue
+	if grep -q '^lxc.console.path' "$T"; then
+		sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' "$T"
+	else
+		echo 'lxc.console.path = /var/log/anka-android-console.log' >> "$T"
+	fi
+done
+emit "saplon_konsol=$(grep -al 'lxc.console.path' /usr/lib/waydroid/data/configs/config_base 2>/dev/null | head -n1 | tr -d ' \t')"
 timeout 3000 waydroid --details-to-stdout init -f -c "$SYS_CH" -v "$VND_CH" -s VANILLA >>"$LOGD" 2>&1
 rc=$?
 emit "init_done rc=$rc"
+if [ -f /var/lib/waydroid/lxc/waydroid/config ]; then
+	grep -q '^lxc.console.path = /var/log/anka-android-console.log' /var/lib/waydroid/lxc/waydroid/config \
+		|| sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' /var/lib/waydroid/lxc/waydroid/config
+	emit "init_sonrasi_konsol=$(grep -a '^lxc.console.path' /var/lib/waydroid/lxc/waydroid/config | head -n1 | tr -d ' \t')"
+fi
 if [ "$rc" -ne 0 ]; then
 	# gercek hata metni (ERROR: ... / istisna tipi) + traceback'in BASI.
 	# tools/__init__.py once "ERROR: <mesaj>" yazar, ardindan traceback gelir;
@@ -242,6 +260,13 @@ UPRC=$?
 # 3) konteyner servisi + wayland oturumu icinde session
 systemctl restart waydroid-container >>"$LOGD" 2>&1 || true
 sleep 5
+# Konteyner BASLAMADAN son garanti: config yeniden uretilmisse bile sel
+# dosyaya aksin (lxc konsolu konteyner baslarken acar).
+if [ -f /var/lib/waydroid/lxc/waydroid/config ]; then
+	grep -q '^lxc.console.path = /var/log/anka-android-console.log' /var/lib/waydroid/lxc/waydroid/config \
+		|| sed -i 's|^lxc.console.path.*|lxc.console.path = /var/log/anka-android-console.log|' /var/lib/waydroid/lxc/waydroid/config
+	emit "restart_sonrasi_konsol=$(grep -a '^lxc.console.path' /var/lib/waydroid/lxc/waydroid/config | head -n1 | tr -d ' \t')"
+fi
 ( timeout 7200 waydroid session start >>"$LOGD" 2>&1 & )
 sleep 30
 # Ekrani boot beklemesinden ONCE acik tut: suspend->freeze zinciri boot
