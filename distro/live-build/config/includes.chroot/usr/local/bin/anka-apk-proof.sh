@@ -19,6 +19,16 @@ setsid sh -c 'i=0; while :; do i=$((i+1)); echo "ANKA nabiz $i" > /dev/console 2
 # betigin stdout'u journal'a gidiyor ve dokumler kayboluyordu.
 konsol() { echo "$*" > /dev/console 2>/dev/null || true; }
 dokum_konsol() { cat > /dev/console 2>/dev/null || true; }
+# KOSU 23/24 KOK NEDENI: `timeout` yalnizca dogrudan cocugu (waydroid python)
+# oldurur; D-state'e dusmus TORUN lxc-attach boruyu acik tutar, `tr|tail` EOF
+# gormez ve komut ikamesi SONSUZA dek bekler (2 sa boyunca tek bekle satiri
+# yoktu). Cozum: waydroid ciktisini boruya degil DOSYAYA yazdir; timeout ne
+# yaparsa yapsin dosya aninda okunur, asili torun kimseyi bloklamaz.
+WOUT=/tmp/anka-wsh.out
+wsh() { # wsh TIMEOUT_sn waydroid-arglari...
+	local T=$1; shift
+	timeout --kill-after=10 "$T" waydroid "$@" >"$WOUT" 2>&1 || true
+}
 
 # ---- Waydroid uyku/dondurma davranisi (kosu 20'de kanitlandi) ----
 # Android ekrani kapaninca IHardware.suspend() cagrilir; waydroid'de
@@ -48,7 +58,7 @@ ekrani_acik_tut() {
 		"settings put system screen_off_timeout 2147483647" \
 		"settings put global stay_on_while_plugged_in 7" \
 		"input keyevent 224"; do
-		timeout --kill-after=10 90 waydroid shell -- $c >>"$LOGD" 2>&1 || true
+		wsh 90 shell -- $c
 	done
 }
 
@@ -246,7 +256,8 @@ while :; do
 	# olduremedigi icin betik SONSUZA dek bekliyor (2 sa boyunca tek bekle
 	# satiri yoktu, nabiz calisti). Tur basinda unfreeze bunu kokten keser.
 	buzu_coz >/dev/null 2>&1
-	BOOT=$(timeout --kill-after=10 25 waydroid shell -- getprop sys.boot_completed 2>/dev/null | tr -d '\r' | tail -n1)
+	wsh 25 shell -- getprop sys.boot_completed
+	BOOT=$(tr -d '' < "$WOUT" | tail -n1)
 	if [ "$BOOT" = "1" ]; then
 		PLAT="evet(${WAITED}sn)"
 		break
@@ -258,18 +269,22 @@ while :; do
 	if [ $((i % 12)) -eq 0 ]; then
 		# tum init.svc.* durumlarini TEK seferde al: surfaceflinger/zygote
 		# yeniden baslayip duruyorsa (crash-loop) burada gorunur.
-		SVCS=$(timeout --kill-after=10 45 waydroid shell -- getprop 2>/dev/null | tr -d '\r' \
+		wsh 45 shell -- getprop
+		SVCS=$(tr -d '' < "$WOUT" \
 			| grep -aE "^\[init\.svc\.(surfaceflinger|zygote|zygote_secondary|bootanim|servicemanager|vold|hwservicemanager)\]" \
-			| tr -d '[]' | tr '\n' ' ' | cut -c1-260)
-		PKG=$(timeout --kill-after=10 45 waydroid shell -- pm path com.android.shell 2>/dev/null | tr -d '\r' | wc -l)
-		CRASH=$(timeout --kill-after=10 60 waydroid shell -- logcat -b crash -d 2>/dev/null | tr -d '\r' | tail -n 60 | grep -aiE "Abort message|F DEBUG|FATAL|surfaceflinger" | tail -n 1 | cut -c1-150)
+			| tr -d '[]' | tr '
+' ' ' | cut -c1-260)
+		wsh 45 shell -- pm path com.android.shell
+		PKG=$(tr -d '' < "$WOUT" | wc -l)
+		wsh 60 shell -- logcat -b crash -d
+		CRASH=$(tr -d '' < "$WOUT" | tail -n 60 | grep -aiE "Abort message|F DEBUG|FATAL|surfaceflinger" | tail -n 1 | cut -c1-150)
 		# Ilk crash goruldugu anda TAMPONUN TAMAMINI konsola bas: annotation
 		# butcesi sinirli ama log kanali (ci-artifacts b64) tasir; stack'i
 		# goremeden kosu 21'deki FATAL EXCEPTION'larin sahibi bilinemedi.
 		if [ -n "$CRASH" ] && [ -z "$CRASH_SHOWN" ]; then
 			CRASH_SHOWN=1
 			konsol "---- ANKA CRASH TAMPONU (ilk gorulme ${WAITED}sn) ----"
-			timeout --kill-after=10 60 waydroid shell -- logcat -b crash -d 2>/dev/null | tr -d '\r' | head -n 60 | dokum_konsol
+			wsh 60 shell -- logcat -b crash -d; tr -d '\r' < \"$WOUT\" | head -n 60 | dokum_konsol
 			konsol "---- ANKA CRASH TAMPONU SON ----"
 		fi
 		# Boot animasyonu swiftshader + TCG'de surekli YAZILIM render yapar;
@@ -278,12 +293,12 @@ while :; do
 		# goruntusunde bunun yerine baslatici gorunur (kanit icin daha iyi).
 		if [ -z "$BOOTANIM_STOP" ] && [ "$WAITED" -gt 300 ]; then
 			BOOTANIM_STOP=1
-			timeout --kill-after=10 45 waydroid shell -- stop bootanim >>"$LOGD" 2>&1 || true
+			wsh 45 shell -- stop bootanim
 			konsol "ANKA: bootanim durduruldu (${WAITED}sn) - swiftshader yukunu azalt"
 		fi
 		# Canli logcat'i sakla: konteyner olurse (kosu 22: Android init
 		# segfault -> yarim olu konteyner) baska dokum firsati olmayabilir.
-		timeout --kill-after=10 90 waydroid shell -- logcat -d 2>/dev/null | tr -d '\r' > /tmp/anka-logcat-live.txt || true
+		wsh 90 shell -- logcat -d; tr -d '' < "$WOUT" > /tmp/anka-logcat-live.txt || true
 		# Konteyner OLDU ise 60 dk beklemenin anlami yok: erken fail + tam
 		# dokum. FROZEN hariC (boot sirasinda ekran kararmasi normaldir).
 		KD=$(konteyner_durumu)
@@ -295,7 +310,7 @@ while :; do
 		if [ "$OLU" -ge 3 ]; then
 			konsol "---- ANKA KONTEYNER OLU: durum=${KD:-yok} (${WAITED}sn) ----"
 			tail -n 40 /tmp/anka-logcat-live.txt 2>/dev/null | dokum_konsol
-			timeout --kill-after=10 60 waydroid shell -- logcat -b crash -d 2>/dev/null | tr -d '\r' | head -n 60 | dokum_konsol
+			wsh 60 shell -- logcat -b crash -d; tr -d '\r' < \"$WOUT\" | head -n 60 | dokum_konsol
 			konsol "---- ANKA KONTEYNER OLU SON ----"
 			emit "fail konteyner_olu durum=${KD:-yok} ${WAITED}sn"
 			exit 1
@@ -304,7 +319,8 @@ while :; do
 	fi
 	sleep 20
 done
-SDK=$(timeout --kill-after=10 60 waydroid shell -- getprop ro.build.version.sdk 2>/dev/null | tr -d '\r' | tail -n1)
+wsh 60 shell -- getprop ro.build.version.sdk
+SDK=$(tr -d '' < "$WOUT" | tail -n1)
 [ -n "$SDK" ] || SDK=$(timeout 60 waydroid prop get ro.build.version.sdk 2>/dev/null | tr -d '\r' | tail -n1)
 emit "android_acildi=$PLAT boot=${BOOT:-0} sdk=${SDK:-yok} ip=$(timeout 60 waydroid status 2>/dev/null | awk -F'\t' '/IP address/{print $2}')"
 if [ "$PLAT" = "hayir" ]; then
@@ -314,17 +330,19 @@ if [ "$PLAT" = "hayir" ]; then
 		| sed 's/^/ANKA_APKPROOF: boot_log=/' > "$OUT" || true
 	# Android tarafi logu AYRI dosyaya al: $LOGD waydroid istemci loguyla
 	# karistik ve grep desenleri logcat'in 'E tag( pid):' bicimini kaciriyordu.
-	timeout --kill-after=10 180 waydroid shell -- logcat -d 2>/dev/null | tr -d '\r' >/tmp/anka-logcat.txt 2>&1 || true
+	wsh 180 shell -- logcat -d; tr -d '' < "$WOUT" > /tmp/anka-logcat.txt || true
 	emit "logcat_satir=$(wc -l </tmp/anka-logcat.txt 2>/dev/null) bayt=$(wc -c </tmp/anka-logcat.txt 2>/dev/null)"
 	grep -aiE "FATAL|ANR in|Watchdog|boot_completed|Boot is finished|BootAnimation|E SurfaceFlinger|E gralloc|E hwcomposer|E libEGL|E OpenGLRenderer" \
 		/tmp/anka-logcat.txt 2>/dev/null | tail -n 3 | tr '\n' '~' | cut -c1-420 \
 		| sed 's/^/ANKA_APKPROOF: logcat_kritik=/' > "$OUT" || true
 	tail -n 2 /tmp/anka-logcat.txt 2>/dev/null | tr '\n' '~' | cut -c1-300 \
 		| sed 's/^/ANKA_APKPROOF: logcat_son=/' > "$OUT" || true
-	timeout --kill-after=10 120 waydroid shell -- logcat -b crash -d 2>/dev/null | tr -d '\r' >/tmp/anka-crash.txt 2>&1 || true
+	wsh 120 shell -- logcat -b crash -d; tr -d '' < "$WOUT" > /tmp/anka-crash.txt || true
 	grep -aiE "Abort message|F DEBUG|FATAL" /tmp/anka-crash.txt 2>/dev/null | tail -n 2 | tr '\n' '~' | cut -c1-400 \
 		| sed 's/^/ANKA_APKPROOF: crash=/' > "$OUT" || true
-	emit "ic_dri=$(timeout --kill-after=10 45 waydroid shell -- ls /dev/dri 2>/dev/null | tr -d '\r' | tr '\n' ',' | cut -c1-100)"
+	wsh 45 shell -- ls /dev/dri
+	emit "ic_dri=$(tr -d '' < "$WOUT" | tr '
+' ',' | cut -c1-100)"
 	# Konsola (log kanalina) ayrinti: annotation butcesi sinirli, b64 kanali degil.
 	konsol "---- ANKA BOOT ILERLEMESI (logcat kuyrugu) ----"
 	grep -aiE "SystemServerTiming|ActivityTaskManager|PackageManager|BootAnimation|Zygote|system_server|Watchdog|sensors" /tmp/anka-logcat.txt 2>/dev/null | tail -n 25 | dokum_konsol
@@ -387,12 +405,16 @@ done
 LIST=""
 PM=""
 for _ in $(seq 1 8); do
-	[ -n "$LIST" ] || LIST=$(timeout 120 waydroid app list 2>/dev/null | grep -iE "newpipe|schabi" | head -n2 | tr '\n' ';')
-	[ -n "$PM" ] || PM=$(timeout --kill-after=10 120 waydroid shell -- pm list packages 2>/dev/null | tr -d '\r' | grep -iE "newpipe|schabi" | head -n2 | tr '\n' ';')
+	if [ -z "$LIST" ]; then wsh 120 app list; LIST=$(grep -iE "newpipe|schabi" < "$WOUT" | head -n2 | tr '
+' ';'); fi
+	if [ -z "$PM" ]; then wsh 120 shell -- pm list packages; PM=$(tr -d '' < "$WOUT" | grep -iE "newpipe|schabi" | head -n2 | tr '
+' ';'); fi
 	[ -n "$LIST" ] && [ -n "$PM" ] && break
 	sleep 10
 done
-emit "list=${LIST:-BOS} pm=${PM:-BOS} appsayi=$(timeout 120 waydroid app list 2>/dev/null | wc -l) konteyner=${CST:-bilinmiyor}"
+wsh 120 app list
+APP_SAYI=$(wc -l < "$WOUT")
+emit "list=${LIST:-BOS} pm=${PM:-BOS} appsayi=$APP_SAYI konteyner=${CST:-bilinmiyor}"
 if [ -z "$LIST" ] && [ -z "$PM" ]; then
 	# ne app list ne pm paketi gormuyor: kurulum kanitlanmadi
 	tail -n 8 "$LOGD" 2>/dev/null | tr '\n' '~' | cut -c1-500 \
@@ -407,26 +429,31 @@ fi
 #    yuzden ciktiyi marker'a tasiyor, her turda buzu cozüyor ve ekrani
 #    uyandiriyoruz; gerekirse etkinligi dogrudan Android'ten baslatiyoruz.
 buzu_coz >/dev/null
-timeout --kill-after=10 60 waydroid shell -- input keyevent 224 >>"$LOGD" 2>&1 || true
-LAUNCH_OUT=$(timeout 180 waydroid app launch "$PKG" 2>&1 | tr -d '\r' | tr '\n' '~' | cut -c1-180)
+wsh 60 shell -- input keyevent 224
+wsh 180 app launch "$PKG"
+LAUNCH_OUT=$(tr -d '' < "$WOUT" | tr '
+' '~' | cut -c1-180)
 PENCERE=""
 WDUMP=""
 PSTART=$SECONDS
 while [ $((SECONDS - PSTART)) -lt 480 ]; do
-	WDUMP=$(timeout --kill-after=10 90 waydroid shell -- dumpsys window windows 2>/dev/null | tr -d '\r')
+	wsh 90 shell -- dumpsys window windows
+	WDUMP=$(tr -d '' < "$WOUT")
 	if echo "$WDUMP" | grep -q "$PKG"; then
 		FOCUS=$(echo "$WDUMP" | grep -a "mCurrentFocus\|mFocusedApp" | head -n2 | tr '\n' ' ' | cut -c1-150)
 		PENCERE="var focus=[$FOCUS]"
 		break
 	fi
 	buzu_coz >/dev/null
-	timeout --kill-after=10 45 waydroid shell -- input keyevent 224 >>"$LOGD" 2>&1 || true
+	wsh 45 shell -- input keyevent 224
 	if [ $((SECONDS - PSTART)) -gt 120 ]; then
-		timeout --kill-after=10 90 waydroid shell -- am start -n "$PKG/.MainActivity" >>"$LOGD" 2>&1 || true
+		wsh 90 shell -- am start -n "$PKG/.MainActivity"
 	fi
 	sleep 20
 done
-PROC=$(timeout --kill-after=10 90 waydroid shell -- pidof "$PKG" 2>/dev/null | tr -d '\r' | tr '\n' ' ')
+wsh 90 shell -- pidof "$PKG"
+PROC=$(tr -d '' < "$WOUT" | tr '
+' ' ')
 if [ -n "$PENCERE" ]; then
 	emit "pencere $PENCERE pid=${PROC:-yok} durum=$(konteyner_durumu) launch=[$LAUNCH_OUT]"
 	# cizim icin ek sure: goruntu bundan sonra alinir (swiftshader + TCG yavas)
@@ -434,7 +461,7 @@ if [ -n "$PENCERE" ]; then
 else
 	WLIST=$(echo "$WDUMP" | grep -a "Window #" | head -n4 | tr '\n' '~' | cut -c1-240)
 	emit "pencere YOK pid=${PROC:-yok} durum=$(konteyner_durumu) launch=[$LAUNCH_OUT] pencereler=[$WLIST]"
-	timeout --kill-after=10 180 waydroid shell -- logcat -d 2>/dev/null | tr -d '\r' >/tmp/anka-logcat.txt || true
+	wsh 180 shell -- logcat -d; tr -d '' < "$WOUT" > /tmp/anka-logcat.txt || true
 	grep -aiE "FATAL|ANR in|AndroidRuntime|ActivityTaskManager" /tmp/anka-logcat.txt 2>/dev/null \
 		| tail -n 3 | tr '\n' '~' | cut -c1-400 \
 		| sed 's/^/ANKA_APKPROOF: pencere_log=/' > "$OUT" || true
