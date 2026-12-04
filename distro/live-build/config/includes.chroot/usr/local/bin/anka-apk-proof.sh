@@ -32,6 +32,14 @@ OUTN="$OUT" setsid sh -c 'i=0; while :; do i=$((i+1)); echo "ANKA nabiz $i" > "$
 # betigin stdout'u journal'a gidiyor ve dokumler kayboluyordu.
 konsol() { echo "$*" > "$OUT" 2>/dev/null || true; }
 dokum_konsol() { cat > "$OUT" 2>/dev/null || true; }
+# jdump BIRIM SATIR: bir systemd biriminin journal'ini konsola dok.
+# Kosu 31/32'de konteyner 250-633sn'de STOPPED oldu ama nedeni hicbir
+# marker'da yoktu: waydroid-container servisinin kendi logu (lxc-stop /
+# timeout / Android init hatasi) tek gercek kaynaktir.
+jdump() { # jdump birim satir
+	konsol "---- ANKA journal ${1:-?} (son ${2:-60}) ----"
+	timeout 25 journalctl -u "${1:-waydroid-container}" --no-pager -n "${2:-60}" 2>&1 | dokum_konsol
+}
 # KOSU 23/24 KOK NEDENI: `timeout` yalnizca dogrudan cocugu (waydroid python)
 # oldurur; D-state'e dusmus TORUN lxc-attach boruyu acik tutar, `tr|tail` EOF
 # gormez ve komut ikamesi SONSUZA dek bekler (2 sa boyunca tek bekle satiri
@@ -64,14 +72,28 @@ konteyner_durumu() {
 buzu_coz() {
 	st=$(konteyner_durumu)
 	i=0
-	while [ "$st" = "Container:FROZEN" ] && [ "$i" -lt 6 ]; do
+	while [ "$st" = "Container:FROZEN" ] && [ "$i" -lt 3 ]; do
 		i=$((i + 1))
-		timeout 90 waydroid container unfreeze >>"$LOGD" 2>&1 || true
+		timeout --kill-after=10 30 waydroid container unfreeze >>"$LOGD" 2>&1 || true
 		st=$(konteyner_durumu)
 	done
 	echo "${st:-Container:bilinmiyor}"
 }
 ekrani_acik_tut() {
+	# ONEMLI (kosu 32 teshisi): boot tamamlanmadan 'svc power stayon'
+	# calistirilinca Android tarafinda IPowerManager.wakeUp NullPointerException
+	# FATAL EXCEPTION uretiyor ve crash tamponunu BIZIM hatamizla dolduruyor;
+	# gercek olum nedeni gorulemiyordu. Once boot_completed=1 bekle.
+	i=0
+	while [ "$i" -lt 90 ]; do
+		i=$((i + 1))
+		wsh 25 shell -- getprop sys.boot_completed
+		if [ "$(tr -d '\r\n' < "$WOUT" 2>/dev/null | tail -n1)" = "1" ]; then
+			konsol "ANKA ekrani_acik_tut: boot tamamlandi (${i} deneme), ekran ayarlari uygulanıyor"
+			break
+		fi
+		sleep 20
+	done
 	for c in "svc power stayon true" \
 		"settings put system screen_off_timeout 2147483647" \
 		"settings put global stay_on_while_plugged_in 7" \
@@ -306,6 +328,7 @@ WAIT_START=$SECONDS
 i=0
 WAITED=0
 OLU=0
+DIRILT=0
 CRASH_SHOWN=""
 BOOTANIM_STOP=""
 while :; do
@@ -373,15 +396,46 @@ while :; do
 		else
 			OLU=0
 		fi
+		# DIRILTME (kosu 31/32): konteyner 250-633sn arasinda KENDILIGINDEN
+		# STOPPED oluyor ve kosu orada bitiyordu. Olumun NEDENINI journal
+		# dokumuyle kaydet, sonra konteyneri+oturumu yeniden baslat ve
+		# BEKLEMEYE DEVAM ET (en fazla 2 kez). Boylece tek kosuda hem
+		# olum nedeni adlandirilir hem de gecici bir olumse kanit yine de
+		# uretilir. Ikinci olumde fail + tam dokum.
+		if [ "$OLU" -ge 3 ] && [ "$DIRILT" -lt 2 ]; then
+			DIRILT=$((DIRILT + 1))
+			OLU=0
+			konsol "---- ANKA KONTEYNER OLDU, DIRILTME ${DIRILT}/2 (${WAITED}sn, saat=$(date -u +%H:%M:%S)) ----"
+			jdump "waydroid-container" 90
+			jdump "waydroid-session@" 40
+			timeout 30 systemctl restart waydroid-container >/dev/null 2>&1 || true
+			sleep 8
+			timeout --kill-after=10 60 waydroid session start >/dev/null 2>&1 &
+			sleep 25
+			konsol "---- ANKA DIRILTME ${DIRILT} sonrasi durum: $(konteyner_durumu) ----"
+		fi
 		if [ "$OLU" -ge 3 ]; then
 			konsol "---- ANKA KONTEYNER OLU: durum=${KD:-yok} (${WAITED}sn) ----"
+			# Kosu 31/32: konteyner 250-633sn arasi STOPPED oluyor ama NEDEN
+			# oldugu gorulemiyordu (Android crash tamponunda yalnizca bizim
+			# 'svc power stayon' FATAL'imiz vardi). Olum aninda host servis
+			# gunlukleri + lxc izi + OOM kontrolu dokulur: konteyneri kim
+			# durdurdu (systemd timeout / lxc hatasi / Android init) ancak
+			# boyle adlandirilabilir.
+			jdump "waydroid-container" 70
+			jdump "waydroid-session@" 30
+			konsol "---- ANKA OLU dmesg (son 25) ----"
+			timeout 20 dmesg 2>/dev/null | grep -aiE "oom|kill|lxc|waydroid|binder" | tail -n 25 | dokum_konsol
+			konsol "---- ANKA OLU lxc izi ----"
+			timeout 20 lxc-info -P /var/lib/waydroid/lxc -n waydroid 2>&1 | dokum_konsol
+			timeout 20 cat /var/lib/waydroid/lxc/waydroid/lxc.conf 2>/dev/null | tail -n 12 | dokum_konsol
 			tail -n 40 /tmp/anka-logcat-live.txt 2>/dev/null | dokum_konsol
 			wsh 60 shell -- logcat -b crash -d; tr -d '\r' < "$WOUT" | head -n 60 | dokum_konsol
 			konsol "---- ANKA KONTEYNER OLU SON ----"
 			emit "fail konteyner_olu durum=${KD:-yok} ${WAITED}sn"
 			exit 1
 		fi
-		emit "bekle_${WAITED}sn boot=${BOOT:-0} pm=${PKG} svc=${SVCS:-bos} crash=${CRASH:-yok}"
+		emit "bekle_${WAITED}sn saat=$(date -u +%H:%M:%S) boot=${BOOT:-0} pm=${PKG} svc=${SVCS:-bos} crash=${CRASH:-yok}"
 	fi
 	sleep 20
 done
