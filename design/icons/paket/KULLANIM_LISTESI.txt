@@ -1,0 +1,598 @@
+ANKA OS VEKTÖREL İKON PAKETİ - KULLANIM VE DOSYA LİSTESİ
+=======================================================
+Toplam İkon Sayısı: 192 (Masaüstü + Görev Çubuğu = 384 SVG)
+
+
+[DOSYALAR (DOSYA YÖNETICISI)]
+-------------------------------------------------------
+- Klasör (FolderIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Klasör.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Klasör.svg
+- Açık Klasör (FolderOpenIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Açık Klasör.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Açık Klasör.svg
+- Yeni Klasör (FolderPlusIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Yeni Klasör.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Yeni Klasör.svg
+- Şifreli Klasör (FolderLockIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Şifreli Klasör.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Şifreli Klasör.svg
+- Eşitlenen Klasör (FolderSyncIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Eşitlenen Klasör.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Eşitlenen Klasör.svg
+- Paylaşılan Klasör (FolderSharedIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Paylaşılan Klasör.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Paylaşılan Klasör.svg
+- Genel Dosya (FileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Genel Dosya.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Genel Dosya.svg
+- Android Uygulama (.apk) (ApkFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Android Uygulama (.apk).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Android Uygulama (.apk).svg
+- Uygulama (.exe) (ExeFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Uygulama (.exe).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Uygulama (.exe).svg
+- Disk İmajı (.iso / .dmg) (DmgFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Disk İmajı (.iso - .dmg).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Disk İmajı (.iso - .dmg).svg
+- Paket (.deb / .pkg) (DebFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Paket (.deb - .pkg).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Paket (.deb - .pkg).svg
+- PDF Belgesi (.pdf) (PdfFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/PDF Belgesi (.pdf).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/PDF Belgesi (.pdf).svg
+- Metin Belgesi (.txt) (TxtFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Metin Belgesi (.txt).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Metin Belgesi (.txt).svg
+- Markdown (.md) (MarkdownFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Markdown (.md).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Markdown (.md).svg
+- Belge (.docx) (DocumentFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Belge (.docx).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Belge (.docx).svg
+- Tablo (.xlsx / .csv) (SpreadsheetFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Tablo (.xlsx - .csv).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Tablo (.xlsx - .csv).svg
+- Sunum (.pptx) (PresentationFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Sunum (.pptx).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Sunum (.pptx).svg
+- Resim (.png / .jpg) (ImageFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Resim (.png - .jpg).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Resim (.png - .jpg).svg
+- Vektör (.svg / .ai) (VectorFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Vektör (.svg - .ai).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Vektör (.svg - .ai).svg
+- Video (.mp4 / .mkv) (VideoFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Video (.mp4 - .mkv).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Video (.mp4 - .mkv).svg
+- Müzik (.mp3 / .flac) (MusicFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Müzik (.mp3 - .flac).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Müzik (.mp3 - .flac).svg
+- Arşiv (.zip / .rar) (ArchiveFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Arşiv (.zip - .rar).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Arşiv (.zip - .rar).svg
+- Kaynak Kod (.ts / .py) (CodeFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Kaynak Kod (.ts - .py).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Kaynak Kod (.ts - .py).svg
+- Yapılandırma (.json) (JsonFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Yapılandırma (.json).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Yapılandırma (.json).svg
+- Betik (.sh / .bat) (ScriptFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Betik (.sh - .bat).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Betik (.sh - .bat).svg
+- Sistem Dosyası (.sys) (SysFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Sistem Dosyası (.sys).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Sistem Dosyası (.sys).svg
+- Günlük Dosyası (.log) (LogFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Günlük Dosyası (.log).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Günlük Dosyası (.log).svg
+- Yazı Tipi (.ttf / .otf) (FontFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Yazı Tipi (.ttf - .otf).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Yazı Tipi (.ttf - .otf).svg
+- Veritabanı (.db / .sql) (DatabaseFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Veritabanı (.db - .sql).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Veritabanı (.db - .sql).svg
+- Sertifika (.crt / .pem) (CertificateFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Sertifika (.crt - .pem).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Sertifika (.crt - .pem).svg
+- Anahtar (.key / .pub) (KeyFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Anahtar (.key - .pub).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Anahtar (.key - .pub).svg
+- 3D Model (.glb / .obj) (Model3DFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/3D Model (.glb - .obj).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/3D Model (.glb - .obj).svg
+- Kısayol (.lnk / Symlink) (ShortcutFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Kısayol (.lnk - Symlink).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Kısayol (.lnk - Symlink).svg
+- Bozuk / Bilinmeyen Dosya (BrokenFileIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Dosyalar (Dosya Yöneticisi)/Bozuk - Bilinmeyen Dosya.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Dosyalar (Dosya Yöneticisi)/Bozuk - Bilinmeyen Dosya.svg
+
+[SISTEM VE DONANIM]
+-------------------------------------------------------
+- ANKA OS Başlat (AnkaLogoIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/ANKA OS Başlat.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/ANKA OS Başlat.svg
+- Ana Sayfa / Ev (HomeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Ana Sayfa - Ev.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Ana Sayfa - Ev.svg
+- Ayarlar (SettingsIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Ayarlar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Ayarlar.svg
+- Denetim Masası (SlidersIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Denetim Masası.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Denetim Masası.svg
+- Çöp Kutusu (TrashIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Çöp Kutusu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Çöp Kutusu.svg
+- Dolu Çöp Kutusu (TrashFullIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Dolu Çöp Kutusu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Dolu Çöp Kutusu.svg
+- Sistem Araması (SearchIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Sistem Araması.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Sistem Araması.svg
+- Monitör / Ekran (MonitorIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Monitör - Ekran.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Monitör - Ekran.svg
+- Çoklu Ekran (DualDisplayIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Çoklu Ekran.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Çoklu Ekran.svg
+- Dizüstü Bilgisayar (LaptopIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Dizüstü Bilgisayar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Dizüstü Bilgisayar.svg
+- Telefon Bağlantısı (SmartphoneIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Telefon Bağlantısı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Telefon Bağlantısı.svg
+- Tablet Cihaz (TabletIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Tablet Cihaz.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Tablet Cihaz.svg
+- İşlemci (CPU) (CpuIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/İşlemci (CPU).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/İşlemci (CPU).svg
+- Ekran Kartı (GPU) (GpuIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Ekran Kartı (GPU).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Ekran Kartı (GPU).svg
+- Bellek (RAM) (RamIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Bellek (RAM).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Bellek (RAM).svg
+- Sabit Disk (HDD / SSD) (HardDriveIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Sabit Disk (HDD - SSD).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Sabit Disk (HDD - SSD).svg
+- NVMe / M.2 Disk (NvmeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/NVMe - M.2 Disk.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/NVMe - M.2 Disk.svg
+- USB Bellek (UsbDriveIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/USB Bellek.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/USB Bellek.svg
+- USB Bağlantısı (UsbPortIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/USB Bağlantısı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/USB Bağlantısı.svg
+- SD Kart (SdCardIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/SD Kart.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/SD Kart.svg
+- Optik Disk (CD / DVD) (DiscIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Optik Disk (CD - DVD).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Optik Disk (CD - DVD).svg
+- Disk Bölümleme (PartitionIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Disk Bölümleme.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Disk Bölümleme.svg
+- Klavye (KeyboardIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Klavye.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Klavye.svg
+- Fare (MouseIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Fare.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Fare.svg
+- Oyun Kumandası (GamepadIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Oyun Kumandası.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Oyun Kumandası.svg
+- Yazıcı (PrinterIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Yazıcı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Yazıcı.svg
+- Tarayıcı (Scanner) (ScannerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Tarayıcı (Scanner).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Tarayıcı (Scanner).svg
+- Web Kamerası (WebcamIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Web Kamerası.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Web Kamerası.svg
+- Kulaklık (HeadphonesIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Kulaklık.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Kulaklık.svg
+- Mikrofon (MicrophoneIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Mikrofon.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Mikrofon.svg
+- Batarya (BatteryIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Batarya.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Batarya.svg
+- Şarj Oluyor (BatteryChargingIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Şarj Oluyor.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Şarj Oluyor.svg
+- Düşük Batarya (BatteryLowIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Düşük Batarya.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Düşük Batarya.svg
+- Güç / Kapat (PowerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Güç - Kapat.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Güç - Kapat.svg
+- Yeniden Başlat (RestartIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Yeniden Başlat.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Yeniden Başlat.svg
+- Uyku Modu (SleepIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Uyku Modu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Uyku Modu.svg
+- Soğutma Fanı (FanIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Soğutma Fanı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Soğutma Fanı.svg
+- Sıcaklık Sensörü (ThermometerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Sıcaklık Sensörü.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Sıcaklık Sensörü.svg
+- Saat (ClockIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Sistem ve Donanım/Saat.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Sistem ve Donanım/Saat.svg
+
+[AĞ VE GÜVENLIK]
+-------------------------------------------------------
+- Wi-Fi Bağlantısı (WifiIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Wi-Fi Bağlantısı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Wi-Fi Bağlantısı.svg
+- Wi-Fi Kapalı (WifiOffIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Wi-Fi Kapalı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Wi-Fi Kapalı.svg
+- Kablolu Ağ (Ethernet) (EthernetIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kablolu Ağ (Ethernet).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kablolu Ağ (Ethernet).svg
+- Bluetooth (BluetoothIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Bluetooth.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Bluetooth.svg
+- Uçak Modu (AirplaneModeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Uçak Modu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Uçak Modu.svg
+- Erişim Noktası (Hotspot) (HotspotIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Erişim Noktası (Hotspot).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Erişim Noktası (Hotspot).svg
+- VPN Tüneli (VpnIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/VPN Tüneli.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/VPN Tüneli.svg
+- Ağ Cihazları (NetworkIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Ağ Cihazları.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Ağ Cihazları.svg
+- Modem / Yönlendirici (RouterIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Modem - Yönlendirici.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Modem - Yönlendirici.svg
+- Sunucu (ServerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Sunucu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Sunucu.svg
+- Bulut Depolama (CloudIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Bulut Depolama.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Bulut Depolama.svg
+- Bulut Eşitleme (CloudSyncIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Bulut Eşitleme.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Bulut Eşitleme.svg
+- Çevrimdışı Bulut (CloudOffIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Çevrimdışı Bulut.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Çevrimdışı Bulut.svg
+- Sistem Güvenliği (ShieldIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Sistem Güvenliği.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Sistem Güvenliği.svg
+- Güvenlik Duvarı (FirewallIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Güvenlik Duvarı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Güvenlik Duvarı.svg
+- Kilitli (LockIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kilitli.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kilitli.svg
+- Kilit Açık (UnlockIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kilit Açık.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kilit Açık.svg
+- Parola / Anahtar (KeyIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Parola - Anahtar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Parola - Anahtar.svg
+- Parmak İzi (FingerprintIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Parmak İzi.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Parmak İzi.svg
+- Yüz Tanıma (FaceIdIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Yüz Tanıma.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Yüz Tanıma.svg
+- Gizli Mod (IncognitoIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Gizli Mod.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Gizli Mod.svg
+- Kullanıcı (UserIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kullanıcı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kullanıcı.svg
+- Kullanıcı Grupları (UsersIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Kullanıcı Grupları.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Kullanıcı Grupları.svg
+- Yönetici / Root (Sudo) (UserAdminIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Ağ ve Güvenlik/Yönetici - Root (Sudo).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Ağ ve Güvenlik/Yönetici - Root (Sudo).svg
+
+[UYGULAMALAR VE GELIŞTIRICI]
+-------------------------------------------------------
+- Terminal / Uçbirim (TerminalIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Terminal - Uçbirim.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Terminal - Uçbirim.svg
+- Web Tarayıcı (BrowserIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Web Tarayıcı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Web Tarayıcı.svg
+- Uygulama Mağazası (StoreIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Uygulama Mağazası.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Uygulama Mağazası.svg
+- Android Alt Sistemi (AndroidIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Android Alt Sistemi.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Android Alt Sistemi.svg
+- E-posta (MailIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/E-posta.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/E-posta.svg
+- Mesajlar (MessagesIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Mesajlar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Mesajlar.svg
+- Takvim (CalendarIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Takvim.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Takvim.svg
+- Kişiler / Rehber (ContactsIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Kişiler - Rehber.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Kişiler - Rehber.svg
+- Notlar (NotesIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Notlar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Notlar.svg
+- Hesap Makinesi (CalculatorIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Hesap Makinesi.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Hesap Makinesi.svg
+- Hava Durumu (WeatherIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Hava Durumu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Hava Durumu.svg
+- Haritalar (MapsIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Haritalar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Haritalar.svg
+- Fotoğraflar / Galeri (PhotosIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Fotoğraflar - Galeri.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Fotoğraflar - Galeri.svg
+- Kamera (CameraIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Kamera.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Kamera.svg
+- Müzik Çalar (MusicPlayerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Müzik Çalar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Müzik Çalar.svg
+- Medya Oynatıcı (VideoPlayerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Medya Oynatıcı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Medya Oynatıcı.svg
+- Ses Kaydedici (VoiceRecorderIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Ses Kaydedici.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Ses Kaydedici.svg
+- Çizim Stüdyosu (PaintIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Çizim Stüdyosu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Çizim Stüdyosu.svg
+- Metin Düzenleyici (TextEditorIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Metin Düzenleyici.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Metin Düzenleyici.svg
+- Görev Yöneticisi (TaskManagerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Görev Yöneticisi.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Görev Yöneticisi.svg
+- Kayıt Defteri / Ağaç (RegistryIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Kayıt Defteri - Ağaç.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Kayıt Defteri - Ağaç.svg
+- Veritabanı Yöneticisi (DatabaseIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Veritabanı Yöneticisi.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Veritabanı Yöneticisi.svg
+- Paket Yöneticisi (PackageManagerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Paket Yöneticisi.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Paket Yöneticisi.svg
+- Sanal Makine (VM) (VirtualMachineIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Sanal Makine (VM).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Sanal Makine (VM).svg
+- Konteyner / Sandbox (ContainerIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Konteyner - Sandbox.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Konteyner - Sandbox.svg
+- Sürüm Kontrolü (Git) (GitBranchIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Sürüm Kontrolü (Git).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Sürüm Kontrolü (Git).svg
+- Hata Ayıklayıcı (BugIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Hata Ayıklayıcı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Hata Ayıklayıcı.svg
+- Yedekleme ve Geri Yükle (BackupIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Yedekleme ve Geri Yükle.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Yedekleme ve Geri Yükle.svg
+- Sistem Güncelleme (UpdateIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Uygulamalar ve Geliştirici/Sistem Güncelleme.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Uygulamalar ve Geliştirici/Sistem Güncelleme.svg
+
+[MEDYA, PENCERE VE ERIŞILEBILIRLIK]
+-------------------------------------------------------
+- Ses Yüksek (VolumeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ses Yüksek.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ses Yüksek.svg
+- Ses Düşük (VolumeLowIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ses Düşük.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ses Düşük.svg
+- Sessiz (VolumeMuteIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Sessiz.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Sessiz.svg
+- Oynat (PlayIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Oynat.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Oynat.svg
+- Duraklat (PauseIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Duraklat.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Duraklat.svg
+- Durdur (StopIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Durdur.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Durdur.svg
+- Önceki Parça (SkipBackIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Önceki Parça.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Önceki Parça.svg
+- Sonraki Parça (SkipForwardIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Sonraki Parça.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Sonraki Parça.svg
+- Tekrarla (RepeatIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Tekrarla.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Tekrarla.svg
+- Karıştır (ShuffleIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Karıştır.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Karıştır.svg
+- Ekran Parlaklığı (BrightnessIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Parlaklığı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Parlaklığı.svg
+- Gece Işığı / Koyu Tema (NightLightIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Gece Işığı - Koyu Tema.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Gece Işığı - Koyu Tema.svg
+- Bildirimler (BellIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Bildirimler.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Bildirimler.svg
+- Rahatsız Etme (DND) (BellOffIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Rahatsız Etme (DND).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Rahatsız Etme (DND).svg
+- Pencereyi Küçült (WindowMinimizeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Pencereyi Küçült.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Pencereyi Küçült.svg
+- Pencereyi Büyüt (WindowMaximizeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Pencereyi Büyüt.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Pencereyi Büyüt.svg
+- Bölünmüş Ekran (Tiling) (WindowSplitIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Bölünmüş Ekran (Tiling).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Bölünmüş Ekran (Tiling).svg
+- Sanal Masaüstleri (WorkspacesIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Sanal Masaüstleri.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Sanal Masaüstleri.svg
+- Resim İçinde Resim (PiP) (PictureInPictureIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Resim İçinde Resim (PiP).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Resim İçinde Resim (PiP).svg
+- Ekran Görüntüsü (ScreenshotIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Görüntüsü.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Görüntüsü.svg
+- Ekran Kaydı (ScreenRecordIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Kaydı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Kaydı.svg
+- Ekran Yansıt (Cast) (CastIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Yansıt (Cast).svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Yansıt (Cast).svg
+- Erişilebilirlik (AccessibilityIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Erişilebilirlik.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Erişilebilirlik.svg
+- Ekran Büyüteci (MagnifierIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Ekran Büyüteci.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Ekran Büyüteci.svg
+- Dil ve Bölge (GlobeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Dil ve Bölge.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Dil ve Bölge.svg
+- Klavye Düzeni / Çeviri (KeyboardLayoutIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Medya, Pencere ve Erişilebilirlik/Klavye Düzeni - Çeviri.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Medya, Pencere ve Erişilebilirlik/Klavye Düzeni - Çeviri.svg
+
+[AKSIYONLAR VE ARAYÜZ]
+-------------------------------------------------------
+- Ekle (PlusIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Ekle.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Ekle.svg
+- Çıkar (MinusIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Çıkar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Çıkar.svg
+- Onay (CheckIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Onay.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Onay.svg
+- İptal / Kapat (CrossIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/İptal - Kapat.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/İptal - Kapat.svg
+- Düzenle (EditIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Düzenle.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Düzenle.svg
+- Kopyala (CopyIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kopyala.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kopyala.svg
+- Kes (CutIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kes.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kes.svg
+- Yapıştır / Pano (PasteIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yapıştır - Pano.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yapıştır - Pano.svg
+- Kaydet (SaveIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kaydet.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kaydet.svg
+- İndir (DownloadIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/İndir.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/İndir.svg
+- Yükle (UploadIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yükle.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yükle.svg
+- Paylaş (ShareIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Paylaş.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Paylaş.svg
+- Gönder (SendIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Gönder.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Gönder.svg
+- Yenile (RefreshIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yenile.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yenile.svg
+- Geri Al (UndoIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Geri Al.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Geri Al.svg
+- Yinele (RedoIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yinele.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yinele.svg
+- Menü (MenuIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Menü.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Menü.svg
+- Diğer Seçenekler (MoreIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Diğer Seçenekler.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Diğer Seçenekler.svg
+- Izgara Görünümü (GridIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Izgara Görünümü.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Izgara Görünümü.svg
+- Liste Görünümü (ListIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Liste Görünümü.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Liste Görünümü.svg
+- Komut / Kısayol (CommandIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Komut - Kısayol.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Komut - Kısayol.svg
+- Yer İmi (BookmarkIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yer İmi.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yer İmi.svg
+- Favori / Yıldız (StarIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Favori - Yıldız.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Favori - Yıldız.svg
+- Beğen (HeartIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Beğen.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Beğen.svg
+- Sabitle (PinIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Sabitle.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Sabitle.svg
+- Etiket (TagIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Etiket.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Etiket.svg
+- Filtrele (FilterIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Filtrele.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Filtrele.svg
+- Sırala (SortIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Sırala.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Sırala.svg
+- Bağlantı (LinkIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Bağlantı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Bağlantı.svg
+- Dış Bağlantıda Aç (ExternalLinkIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Dış Bağlantıda Aç.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Dış Bağlantıda Aç.svg
+- Güvenle Çıkar (EjectIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Güvenle Çıkar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Güvenle Çıkar.svg
+- QR Kod (QrCodeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/QR Kod.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/QR Kod.svg
+- Göster / Gizli Dosyalar (EyeIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Göster - Gizli Dosyalar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Göster - Gizli Dosyalar.svg
+- Gizle (EyeOffIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Gizle.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Gizle.svg
+- Son Kullanılanlar (HistoryIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Son Kullanılanlar.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Son Kullanılanlar.svg
+- Kenar Çubuğu (SidebarIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Kenar Çubuğu.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Kenar Çubuğu.svg
+- İmleç (CursorIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/İmleç.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/İmleç.svg
+- Bilgi / Özellikler (InfoIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Bilgi - Özellikler.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Bilgi - Özellikler.svg
+- Uyarı (WarningIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Uyarı.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Uyarı.svg
+- Yardım (HelpIcon)
+    Masaüstü    : Masaüstü (Neon Cam)/Aksiyonlar ve Arayüz/Yardım.svg
+    Görev Çubuğu: Görev Çubuğu (Düz)/Aksiyonlar ve Arayüz/Yardım.svg

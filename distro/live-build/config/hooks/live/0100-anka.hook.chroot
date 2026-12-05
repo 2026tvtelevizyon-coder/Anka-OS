@@ -1,0 +1,370 @@
+#!/bin/sh
+# Anka OS ilk yapilandirma (chroot icinde calisir)
+set -e
+
+ANKADIR=/usr/lib/anka
+
+echo "[anka] kullanici olusturuluyor"
+if ! id anka >/dev/null 2>&1; then
+	useradd -m -s /bin/bash -G sudo,audio,video,input,render,netdev,bluetooth,plugdev anka
+	echo "anka:anka" | chpasswd
+fi
+echo "anka ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/anka
+chmod 0440 /etc/sudoers.d/anka
+
+echo "[anka] kullanici klasorleri"
+sudo -u anka mkdir -p /home/anka/Desktop /home/anka/Downloads /home/anka/Documents \
+	/home/anka/Pictures /home/anka/Android/apk 2>/dev/null || true
+
+echo "[anka] dil ve klavye"
+sed -i 's/^# *tr_TR.UTF-8 UTF-8/tr_TR.UTF-8 UTF-8/' /etc/locale.gen || true
+locale-gen || true
+cat > /etc/default/locale <<'EOF'
+LANG=tr_TR.UTF-8
+LC_ALL=tr_TR.UTF-8
+EOF
+cat > /etc/default/keyboard <<'EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="tr"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+
+echo "[anka] kimlik"
+echo "anka" > /etc/hostname
+cat > /etc/hosts <<'EOF'
+127.0.0.1	localhost
+127.0.1.1	anka
+::1		localhost ip6-localhost ip6-loopback
+EOF
+
+echo "[anka] plymouth (masaustu oturumunu engellemesin)"
+systemctl mask plymouth-start.service plymouth-quit-wait.service plymouth-quit.service 2>/dev/null || true
+
+echo "[anka] servisler"
+for svc in NetworkManager bluetooth seatd; do
+	systemctl enable "$svc" 2>/dev/null || true
+done
+# timesyncd
+systemctl enable systemd-timesyncd 2>/dev/null || true
+
+echo "[anka] otomatik giris (tty1)"
+mkdir -p /etc/systemd/system/getty@tty1.service.d
+cat > /etc/systemd/system/getty@tty1.service.d/autologin.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin anka --noclear %I $TERM
+Type=simple
+EOF
+
+echo "[anka] oturum baslatici"
+cat > /etc/profile.d/anka-wayland.sh <<'EOF'
+# Masaustu oturumu systemd servisi (anka-session) tarafindan baslatilir.
+# Konsolda el ile baslatmak icin: sudo systemctl restart anka-session
+EOF
+chmod 0644 /etc/profile.d/anka-wayland.sh
+
+cat > /usr/share/wayland-sessions/anka.desktop <<'EOF'
+[Desktop Entry]
+Name=Anka OS
+Comment=Anka masaüstü oturumu
+Exec=dbus-run-session -- labwc
+Type=Application
+DesktopNames=anka
+EOF
+
+echo "[anka] oturum baslatici (yazilim render)"
+cat > /usr/local/bin/anka-session-start <<'EOB'
+#!/bin/sh
+# Anka masaustu oturumu: labwc (Wayland) + Anka kabugu
+LOG=/var/log/anka-session.log
+RUNDIR=/run/anka
+mkdir -p "$RUNDIR"
+chmod 0700 "$RUNDIR"
+export XDG_RUNTIME_DIR="$RUNDIR"
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=anka
+export WLR_BACKENDS=drm
+export WLR_RENDERER=pixman
+export WLR_NO_HARDWARE_CURSORS=1
+export LIBSEAT_BACKEND=builtin
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+{
+	echo "== anka-session basliyor: $(date -Is) uid=$(id -u) =="
+	ls -l /dev/dri/ 2>&1 | head -3
+} >> "$LOG" 2>&1
+exec dbus-run-session -- /usr/bin/labwc >> "$LOG" 2>&1
+EOB
+chmod 0755 /usr/local/bin/anka-session-start
+
+cat > /etc/systemd/system/anka-session.service <<'EOB'
+[Unit]
+Description=Anka masaüstü oturumu (labwc + Anka kabuğu)
+After=systemd-user-sessions.service seatd.service systemd-logind.service
+Wants=seatd.service
+Conflicts=display-manager.service
+
+[Service]
+Type=simple
+# kullanici oturumu (getty autologin) 25 saniye icinde kurulursa ona birak
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 25); do [ -S /run/user/1000/wayland-0 ] && exit 1; sleep 1; done; exit 0'
+ExecStart=/usr/local/bin/anka-session-start
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+EOB
+systemctl enable anka-session.service 2>/dev/null || true
+
+echo "[anka] labwc otomatik baslatma"
+mkdir -p /etc/xdg/labwc
+cat > /etc/xdg/labwc/autostart <<'EOF'
+if [ -f /usr/share/anka/branding/anka-wallpaper.png ]; then
+	/usr/bin/swaybg -i /usr/share/anka/branding/anka-wallpaper.png -m fill &
+else
+	/usr/bin/swaybg -c '#11131a' &
+fi
+/usr/bin/sh -c 'sleep 1; exec /usr/bin/anka-shell' &
+/usr/bin/pipewire &
+/usr/bin/pipewire-pulse &
+/usr/bin/wireplumber &
+# APK calistirma kaniti: yalnizca CI kosusu (cmdline: anka.apkproof=1)
+if grep -q anka.apkproof=1 /proc/cmdline 2>/dev/null; then
+	# setsid + konsol yonlendirme: kosu 22'de betigin stdout'u journal'da
+	# kayboldu (plain echo tanilari gorunmedi); betik erken olse bile
+	# konsoldaki kalp atisi ve tanilar log kanalinda kalir.
+	setsid /usr/local/bin/anka-apk-proof.sh >/dev/console 2>&1 &
+fi
+# Gecikmeli tanilama: kabuk gercekten cizildi mi? (seri konsola yazar)
+(
+	sleep 45
+	echo "ANKA_DIAG2: start"
+	pgrep -af "anka_shell|labwc|swaybg" 2>/dev/null | sed 's/^/ANKA_DIAG2: proc /'
+	tail -n 30 /var/log/anka-session.log 2>/dev/null | sed 's/^/ANKA_DIAG2: log /'
+	tail -n 30 /var/log/anka-shell.log 2>/dev/null | sed 's/^/ANKA_DIAG2: shell /'
+	echo "ANKA_DIAG2: done"
+) > /dev/console 2>&1 &
+EOF
+chmod 0755 /etc/xdg/labwc/autostart
+
+echo "[anka] duvar kagidi"
+mkdir -p /usr/share/anka/branding
+if [ -f /usr/share/anka/branding/anka-wallpaper.png ]; then
+	chmod 0644 /usr/share/anka/branding/anka-wallpaper.png
+fi
+
+echo "[anka] labwc pencere kurallari (panel ustte, baslatici tam ekran)"
+cat > /etc/xdg/labwc/rc.xml <<'EOF'
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <gap>0</gap>
+  </core>
+  <windowRules>
+    <windowRule title="anka-desktop" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes" ignoreFocusRequest="yes">
+      <action name="Maximize"/>
+      <action name="Lower"/>
+    </windowRule>
+    <windowRule title="anka-taskbar" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes" ignoreFocusRequest="yes">
+      <action name="MoveTo" x="0" y="752"/>
+    </windowRule>
+    <windowRule title="anka-launcher" serverDecoration="no">
+      <action name="Maximize"/>
+    </windowRule>
+    <windowRule title="anka-panel" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes">
+      <action name="MoveTo" x="0" y="0"/>
+    </windowRule>
+  </windowRules>
+</labwc_config>
+EOF
+
+echo "[anka] kabuk dosyalari"
+cat > /usr/bin/anka-shell <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+[ -z "$XDG_RUNTIME_DIR" ] && export XDG_RUNTIME_DIR=/run/anka
+exec /usr/bin/python3 -m anka_shell "$@"
+EOF
+cat > /usr/bin/anka-apk <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+exec /usr/bin/python3 -m ankapk.cli "$@"
+EOF
+cat > /usr/bin/anka-files <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+[ -z "$XDG_RUNTIME_DIR" ] && export XDG_RUNTIME_DIR=/run/anka
+exec /usr/bin/python3 -m anka_shell.files "$@"
+EOF
+cat > /usr/bin/anka-settings <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/anka
+export GSK_RENDERER=cairo
+export GDK_BACKEND=wayland
+[ -z "$XDG_RUNTIME_DIR" ] && export XDG_RUNTIME_DIR=/run/anka
+exec /usr/bin/python3 -m anka_shell.settings "$@"
+EOF
+chmod 0755 /usr/bin/anka-files /usr/bin/anka-settings
+
+cat > /usr/bin/anka-android <<'EOF'
+#!/bin/sh
+case "$1" in
+  run)    exec /usr/bin/anka-apk launch "$2" ;;
+  remove) exec /usr/bin/anka-apk uninstall "$2" ;;
+  install) exec /usr/bin/anka-apk install "$2" ;;
+  doctor) exec /usr/bin/anka-apk doctor ;;
+  *) echo "kullanim: anka-android {run|remove|install|doctor} [arg]" >&2; exit 64 ;;
+esac
+EOF
+chmod 0755 /usr/bin/anka-shell /usr/bin/anka-apk /usr/bin/anka-android /usr/bin/anka-files /usr/bin/anka-settings
+
+echo "[anka] varsayilan uygulamalar"
+mkdir -p /etc/xdg
+cat > /etc/xdg/anka.conf <<'EOF'
+[general]
+oturum = labwc
+kabuk = anka-shell
+android = waydroid
+dil = tr
+EOF
+
+echo "[anka] APK MIME kaydi"
+cat > /usr/share/mime/packages/anka-apk.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.android.package-archive">
+    <comment>Android uygulama paketi</comment>
+    <comment xml:lang="tr">Android uygulama paketi (APK)</comment>
+    <glob pattern="*.apk"/>
+    <magic priority="60">
+      <match value="PK\x03\x04" type="string" offset="0"/>
+    </magic>
+  </mime-type>
+</mime-info>
+EOF
+update-mime-database /usr/share/mime 2>/dev/null || true
+
+cat > /usr/share/applications/anka-apk-installer.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=APK Kur
+Name[tr]=APK Kur
+Comment=Android uygulama paketi kur
+Exec=anka-shell %f
+MimeType=application/vnd.android.package-archive;
+Icon=package-x-generic
+Terminal=false
+Categories=System;
+EOF
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
+echo "[anka] acilis isareti (otomatik QEMU testi icin)"
+cat > /etc/systemd/system/anka-boot-marker.service <<'EOF'
+[Unit]
+Description=Anka OS acilis isareti
+After=multi-user.target
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo ANKA_BOOT_OK > /dev/console'
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable anka-boot-marker.service 2>/dev/null || true
+
+echo "[anka] binder: modul + binderfs (Android/APK katmani)"
+# Debian 13 cekirdegi binder'i MODUL olarak tasir (CONFIG_ANDROID_BINDER_IPC=m,
+# BINDERFS=m; bkz. Debian bug #1033176). Ozel cekirdek gerekmez: modulu
+# acilista yukleyip binderfs'i bagliyoruz.
+cat > /etc/modules-load.d/anka-binder.conf <<'EOF'
+binder_linux
+EOF
+cat > /etc/modprobe.d/anka-binder.conf <<'EOF'
+options binder_linux devices="binder,hwbinder,vndbinder"
+EOF
+# NOT (b29 kaniti): Debian 13 cekirdeginde CONFIG_ANDROID_BINDERFS YOK
+# (config'te yalnizca ANDROID_BINDER_IPC=m + DEVICES="binder").
+# mount -t binder -> "unknown filesystem type 'binder'". O yuzden binderfs
+# baglamaya CALISMIYORUZ; modprobe devices parametresiyle legacy
+# /dev/binder,/dev/hwbinder,/dev/vndbinder olusuyor - doctor ve Waydroid
+# (Debian da waydroid'i kendi cekirdegine paketliyor, ayni durum) bunlari
+# kullanir. Servis/tmplfiles denemeleri kaldirildi.
+
+echo "[anka] waydroid-container servisi (Android katmani)"
+systemctl enable waydroid-container.service 2>/dev/null || true
+
+echo "[anka] kendini raporlayan tani servisi"
+cat > /usr/local/bin/anka-boot-diag.sh <<'EOB'
+#!/bin/bash
+# Anka OS acilis tanisi: durumu seri konsola ANKA_DIAG satirlari olarak yazar.
+# Otomatik testler bu satirlari ayristirir; kullanici da gorebilir.
+OUT=/dev/console
+emit() { echo "ANKA_DIAG: $*" > "$OUT" 2>/dev/null; }
+
+emit "kernel=$(uname -r)"
+emit "cmdline=$(tr ' ' ';' < /proc/cmdline)"
+emit "drm=$(ls /dev/dri 2>/dev/null | tr '\n' ',' )"
+emit "session_type=${XDG_SESSION_TYPE:-yok} wayland_display=${WAYLAND_DISPLAY:-yok}"
+emit "sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)"
+emit "labwc=$(pgrep -c labwc 2>/dev/null || echo 0) anka_shell=$(pgrep -fc anka_shell 2>/dev/null || echo 0) swaybg=$(pgrep -c swaybg 2>/dev/null || echo 0) plymouth=$(pgrep -c plymouthd 2>/dev/null || echo 0)"
+emit "desktop_proc=$(pgrep -fc 'anka_shell.desktop|anka_shell' 2>/dev/null || echo 0)"
+emit "taskbar_window=$(pgrep -fc anka_shell 2>/dev/null || echo 0)"
+emit "wallpaper=$(ls /usr/share/anka/branding/*.png 2>/dev/null | tr '\n' ',')"
+emit "wayland_sockets=$(ls /run/user/*/wayland-* 2>/dev/null | tr '\n' ',' )"
+emit "session_unit=$(systemctl is-active anka-session 2>/dev/null)"
+emit "binder=$(ls /dev/binder /dev/hwbinder /dev/vndbinder /dev/binderfs/binder 2>/dev/null | tr '\n' ',')"
+emit "binder_mod=$(grep -c binder /proc/modules 2>/dev/null || echo 0)"
+emit "binder_cfg=$(grep -E '^CONFIG_ANDROID' /boot/config-$(uname -r) 2>/dev/null | tr '\n' ';')"
+emit "waydroid_bin=$(command -v waydroid || echo yok)"
+emit "waydroid_svc=$(systemctl is-active waydroid-container 2>/dev/null)"
+emit "waydroid_cfg=$(test -f /var/lib/waydroid/waydroid.cfg && echo var || echo yok)"
+emit "autologin_dropin=$(test -f /etc/systemd/system/getty@tty1.service.d/autologin.conf && echo var || echo yok)"
+emit "getty_cat=$(systemctl cat getty@tty1 2>/dev/null | grep -c autologin)"
+emit "units_failed=$(systemctl --failed --no-legend --no-pager 2>/dev/null | wc -l)"
+emit "getty1=$(systemctl is-active getty@tty1 2>/dev/null) seatd=$(systemctl is-active seatd 2>/dev/null) dbus=$(systemctl is-active dbus 2>/dev/null)"
+for u in $(systemctl --failed --no-legend --no-pager 2>/dev/null | awk '{print $1}' | head -6); do
+	emit "failed_unit=$u"
+done
+errs=$(journalctl -b -p err --no-pager -o short 2>/dev/null | tail -6 | tr '\n' '|')
+emit "journal_errors=${errs:0:900}"
+lablogs=$(journalctl -b --no-pager 2>/dev/null | grep -Ei "labwc|anka_shell|gtk|wayland" | tail -8 | tr '\n' '|')
+emit "relevant_logs=${lablogs:0:900}"
+if command -v python3 >/dev/null 2>&1; then
+	gtk=$(python3 -c 'import gi; gi.require_version("Gtk","4.0"); from gi.repository import Gtk; print("gtk4-ok")' 2>&1 | tail -1)
+	emit "gtk_test=${gtk:0:300}"
+fi
+sessionlog=$(tail -12 /var/log/anka-session.log 2>/dev/null | tr '\n' '|')
+emit "session_log=${sessionlog:0:1200}"
+gettylog=$(journalctl -b -u getty@tty1 --no-pager -o short 2>/dev/null | tail -5 | tr '\n' '|')
+emit "getty_log=${gettylog:0:600}"
+emit "diag_done"
+EOB
+chmod 0755 /usr/local/bin/anka-boot-diag.sh
+
+cat > /etc/systemd/system/anka-boot-diag.service <<'EOB'
+[Unit]
+Description=Anka OS acilis tanisi
+After=multi-user.target
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 40
+ExecStart=/usr/local/bin/anka-boot-diag.sh
+[Install]
+WantedBy=multi-user.target
+EOB
+systemctl enable anka-boot-diag.service 2>/dev/null || true
+
+echo "[anka] python onbellegi"
+python3 -m compileall -q /usr/lib/anka || true
+
+echo "[anka] temizlik"
+rm -rf "${ANKADIR}/__pycache__" 2>/dev/null || true
+echo "[anka] tamam"

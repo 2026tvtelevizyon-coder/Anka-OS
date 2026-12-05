@@ -1,0 +1,31 @@
+# Anka OS cekirdek parcacigi: Waydroid/Android katmani icin gereken
+# ek yapilandirma. Debian'in kendi .config dosyasi uzerine
+# scripts/kconfig/merge_config.sh ile uygulanir.
+#
+# Gerekce: Debian cekirdegi binder IPC/binderfs derlemez; Waydroid
+# (ve dolayisiyla .apk calistirma) bunlar olmadan calisamaz.
+
+# --- Android IPC ---
+CONFIG_ANDROID=y
+CONFIG_ANDROID_BINDER_IPC=y
+CONFIG_ANDROID_BINDERFS=y
+CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"
+
+# --- Waydroid'in baktigi diger ozellikler (Debian'da genelde acik,
+#     yine de garantiye aliyoruz) ---
+CONFIG_PSI=y
+CONFIG_MEMFD_CREATE=y
+CONFIG_FUSE_FS=y
+CONFIG_TMPFS_POSIX_ACL=y
+CONFIG_NETFILTER=y
+CONFIG_NF_NAT=y
+CONFIG_NETFILTER_XTABLES=y
+CONFIG_VETH=y
+CONFIG_BRIDGE=y
+CONFIG_TUN=y
+CONFIG_IPV6=y
+CONFIG_BLK_DEV_LOOP=y
+
+# --- Debian kaynak agacinda olmayan imza dosyalarina atfi kes ---
+CONFIG_SYSTEM_TRUSTED_KEYS=""
+CONFIG_SYSTEM_REVOCATION_KEYS=""

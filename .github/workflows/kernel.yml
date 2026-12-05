@@ -1,0 +1,97 @@
+name: Çekirdek
+
+# Durum (2026-10-31): Ozel cekirdek derlemesi RAFA KALDIRILDI.
+# Neden: Debian 13 cekirdegi binder'i zaten modul olarak tasiyor
+# (CONFIG_ANDROID_BINDER_IPC=m + BINDERFS=m; Debian bug #1033176).
+# Faz B artik modulun acilista yuklenmesi + binderfs baglamasiyla
+# cozuluyor (bkz. hook: anka-binder.conf + dev-binderfs.mount).
+# Ayrica standart CI kosucusu 2 cekirdekli; tam Debian config'i orada
+# zaman asimina takiliyor. Bu hat yalnizca elle (workflow_dispatch)
+# calistirilir - ileride gercekten ozel cekirdek gerekirse diye hazir.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kernel:
+    name: linux-image-anka derle (Debian config + binder/PSI)
+    # Buyuk kosucu: tam Debian config'i 2 cekirdekte 4+ saat surer (zaman asimi
+    # riski); 16 cekirdekte ~45-75 dk. Herkese acik depolarda buyuk kosucular
+    # ucretsizdir; etiket kullanilamazsa kosu hizlica "no runners" hatasi verir.
+    runs-on: ubuntu-24.04-4x-standard
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Çekirdeği derle (Debian 13 konteynerinde)
+        run: |
+          set -o pipefail
+          mkdir -p kernel
+          docker run --rm --privileged \
+            -v "$PWD":/work -w /work \
+            debian:trixie bash -c '
+              set -e
+              bash kernel/build-kernel.sh /work/kernel/out
+            ' 2>&1 | tee kernel/build.log
+
+      - name: Derleme günlüğünü incelemeye aç (annotation + ci-artifacts)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f kernel/out/kernel-version.txt ]; then
+            echo "::notice title=CEKIRDEK::$(cat kernel/out/kernel-version.txt) | $(ls kernel/out/ | tr '\n' ' ')"
+          fi
+          if [ ! -f kernel/build.log ]; then
+            echo "::error title=CEKIRDEK::build.log yok - derleme adimi hic calismadi"
+            exit 0
+          fi
+          # ANSI renk kodlarini temizle (annotation'larin sessizce dusmesini onler)
+          sed 's/\x1b\[[0-9;]*m//g' kernel/build.log > build-clean.log
+          SATIR=$(wc -l < build-clean.log)
+          # son 1000 satiri ci-artifacts dalina yukle (API ile okunabilir tam kanit)
+          B64=$(tail -n 1000 build-clean.log | base64 -w0)
+          BR=ci-artifacts
+          SHA=$(git rev-parse HEAD)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/heads/$BR" -f sha="$SHA" >/dev/null 2>&1 || true
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/kernel-build-log.txt?ref=$BR" \
+            --jq '.sha' 2>/dev/null || true)
+          if [ -n "$EXISTING" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/kernel-build-log.txt" \
+              -f message="CI: cekirdek gunlugu (run $GITHUB_RUN_NUMBER)" \
+              -f content="$B64" -f branch="$BR" -f sha="$EXISTING" >/dev/null 2>&1 || true
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/kernel-build-log.txt" \
+              -f message="CI: cekirdek gunlugu (run $GITHUB_RUN_NUMBER)" \
+              -f content="$B64" -f branch="$BR" >/dev/null 2>&1 || true
+          fi
+          # yogun annotation'lar: kac satir + ADIM isaretleri, hata satirlari, son satirlar
+          ADIMLAR=$(grep -aE 'ADIM [0-9]/5|TAMAM' build-clean.log | tail -n 6 | tr '\n' '~' | cut -c1-800)
+          echo "::notice title=CEKIRDEK-ADIMLAR::satir=$SATIR $ADIMLAR"
+          HATALAR=$(grep -anE "Error [0-9]+|error:|No rule to make|cannot stat|not available|E: |indirilemedi|cozulemedi|bulunamadi|okunamiyor|girmedi" build-clean.log | tail -n 5 | tr '\n' '~' | cut -c1-1200)
+          if [ -n "$HATALAR" ]; then
+            echo "::error title=CEKIRDEK-HATA::$HATALAR"
+          fi
+          SON=$(tail -n 6 build-clean.log | tr '\n' '~' | cut -c1-1200)
+          echo "::error title=CEKIRDEK-SON::$SON"
+
+      - name: Paket bilgisi
+        run: ls -lh kernel/out/ && cat kernel/out/kernel-version.txt
+
+      - name: Paketleri yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-image-anka
+          path: kernel/out/*
+
+      - name: Sabit sürüme yayınla (kernel-anka)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create kernel-anka --title "Anka çekirdeği (binder destekli)" \
+            --notes "linux-image-*-anka: Debian 13 çekirdek yapılandırması + binder/binderfs/PSI. ISO hattı bu sürümü kullanır." || true
+          gh release upload kernel-anka kernel/out/linux-image-*-anka_*.deb \
+            kernel/out/kernel-version.txt --clobber

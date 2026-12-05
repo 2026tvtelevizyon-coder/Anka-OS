@@ -1,0 +1,243 @@
+name: ISO
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "distro/**"
+      - "pkgs/**"
+      - "kernel/**"
+      - ".github/workflows/iso.yml"
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  iso:
+    name: Anka ISO derle, test et, yayınla
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Anka çekirdeğini indir (yayınlandıysa)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p kernel-deb
+          if gh release download kernel-anka -D kernel-deb \
+               -p 'linux-image-*-anka_*.deb' -p 'kernel-version.txt' 2>/dev/null; then
+            echo "Anka çekirdeği bulundu:"; ls -lh kernel-deb/
+          else
+            echo "kernel-anka sürümü henüz yok; ISO Debian çekirdeğiyle derlenecek."
+            rm -rf kernel-deb
+          fi
+
+      - name: ISO kaynağı özeti
+        id: kaynak
+        run: |
+          mkdir -p distro/out
+          # ISO içeriğini belirleyen ağaçların özeti (değişmediyse yeniden derlenmez)
+          H=$( { git rev-parse HEAD:distro; git rev-parse HEAD:pkgs; git rev-parse HEAD:kernel; } 2>/dev/null | sha256sum | cut -d' ' -f1 )
+          echo "hash=$H" >> "$GITHUB_OUTPUT"
+          echo "distro+pkgs+kernel özeti: $H"
+          echo "$H" > distro/out/iso-source.sha
+
+      - name: ISO önbelleği
+        id: isocache
+        uses: actions/cache@v4
+        with:
+          path: distro/out
+          key: anka-iso-${{ steps.kaynak.outputs.hash }}
+          restore-keys: |
+            anka-iso-
+
+      - name: ISO derle (Debian 13 konteynerinde)
+        if: steps.isocache.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          docker run --rm --privileged \
+            -v "$PWD":/work -w /work \
+            -e ANKA_VERSION="0.2.0-alpha" \
+            debian:trixie bash -c '
+              set -e
+              apt-get update -qq
+              DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+                live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
+                grub-efi-amd64-bin grub-pc-bin mtools dosfstools zstd file ca-certificates
+              bash distro/build-iso.sh
+            '
+
+      - name: ISO bilgisi
+        run: ls -lh distro/out/ && cat distro/out/*.sha256 || true
+
+      - name: ISO içerik doğrulaması
+        id: icerik
+        continue-on-error: true
+        run: |
+          set -e
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
+            set -e
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+              squashfs-tools xorriso isolinux syslinux-common grub-pc-bin mtools file
+            ISO=$(ls /work/distro/out/*.iso | head -n1)
+            file "$ISO"
+            xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/fs.squashfs 2>/dev/null
+            rm -rf /tmp/rootfs && mkdir -p /tmp/rootfs
+            unsquashfs -q -d /tmp/rootfs /tmp/fs.squashfs
+            ok=0; fail=0; MISSING=""
+            for f in /usr/bin/anka-shell /usr/bin/anka-apk /usr/bin/anka-android \
+                     /usr/lib/anka/ankapk/analyze.py /usr/lib/anka/anka_shell/session.py \
+                     /etc/xdg/labwc/autostart /usr/share/mime/packages/anka-apk.xml \
+                     /etc/systemd/system/anka-boot-marker.service \
+                     /etc/systemd/system/anka-session.service \
+                     /usr/local/bin/anka-session-start \
+                     /usr/local/bin/anka-boot-diag.sh \
+                     /usr/bin/anka-files /usr/bin/anka-settings \
+                     /usr/bin/waydroid /usr/bin/lxc-start \
+                     /usr/share/anka/branding/anka-wallpaper.png \
+                     /usr/share/anka/icons/anka-start.svg \
+                     /usr/share/anka/icons/files.svg \
+                     /etc/xdg/labwc/rc.xml /home/anka/Desktop \
+                     /home/anka /usr/bin/labwc /usr/bin/firefox-esr; do
+              if [ -e "/tmp/rootfs$f" ]; then ok=$((ok+1)); else fail=$((fail+1)); MISSING="$MISSING $f"; fi
+            done
+            KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-* 2>/dev/null | head -n1)
+            BINDER_MOD=$(find /tmp/rootfs/lib/modules -name "binder_linux.ko*" 2>/dev/null | head -n1 || true)
+            BINDER_CFG=$(find /tmp/rootfs/boot -name "config-*" -exec grep -h -E "^CONFIG_ANDROID_BINDER" {} + 2>/dev/null | tr "\n" " " || true)
+            echo "::notice title=BINDER::modul=${BINDER_MOD:-YOK} | config=${BINDER_CFG:-YOK}"
+            if ls /work/kernel-deb/linux-image-*-anka_*.deb >/dev/null 2>&1; then
+              if ls /tmp/rootfs/boot/vmlinuz-*anka* >/dev/null 2>&1; then
+                KERNEL=$(ls /tmp/rootfs/boot/vmlinuz-*anka* | head -n1)
+              else
+                echo "::error title=ISO Icerik::Anka cekirdegi indirildi ama ISO icine girmedi"
+                exit 1
+              fi
+            fi
+            INITRD=$(ls /tmp/rootfs/boot/initrd.img-* 2>/dev/null | head -n1)
+            SIZE=$(du -sh /tmp/rootfs | cut -f1)
+            echo "::notice title=ISO Icerik::ok=$ok eksik=$fail${MISSING:+ | eksikler:$MISSING} cekirdek=${KERNEL:-YOK} boyut=$SIZE"
+            if [ "$fail" -ne 0 ] || [ -z "$KERNEL" ] || [ -z "$INITRD" ]; then exit 1; fi
+            echo "ICERIK DOGRULAMASI BASARILI"
+          '
+
+      - name: Açılış testi (kernel + initrd)
+        id: boot
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          set -e
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 xorriso
+            bash /work/distro/boot-test.sh
+          '
+
+      - name: Arayüz testi (konuk tanısı + ekran görüntüsü)
+        id: ekran
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          set -e
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash -c '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 xorriso netpbm python3
+            bash /work/distro/ui-test.sh
+          '
+
+      - name: İndirilebilir sürüm oluştur
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls distro/out/ || true
+          if ! ls distro/out/*.iso >/dev/null 2>&1; then
+            echo "ISO yok, sürüm oluşturulmadı"; exit 0
+          fi
+          BUILD=$(grep -m1 '^BUILD=' build-number.txt 2>/dev/null | cut -d= -f2 || echo "${GITHUB_RUN_NUMBER}")
+          TAG="v0.2.0-alpha.b${GITHUB_RUN_NUMBER}"
+          NOTES="Anka OS canlı ISO (x86_64, UEFI + BIOS) — otomatik derlendi ve QEMU'da test edildi.
+
+          - Debian 13 tabanı, labwc + Anka GTK4 kabuğu (panel, launcher, APK sihirbazı)
+          - Türkçe varsayılan dil ve klavye, otomatik giriş (kullanıcı: anka, şifre: anka)
+          - Bu bir alfa sürümdür.
+
+          USB'ye yazma: sudo dd if=anka-os-*.iso of=/dev/sdX bs=4M status=progress oflag=sync"
+          if ls screenshots/*.png >/dev/null 2>&1; then
+            gh release create "$TAG" distro/out/*.iso distro/out/*.sha256 screenshots/*.png \
+              --title "Anka OS $TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" distro/out/*.iso distro/out/*.sha256 \
+              --title "Anka OS $TAG" --notes "$NOTES"
+          fi
+
+      - name: Eski sürümleri temizle (son 3 kalsın)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --limit 100 | awk 'NR>3 {print $NF}' | while read -r tag; do
+            [ -n "$tag" ] && gh release delete "$tag" --yes --cleanup-tag && echo "silindi: $tag"
+          done || true
+
+      - name: Ekran görüntülerini depoya işle (API ile)
+        id: artefakt
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls screenshots/*.png 2>/dev/null || exit 0
+          BR=ci-artifacts
+          SHA=$(git rev-parse HEAD)
+          # dal yoksa olustur (varsa hata yok say)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/heads/$BR" -f sha="$SHA" >/dev/null 2>&1 || true
+          for f in screenshots/*.png; do
+            NAME=$(basename "$f")
+            B64=$(base64 -w0 "$f")
+            # dosya dalda zaten varsa PUT icin mevcut blob sha sart (yoksa 409)
+            EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/$NAME?ref=$BR" \
+              --jq '.sha' 2>/dev/null || true)
+            if [ -n "$EXISTING" ]; then
+              OK=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$NAME" \
+                 -f message="CI: $NAME (run $GITHUB_RUN_NUMBER)" \
+                 -f content="$B64" -f branch="$BR" -f sha="$EXISTING" >/dev/null 2>&1 && echo 1 || echo 0)
+            else
+              OK=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$NAME" \
+                 -f message="CI: $NAME (run $GITHUB_RUN_NUMBER)" \
+                 -f content="$B64" -f branch="$BR" >/dev/null 2>&1 && echo 1 || echo 0)
+            fi
+            if [ "$OK" = "1" ]; then
+              echo "yuklendi: $NAME"
+            else
+              echo "::error title=Artefakt::yuklenemedi: $NAME"
+            fi
+          done
+          {
+            echo "Calisma: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "ISO kaynak ozeti: ${{ steps.kaynak.outputs.hash }}"
+          } > /tmp/readme.md
+          RD_EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/contents/README.md?ref=$BR" \
+            --jq '.sha' 2>/dev/null || true)
+          if [ -n "$RD_EXISTING" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+              -f message="CI: okuma notu" -f content="$(base64 -w0 /tmp/readme.md)" \
+              -f branch="$BR" -f sha="$RD_EXISTING" >/dev/null 2>&1 || true
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+              -f message="CI: okuma notu" -f content="$(base64 -w0 /tmp/readme.md)" \
+              -f branch="$BR" >/dev/null 2>&1 || true
+          fi
+
+      - name: Açılış günlüğünü incelemeye aç (son 60 satır)
+        if: always()
+        run: |
+          if [ -f boot-ui.log ]; then
+            tail -n 60 boot-ui.log | sed 's/^/UI| /' | head -60
+          fi

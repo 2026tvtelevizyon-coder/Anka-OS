@@ -1,0 +1,26 @@
+#!/bin/sh
+# anka-android - .desktop dosyalarinin cagirdigi Android uygulama koprusu
+#
+#   anka-android run <paket>     uygulamayi pencere olarak acar
+#   anka-android remove <paket>  uygulamayi ve kisayolunu kaldirir
+#   anka-android doctor          Android katmani tani raporu
+set -e
+
+case "${1:-}" in
+  run)
+    exec anka-apk launch "${2:?paket adi gerekli}"
+    ;;
+  remove)
+    exec anka-apk uninstall "${2:?paket adi gerekli}"
+    ;;
+  doctor)
+    exec anka-apk doctor
+    ;;
+  install)
+    exec anka-apk install "${2:?apk yolu gerekli}"
+    ;;
+  *)
+    echo "kullanim: anka-android {run|remove|install|doctor} [arg]" >&2
+    exit 64
+    ;;
+esac
