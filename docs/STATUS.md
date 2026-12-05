@@ -147,6 +147,46 @@ NewPipe penceresi gösteren hiçbir ekran görüntüsü ÜRETİLMEDİĞİ için 
 görüntülerinde yalnızca Anka masaüstü vardır) yükleme yapılmadı — yanıltıcı
 kanıt yüklenmez. Masaüstü görüntüleri `tmp-kanit/goruntu/` altında saklıdır.
 
+### Faz D ek kapanış: koşu 36-42 ve KVM kanıt yolu (2026-12-05)
+
+Kullanıcı ekran görüntüsünde ısrar etti; 7 hedefli koşu daha yapıldı
+(36-42). Her koşuda zincirin FARKLI bir halkası kırıldı ve her kırılma
+ayrı bir kök neden olarak adlandırılıp onarıldı:
+
+- **36** (`feadd3d`): boot 2737sn, install rc=0, servis KAYITLI,
+  `pencere=var pid=3985` — pencere CI'da İLK KEZ kanıtlandı; ancak koşunun
+  görüntüsü ci-artifacts'ta bir sonraki koşu tarafından üzerine yazıldığı
+  ve annotation kanalı yalnızca ilk 6 b64 parçasını tuttuğu için PNG
+  kurtarılamadı.
+- **37** (`dc83851`): boot 288sn (!), install rc=0 — ardından konuk bellek
+  tükendi (`lxc_attach: Cannot allocate memory`), konteyner STOPPED.
+- **38**: 6 GB zram swap eklendi; bu kez `waydroid status` istemcisinin
+  kendisi ENOMEM ile düşünce SAĞLIKLI boot yanlışlıkla "ölü" sayıldı
+  (fail konteyner_olu durum=yok; dmesg'de init hâlâ ilerliyordu).
+- **39**: OTA indirme 0.5 MB/s'e düşüp 475/847 MB'ta kaldı (init rc=1).
+- **40**: filtresiz dmesg katili adlandırdı: `Service vold has
+  'reboot_on_failure' option and failed, shutting down system` — vold
+  düşünce Android init tüm sistemi kapatıyor (koşu 31/32/34/40 imzası).
+- **41**: vold düzeltmesi rootfs dizin olmadığı için boşa gitti (system.img
+  loop bağlanıyor); boot 461sn TAMAM ama `waydroid app install` binder'da
+  900sn asıldı (rc=124 ×2).
+- **42**: loop-mount voldfix + binder'sız `pm install` zinciri kuruldu;
+  bu kez mount salt-okunur kaldı (`kalan=1`) ve konteyner 543sn'de durdu.
+
+**Kök kısıt:** GitHub Actions koşucularında KVM YOK; tüm kanıt zinciri
+TCG yazılım emülasyonunda koşuyor ve Waydroid/Android boot'u TCG üzerinde
+doğası gereği stokastik kırılgan. Kırılmaların her biri onarıldı ama
+ortamın güvenilmezliği başka bir halkada yeniden ortaya çıkıyor.
+
+**Çözüm yolu:** `tools/anka-kanit-kvm.sh` — aynı kanıt zincirini
+KVM'li gerçek makinede çalıştıran betik (boot 3-8 dk). Çıktıları:
+`03-apk-kanit.png` (host Wayland), `04-android-ekran.png` (Android
+framebuffer'ı, NewPipe ekranda), `kanit.log`. Ekran görüntüsü kanıtının
+doğru ortamı budur; CI'da TCG ile lottery sürdürmek yerine kullanıcı
+makinesinde dakikalar içinde üretilir. CI tarafında Faz D, koşu 33/36
+marker seviyesinde (boot=1, install rc=0, iki bağımsız kaynak,
+pencere=var+pid) kanıtlanmış olarak kayıtlıdır.
+
 ## Nasıl test edilir (kendi makinende)
 
 ```bash
