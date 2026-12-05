@@ -103,6 +103,15 @@ ekrani_acik_tut() {
 }
 
 grep -q anka.apkproof=1 /proc/cmdline 2>/dev/null || exit 0
+# Konuk SWAP'i (kosu 37 teshisi): Android boot+install sonrasi bellek tukendi,
+# lxc_attach clone ENOMEM aldi ve konteyner STOPPED oldu. zram sikistirmali
+# swap fiziksel RAM'e net kazanc saglar (dosya swap'i tmpfs kokunde anlamsiz).
+modprobe zram num_devices=1 2>/dev/null || true
+if [ -b /dev/zram0 ]; then
+	echo 6G > /sys/block/zram0/disksize 2>/dev/null || true
+	mkswap /dev/zram0 >/dev/null 2>&1 || true
+	swapon /dev/zram0 2>/dev/null || true
+fi
 
 # Kendini guncelle: ISO'daki kopya eski olsa bile daldaki guncel betigi
 # konukta indirip onunla devam et (ISO yeniden derlemeyi beklemeyiz).
@@ -147,6 +156,7 @@ if ! wget -q -O "$APK" "$APK_URL" 2>>"$LOGD"; then
 	exit 1
 fi
 emit "hazir ag=var apk=$(du -h "$APK" 2>/dev/null | cut -f1)"
+emit "swap=$(free -m 2>/dev/null | awk '/^Swap:/{print $2"MB"}') zram=$(cat /sys/block/zram0/disksize 2>/dev/null || echo yok)"
 
 # 1b) Android verisi icin gercek disk bagla.
 #     Canli oturumda kok overlay'dir, ust katman tmpfs'te (~2.2 GB bos) ve
@@ -490,6 +500,7 @@ sleep 20
 buzu_coz >/dev/null
 
 # 4) APK'yi kur (Android acildiktan sonra da ilk deneme isinmayabilir; 2 deneme)
+wsh 45 shell -- setprop dalvik.vm.dex2oat-threads 2
 rc=1
 for deneme in 1 2; do
 	timeout 900 waydroid app install "$APK" >>"$LOGD" 2>&1
@@ -549,11 +560,25 @@ if [ -z "$LIST" ] && [ -z "$PM" ]; then
 	exit 1
 fi
 
+# ERKEN KANIT GORUNTUSU (kosu 38): konteyner launch evresinde olebiliyor
+# (kosu 37); boot+install kanitlandigi anda Android framebuffer'ini al.
+wsh 90 shell -- screencap -p /data/local/tmp/anka-erken.png
+wsh 150 shell -- base64 /data/local/tmp/anka-erken.png
+if [ -s "$WOUT" ]; then
+	tr -d '\r\n' < "$WOUT" > /tmp/anka-erken.b64
+	emit "erken_ekran_b64_bayt=$(wc -c < /tmp/anka-erken.b64)"
+	konsol "---- ANKA ANDROID EKRAN B64 BASLA ----"
+	dokum_konsol < /tmp/anka-erken.b64
+	konsol ""
+	konsol "---- ANKA ANDROID EKRAN B64 SON ----"
+fi
+
 # 6) Uygulamayi baslat ve PENCERENIN GERCEKTEN cizildigini dogrula.
 #    `waydroid app launch` basarisizligi sessizdir (IPlatform'a ulasamazsa sadece
 #    log basar, rc=0 doner); kosu 17/20'de ekran goruntusu bos masaustuydu. Bu
 #    yuzden ciktiyi marker'a tasiyor, her turda buzu cozüyor ve ekrani
 #    uyandiriyoruz; gerekirse etkinligi dogrudan Android'ten baslatiyoruz.
+emit "adim_launch_oncesi durum=$(konteyner_durumu) mem=$(free -m 2>/dev/null | awk '/^Mem:/{print $7"MB-free"}')"
 buzu_coz >/dev/null
 wsh 60 shell -- svc power stayon true
 wsh 60 shell -- input keyevent 224
@@ -576,6 +601,7 @@ for lh in 1 2 3; do
 		*) break;;
 	esac
 done
+emit "adim_pencere_dongusu durum=$(konteyner_durumu) mem=$(free -m 2>/dev/null | awk '/^Mem:/{print $7"MB-free"}')"
 PENCERE=""
 WDUMP=""
 AM_SHOWN=""
