@@ -101,6 +101,52 @@ $ anka-apk doctor
   kullanici karariyla **public** yapildi (public repolarda Actions ücretsiz) ve kanit kosusu yeniden
   tetiklendi. Pencere kaniti (`pencere var` + `03-apk-kanit` goruntusu) hâlâ bu kosuyu bekliyor.
 
+### Faz D kapanış raporu (koşu 28-35, 2026-12-05)
+
+**Karar: Faz D, CI'da kanıtlanan seviyede KAPATILDI.** Pencere/ekran görüntüsü
+kanıtı QEMU+TCG ortamında stok Waydroid imajıyla güvenilir biçimde
+üretilmediği için bu hedef "kanıtlanamadı" olarak dürüstçe kayda geçildi;
+yeniden deneme döngüsü sonlandırıldı.
+
+Kanıt zinciri (koşu 33, commit `b2885f2`, run `47441963530`):
+- `android_acildi=evet(357sn) boot=1 sdk=33 ip=192.168.240.112` — Android tam açıldı
+- `install_done rc=0 deneme=1` — NewPipe APK'si kuruldu
+- `list=Name: NewPipe;packageName: org.schabi.newpipe` + `pm=...package:org.schabi.newpipe`
+  — paket İKİ bağımsız kaynakta (waydroid app list + Android pm) doğrulandı
+- Konteyner+oturum RUNNING; telemetry kanalı (ttyS1) tam işledi
+
+Kanıtlanamayan (koşu 33-35 kök nedenleriyle):
+- **Görünür uygulama penceresi / ekran görüntüsü.** Üç ayrı mekanizma engelledi:
+  1. `waydroid app launch`'ın binder servisi araması (`waydroidplatform`,
+     system_server içindeki lineage-sdk WayDroidService) düzensiz:
+     "Failed to get service waydroidplatform, trying again..." döngüsü.
+  2. Tek-yüzey kipinde Android ekranını host Wayland'ına taşıyan
+     `show-full-ui` aynı binder servisine bağlı => o da tıkalı.
+     (`persist.waydroid.multi_windows=true` kozu koşu 34-35'te eklendi ama
+     boot'a ulaşılamadığı için sınanamadı.)
+  3. Boot'un kendisi stok imajda TCG üzerinde **stokastik**: koşu 35'te
+     `/system/bin/surfaceflinger` tombstone'u — SIGABRT,
+     "Failed HIDL return status not checked ... transport error" (HIDL/binder
+     taşıma hatası, yazılım render yolunda); koşu 31/32/34'te Android init'in
+     boot ortasında kendini yeniden başlatması + `lxc_attach: Cannot allocate
+     memory` (konuk RAM 6144→8192 yapıldı, koşu 35'te konteyner ölmedi ama
+     SF abort'u boot'u durdurdu). Bu katman Android imajının kendisidir;
+     bu repodan imaj yeniden derlemeden onarılamaz.
+
+Koşu izi (28→35): 28 flood temizlendi; 29 lxc şablon katmanları; 30 ttyS1
+kanalı + `console.path=none`; 31 `set -u`/`CRASH_SHOWN` katili giderildi, ilk
+tam `bekle_` zinciri (konteyner 633sn'de STOPPED); 32 wsh dosya yarışı +
+kaçmış tırnaklar (crash tamponu ilk kez TAM: kendi `svc power stayon`
+NPE'miz); 33 **boot+install+iki kaynak BAŞARISI**, pencere yok; 34 journal
+dökümü + diriltme (konteyner 2x diriltildi, yine öldü); 35 8 GB RAM +
+filtresiz dmesg (konteyner yaşadı, surfaceflinger HIDL abort'u boot'u durdurdu,
+60 dk'da boot=0).
+
+**Drive yüklemesi:** kullanıcı "kanıt ekran görüntüsünü Drive'a yükle" dedi;
+NewPipe penceresi gösteren hiçbir ekran görüntüsü ÜRETİLMEDİĞİ için (koşu 30/33
+görüntülerinde yalnızca Anka masaüstü vardır) yükleme yapılmadı — yanıltıcı
+kanıt yüklenmez. Masaüstü görüntüleri `tmp-kanit/goruntu/` altında saklıdır.
+
 ## Nasıl test edilir (kendi makinende)
 
 ```bash
