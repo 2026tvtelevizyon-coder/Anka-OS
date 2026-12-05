@@ -321,6 +321,22 @@ if [ -f "$CFGF" ]; then
 else
 	GPUDUR="cfg_dosyasi_yok"
 fi
+# KOSU 40 KOK NEDENI (dmesg): "Service vold has 'reboot_on_failure' option
+# and failed, shutting down system." -> vold TCG'de dusunce Android init
+# TUM SISTEMI KAPATIYOR ve konteyner STOPPED oluyor (kosu 31/32/34/40 ayni
+# imza). rootfs BIZE ait: vold.rc'den reboot_on_failure secenegini silerek
+# vold hatasini olumcul olmaktan cikaririz; /metadata/bootstat eksigi de
+# vold/init yazmalarini rahatlatir.
+VRC=/var/lib/waydroid/rootfs/system/etc/init/vold.rc
+if [ -f "$VRC" ]; then
+	sed -i '/reboot_on_failure/d' "$VRC" 2>/dev/null || true
+	emit "voldfix_kalan=$(grep -ac reboot_on_failure "$VRC" 2>/dev/null || echo 0)"
+else
+	emit "voldfix=rc_yok yol=$(ls /var/lib/waydroid/rootfs/system/etc/init 2>/dev/null | head -3 | tr '\n' ',')"
+fi
+mkdir -p /var/lib/waydroid/rootfs/metadata/bootstat 2>/dev/null || true
+chmod 0700 /var/lib/waydroid/rootfs/metadata 2>/dev/null || true
+
 # base prop'u yeniden uret (ag gerektirmeyen kip)
 timeout 600 waydroid upgrade -o >>"$LOGD" 2>&1
 UPRC=$?
