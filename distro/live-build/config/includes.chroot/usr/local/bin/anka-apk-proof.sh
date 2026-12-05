@@ -278,8 +278,7 @@ DRI=$(ls /dev/dri/renderD* 2>/dev/null | tr '\n' ',' | sed 's/,$//')
 CFGF=/var/lib/waydroid/waydroid.cfg
 if [ -f "$CFGF" ]; then
 	grep -q '^\[properties\]' "$CFGF" 2>/dev/null || echo '[properties]' >> "$CFGF"
-	for KV in "ro.hardware.gralloc = default" "ro.hardware.egl = swiftshader" \
-		"persist.waydroid.multi_windows = true"; do
+	for KV in "ro.hardware.gralloc = default" "ro.hardware.egl = swiftshader"; do
 		K="${KV%% =*}"
 		grep -q "^${K}[ =]" "$CFGF" 2>/dev/null || echo "$KV" >> "$CFGF"
 	done
@@ -556,13 +555,27 @@ fi
 #    yuzden ciktiyi marker'a tasiyor, her turda buzu cozüyor ve ekrani
 #    uyandiriyoruz; gerekirse etkinligi dogrudan Android'ten baslatiyoruz.
 buzu_coz >/dev/null
+wsh 60 shell -- svc power stayon true
 wsh 60 shell -- input keyevent 224
+buzu_coz >/dev/null
 wsh 40 shell -- service list
 emit "svc_way=$(grep -ai waydroid < "$WOUT" | tr -d '\r\n' | cut -c1-120)"
-wsh 180 app launch "$PKG"
-LAUNCH_OUT=$(tr -d '
-' < "$WOUT" | tr '
-' '~' | cut -c1-180)
+# show-full-ui binder servisine bagli ve servis duzensiz (kosu 33): tek atis
+# yerine 3 deneme; her deneme Android tarafinda active_apps/policy ayarlar.
+for sfu in 1 2 3; do
+	( timeout 120 waydroid show-full-ui >>"$LOGD" 2>&1 & )
+	sleep 15
+done
+for lh in 1 2 3; do
+	wsh 180 app launch "$PKG"
+	LAUNCH_OUT=$(tr -d '\r\n' < "$WOUT" | tr '\n' '~' | cut -c1-180)
+	case "$LAUNCH_OUT" in
+		*"Failed to get service"*)
+			konsol "ANKA: app launch servise ulasamadi (hak $lh/3), buzu coz + yeniden"
+			buzu_coz >/dev/null; sleep 10;;
+		*) break;;
+	esac
+done
 PENCERE=""
 WDUMP=""
 AM_SHOWN=""
@@ -617,5 +630,23 @@ else
 		| tail -n 3 | tr '\n' '~' | cut -c1-400 \
 		| sed 's/^/ANKA_APKPROOF: pencere_log=/' > "$OUT" || true
 	sleep 30
+fi
+# Kosu 36: host Wayland yuzeyi (show-full-ui/app launch) binder servisine
+# bagli ve TCG'de duzensiz; Android'in KENDI framebuffer goruntusu bagimli
+# degil. Boot olduysa + activity acildiysa bu PNG NewPipe'i gosterir.
+wsh 90 shell -- screencap -p /data/local/tmp/anka-ekran.png
+wsh 150 shell -- base64 /data/local/tmp/anka-ekran.png
+if [ -s "$WOUT" ]; then
+	tr -d '\r\n' < "$WOUT" > /tmp/anka-android-ekran.b64
+	EB=$(wc -c < /tmp/anka-android-ekran.b64)
+	emit "android_ekran_b64_bayt=$EB"
+	if [ "$EB" -gt 1000 ]; then
+		konsol "---- ANKA ANDROID EKRAN B64 BASLA ----"
+		dokum_konsol < /tmp/anka-android-ekran.b64
+		konsol ""
+		konsol "---- ANKA ANDROID EKRAN B64 SON ----"
+	fi
+else
+	emit "android_ekran=yok screencap bos dondu"
 fi
 emit "done rc=0 uygulama_pid=${PROC:-yok} pencere=${PENCERE:-yok}"
