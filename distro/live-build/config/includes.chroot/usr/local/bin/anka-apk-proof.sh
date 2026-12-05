@@ -270,6 +270,16 @@ done
 emit "saplon_konsol=$(grep -al 'lxc.console.path' /usr/lib/waydroid/data/configs/config_base 2>/dev/null | head -n1 | tr -d ' \t')"
 timeout 3000 waydroid --details-to-stdout init -f -c "$SYS_CH" -v "$VND_CH" -s VANILLA >>"$LOGD" 2>&1
 rc=$?
+if [ "$rc" -ne 0 ]; then
+	# KOSU 39: OTA indirme 0.5 MB/s'e dusup 475/847 MB'da kaldi ve init rc=1
+	# dondu; kosu bosa gitti. Tek yeniden deneme (waydroid kismi indirmeyi
+	# surdurebilir; ikinci hat genelde daha hizli).
+	konsol "ANKA: init basarisiz rc=$rc - 45sn sonra TEK yeniden deneme"
+	sleep 45
+	timeout 2400 waydroid --details-to-stdout init -f -c "$SYS_CH" -v "$VND_CH" -s VANILLA >>"$LOGD" 2>&1
+	rc=$?
+	emit "init_yeniden rc=$rc"
+fi
 emit "init_done rc=$rc"
 if [ -f /var/lib/waydroid/lxc/waydroid/config ]; then
 	grep -q '^lxc.console.path = none' /var/lib/waydroid/lxc/waydroid/config \
