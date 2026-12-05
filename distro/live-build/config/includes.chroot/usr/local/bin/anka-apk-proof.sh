@@ -67,7 +67,22 @@ wsh() { # wsh TIMEOUT_sn waydroid-arglari...
 # cekmek ve ekrani acik tutarak suspend zincirini hic tetiklememek.
 konteyner_durumu() {
 	# SINIRSIZ waydroid status BEKLEMEZ (kosu 25 sessiz asilma suphelisi):
-	timeout 20 waydroid status 2>/dev/null | tr -d ' \t' | grep -ao "Container:[A-Z]*" | head -n1
+	KD=$(timeout 20 waydroid status 2>/dev/null | tr -d ' \t' | grep -ao "Container:[A-Z]*" | head -n1)
+	if [ -z "$KD" ]; then
+		# KOSU 38 KOK NEDENI: 'waydroid status' kendisi lxc-attach clone
+		# ENOMEM ile duserse BOS doner ve SAGLIKLI boot yanlisma 'olu'
+		# sayilir (fail konteyner_olu durum=yok 1512sn oysa dmesg'de Android
+		# init hala ilerliyordu). lxc-info clone YAPMAZ (salt sorgu):
+		# ikincil kaynak olarak kullanilir.
+		LI=$(timeout 15 lxc-info -P /var/lib/waydroid/lxc -n waydroid -s -H 2>/dev/null | tr -d ' \r\n')
+		case "$LI" in
+			RUNNING) KD=Container:RUNNING;;
+			STOPPED) KD=Container:STOPPED;;
+			FROZEN) KD=Container:FROZEN;;
+			*) KD=Container:bilinmiyor;;
+		esac
+	fi
+	echo "$KD"
 }
 buzu_coz() {
 	st=$(konteyner_durumu)
@@ -402,7 +417,9 @@ while :; do
 		# Konteyner OLDU ise 60 dk beklemenin anlami yok: erken fail + tam
 		# dokum. FROZEN hariC (boot sirasinda ekran kararmasi normaldir).
 		KD=$(konteyner_durumu)
-		if [ "$KD" != "Container:RUNNING" ] && [ "$KD" != "Container:FROZEN" ]; then
+		# YALNIZCA kesin STOPPED olum sayilir (kosu 38: bos/bilinmeyen
+		# durum saglikli boot'u olduruyordu); digerleri tur atlar.
+		if [ "$KD" = "Container:STOPPED" ]; then
 			OLU=$((OLU + 1))
 		else
 			OLU=0
