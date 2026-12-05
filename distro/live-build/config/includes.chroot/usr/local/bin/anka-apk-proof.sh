@@ -327,15 +327,27 @@ fi
 # imza). rootfs BIZE ait: vold.rc'den reboot_on_failure secenegini silerek
 # vold hatasini olumcul olmaktan cikaririz; /metadata/bootstat eksigi de
 # vold/init yazmalarini rahatlatir.
-VRC=/var/lib/waydroid/rootfs/system/etc/init/vold.rc
-if [ -f "$VRC" ]; then
-	sed -i '/reboot_on_failure/d' "$VRC" 2>/dev/null || true
-	emit "voldfix_kalan=$(grep -ac reboot_on_failure "$VRC" 2>/dev/null || echo 0)"
+# KOSU 41: rootfs dizin degil, system.img LOOP baglanarak sunuluyor;
+# bu yuzduen vold.rc ancak imaj bagliyken duzenlenebilir.
+SYSIMG=$(ls /var/lib/waydroid/system.img /var/lib/waydroid/images/system.img 2>/dev/null | head -n1)
+if [ -n "$SYSIMG" ]; then
+	mkdir -p /mnt/sysimg 2>/dev/null || true
+	if mount -o loop,rw "$SYSIMG" /mnt/sysimg 2>/dev/null; then
+		VRC=/mnt/sysimg/system/etc/init/vold.rc
+		if [ -f "$VRC" ]; then
+			sed -i '/reboot_on_failure/d' "$VRC" 2>/dev/null || true
+			emit "voldfix=silindi kalan=$(grep -ac reboot_on_failure "$VRC" 2>/dev/null || echo 0)"
+		else
+			emit "voldfix=rc_yok"
+		fi
+		mkdir -p /mnt/sysimg/metadata/bootstat 2>/dev/null || true
+		umount /mnt/sysimg 2>/dev/null || true
+	else
+		emit "voldfix=mount_basarisiz"
+	fi
 else
-	emit "voldfix=rc_yok yol=$(ls /var/lib/waydroid/rootfs/system/etc/init 2>/dev/null | head -3 | tr '\n' ',')"
+	emit "voldfix=img_yok"
 fi
-mkdir -p /var/lib/waydroid/rootfs/metadata/bootstat 2>/dev/null || true
-chmod 0700 /var/lib/waydroid/rootfs/metadata 2>/dev/null || true
 
 # base prop'u yeniden uret (ag gerektirmeyen kip)
 timeout 600 waydroid upgrade -o >>"$LOGD" 2>&1
@@ -546,8 +558,21 @@ buzu_coz >/dev/null
 wsh 45 shell -- setprop dalvik.vm.dex2oat-threads 2
 rc=1
 for deneme in 1 2; do
-	timeout 900 waydroid app install "$APK" >>"$LOGD" 2>&1
-	rc=$?
+	# KOSU 41: 'waydroid app install' binder yolunda 900sn asildi (rc=124 x2).
+	# BINDER'SIZ yol: APK'yi Android /data bind dizisine kopyala ve
+	# 'pm install -r' (waydroid shell = lxc-attach, binder gerektirmez).
+	if [ "$deneme" -eq 1 ]; then
+		mkdir -p /var/lib/waydroid/data/local/tmp 2>/dev/null || true
+		cp "$APK" /var/lib/waydroid/data/local/tmp/anka-app.apk 2>/dev/null || true
+		emit "apk_data_kopya=$(ls -l /var/lib/waydroid/data/local/tmp/anka-app.apk 2>/dev/null | awk '{print $5}')"
+		wsh 600 shell -- pm install -r /data/local/tmp/anka-app.apk
+		if grep -aq "Success" "$WOUT" 2>/dev/null; then rc=0; else rc=1; fi
+		emit "pm_install rc=$rc cikti=$(tr -d '\r\n' < "$WOUT" | cut -c1-120)"
+	fi
+	if [ "$rc" -ne 0 ]; then
+		timeout 900 waydroid app install "$APK" >>"$LOGD" 2>&1
+		rc=$?
+	fi
 	# marker butcesi (~10 annotation): yalnizca basarida veya son denemede bas
 	if [ "$rc" -eq 0 ] || [ "$deneme" -eq 2 ]; then
 		emit "install_done rc=$rc deneme=$deneme"
